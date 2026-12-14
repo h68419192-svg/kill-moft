@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILL MOFT | مسابقات کالاف</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Tahoma,Arial}
+header{padding:25px 18px;background:#111522;border-bottom:1px solid #252b3b}
+.logo{font-size:30px;font-weight:bold;color:#b8ff4b}
+header p{color:#aaa}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px}
+nav a{color:white;text-decoration:none}
+.hero{text-align:center;padding:65px 20px;background:linear-gradient(140deg,#17251a,#111522,#25152d)}
+.hero h1{font-size:35px}
+.hero h1 span{color:#b8ff4b}
+.hero p{color:#bbb;line-height:2}
+.btn{display:inline-block;background:#b8ff4b;color:#101510;padding:13px 22px;border:0;border-radius:9px;font-weight:bold;text-decoration:none;cursor:pointer}
+section{padding:28px 18px;max-width:950px;margin:auto}
+h2{color:#b8ff4b}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#151a27;border:1px solid #30384a;border-radius:14px;padding:20px}
+.card p{color:#bbb;line-height:1.9}
+.tag{color:#b8ff4b;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#151a27}
+td,th{padding:13px;text-align:center;border-bottom:1px solid #30384a}
+th{color:#b8ff4b}
+footer{text-align:center;padding:30px;color:#888;background:#111522}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">KILL MOFT</div>
+<p>پلتفرم مسابقات کالاف دیوتی موبایل</p>
+<nav>
+<a href="#home">خانه</a>
+<a href="#matches">مسابقات</a>
+<a href="#ranking">رده‌بندی</a>
+<a href="#rules">قوانین</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>به دنیای <span>KILL MOFT</span> خوش آمدی</h1>
+<p>مسابقات هیجان‌انگیز بتل رویال کالاف دیوتی موبایل<br>رقابت رایگان، دوستانه و منصفانه</p>
+<a class="btn" href="#matches">مشاهده مسابقات</a>
+</div>
+
+<section id="matches">
+<h2>🏆 مسابقات بتل رویال</h2>
+<div class="cards">
+<div class="card">
+<span class="tag">ثبت‌نام باز</span>
+<h3>مسابقه بتل رویال شماره ۱</h3>
+<p>حالت: Battle Royale</p>
+<p>وضعیت: در انتظار ثبت‌نام</p>
+<button class="btn" onclick="alert('برای ثبت‌نام رسمی، منتظر اعلام مدیر مسابقات باشید!')">اطلاعات مسابقه</button>
+</div>
+<div class="card">
+<span class="tag">به‌زودی</span>
+<h3>مسابقه بتل رویال شماره ۲</h3>
+<p>حالت: Battle Royale</p>
+<p>وضعیت: به‌زودی</p>
+</div>
+</div>
+</section>
+
+<section id="ranking">
+<h2>⭐ جدول رده‌بندی</h2>
+<table>
+<tr><th>رتبه</th><th>نام بازیکن</th><th>امتیاز</th></tr>
+<tr><td>۱</td><td>---</td><td>۰</td></tr>
+<tr><td>۲</td><td>---</td><td>۰</td></tr>
+<tr><td>۳</td><td>---</td><td>۰</td></tr>
+</table>
+</section>
+
+<section id="rules">
+<h2>📜 قوانین مسابقات</h2>
+<div class="card">
+<p>۱. رعایت احترام بین بازیکنان الزامی است.</p>
+<p>۲. هرگونه تقلب باعث حذف از مسابقه می‌شود.</p>
+<p>۳. مسابقات این سایت رایگان هستند و شرط‌بندی یا پرداخت پول ندارند.</p>
+<p>۴. نتایج مسابقات توسط مدیر بررسی می‌شوند.</p>
+</div>
+</section>
+
+<footer>
+KILL MOFT © 2026
+<p>ساخته‌شده برای جامعه گیمرها</p>
+</footer>
+</body>
+</html>
