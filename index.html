@@ -1,91 +1,10 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b12">
-<meta name="description" content="کیل هاوس؛ جامعه و سامانه مسابقات دوستانه کالاف دیوتی موبایل">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<title>کیل هاوس | KILL HOUSE</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="site-header">
-  <a class="brand" href="#home"><span class="brand-mark">⚡</span><span>کیل هاوس <small>KILL HOUSE</small></span></a>
-  <div class="header-actions"><button class="install-button" id="installApp" hidden>نصب اپلیکیشن</button><button class="menu-button" id="menuButton" aria-label="باز کردن منو">☰</button></div>
-  <nav id="mainNav"><a href="#matches">مسابقات</a><a href="#register">ثبت‌نام</a><a href="#wallet">ارتباط با مدیر</a><a href="#ranking">بازیکنان</a><a href="#rules">قوانین</a></nav>
-</header>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111026"><title>کیل هاوس | KILL HOUSE</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="topbar"><div class="brand"><div class="brand-icon">⌖</div><div><b>کیل هاوس</b><small>KILL HOUSE</small></div></div><div class="top-actions"><span id="sessionLabel">مهمان</span><button class="ghost-btn" id="topProfile">ورود / پروفایل</button></div></header>
 <main>
-<section class="hero" id="home">
-  <div class="hero-content">
-    <span class="eyebrow">KILL HOUSE • CALL OF DUTY MOBILE</span>
-    <h1>اینجا مهارتت رو <span>ثابت کن!</span></h1>
-    <p>به کیل هاوس خوش اومدی؛ در مسابقات دوستانه کالاف دیوتی موبایل شرکت کن و ثبت‌نامت را آنلاین انجام بده.</p>
-    <a class="primary-button" href="#matches">دیدن مسابقات <b>←</b></a>
-  </div>
-  <div class="hero-emblem" aria-hidden="true"><div class="emblem-ring">KH</div><span>PLAY • COMPETE • RESPECT</span></div>
-</section>
-<section class="stats" aria-label="آمار">
-  <div><strong>LIVE</strong><span>ثبت‌نام آنلاین</span></div>
-  <div><strong>رایگان</strong><span>هزینه شرکت</span></div>
-  <div><strong>BR</strong><span>حالت اصلی</span></div>
-</section>
-<section class="section" id="matches">
-  <div class="section-heading"><div><span class="eyebrow">TOURNAMENTS</span><h2>مسابقات فعال</h2></div><span class="status-pill"><i></i> نسخه آزمایشی</span></div>
-  <div class="match-grid">
-    <article class="match-card featured">
-      <div class="match-top"><span class="game-tag">COD MOBILE</span><span class="open-tag">ثبت‌نام باز</span></div>
-      <h3>بتل رویال دوستانه</h3><p>رقابت انفرادی برای بازیکنان BR</p>
-      <div class="match-info"><span>🎮 حالت: <b>Solo BR</b></span><span>👥 ظرفیت: <b>نامحدود در نسخه آزمایشی</b></span><span>💰 ورودیه: <b>رایگان</b></span></div>
-      <button class="primary-button join-button" data-match="بتل رویال دوستانه">ثبت‌نام در مسابقه</button>
-    </article>
-    <article class="match-card">
-      <div class="match-top"><span class="game-tag">COMING SOON</span><span class="soon-tag">به‌زودی</span></div>
-      <h3>مسابقه اسکواد</h3><p>رقابت تیمی؛ زمان و قوانین بعداً اعلام می‌شود.</p>
-      <div class="match-info"><span>🎮 حالت: <b>Squad BR</b></span><span>💰 ورودیه: <b>رایگان</b></span></div>
-      <button class="secondary-button" disabled>به‌زودی</button>
-    </article>
-  </div>
-</section>
-<section class="section register-section" id="register">
-  <div class="section-heading"><div><span class="eyebrow">JOIN THE MATCH</span><h2>فرم ثبت‌نام بازیکن</h2></div></div>
-  <div class="form-card">
-    <p class="form-note">نام داخل بازی و UID کالاف را وارد کن. ثبت‌نام به‌صورت آنلاین در سامانه ذخیره می‌شود؛ UID و اطلاعات ثبت‌نامی در فهرست عمومی نمایش داده نمی‌شوند.</p>
-    <form id="registerForm">
-      <label for="playerName">نام بازیکن در بازی</label><input id="playerName" name="playerName" maxlength="30" required placeholder="مثلاً HusseinPhantom">
-      <label for="playerUid">UID کالاف دیوتی موبایل</label><input id="playerUid" name="playerUid" inputmode="numeric" maxlength="32" required placeholder="UID داخل پروفایل بازی">
-      <label for="matchName">مسابقه</label><select id="matchName" name="matchName"><option>بتل رویال دوستانه</option></select>
-      <button class="primary-button submit-button" type="submit">ثبت‌نام رایگان</button>
-      <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-</section>
-<section class="section" id="ranking">
-  <div class="section-heading"><div><span class="eyebrow">PLAYER PRIVACY</span><h2>حریم خصوصی بازیکنان</h2></div></div>
-  <div class="form-card"><p class="form-note">اطلاعات ثبت‌نام به‌صورت آنلاین ذخیره می‌شود. برای حفظ حریم خصوصی، UID و مشخصات بازیکنان در سایت عمومی نمایش داده نمی‌شود.</p></div>
-</section>
-<section class="section wallet-section" id="wallet">
-  <div class="section-heading"><div><span class="eyebrow">CONTACT</span><h2>ارتباط با مدیر</h2></div></div>
-  <div class="wallet-card">
-    <div class="wallet-icon">◈</div><h3>پشتیبانی مسابقات کیل هاوس</h3>
-    <p>برای پرسش درباره مسابقات از طریق روبیکا پیام بده.</p>
-    <p>آیدی روبیکا: <strong dir="ltr">@LAND1405</strong></p>
-    <a class="primary-button wallet-contact" href="https://rubika.ir/LAND1405" target="_blank" rel="noopener noreferrer">رفتن به روبیکا <b>←</b></a>
-    <p class="wallet-note">این نسخه پرداخت آنلاین یا جایزه نقدی ندارد؛ در ثبت‌نام رمز یا اطلاعات بانکی وارد نکن.</p>
-  </div>
-</section>
-<section class="section" id="rules">
-  <div class="section-heading"><div><span class="eyebrow">FAIR PLAY</span><h2>قوانین مسابقات</h2></div></div>
-  <div class="rules-grid">
-    <div class="rule"><b>۰۱</b><h3>رایگان و دوستانه</h3><p>ثبت‌نام و شرکت در نسخه فعلی رایگان است؛ شرط‌بندی یا پرداخت جایزه نقدی وجود ندارد.</p></div>
-    <div class="rule"><b>۰۲</b><h3>بازی منصفانه</h3><p>استفاده از چیت، تبانی و ایجاد مزاحمت برای دیگران ممنوع است.</p></div>
-    <div class="rule"><b>۰۳</b><h3>احترام</h3><p>با همه بازیکنان و برگزارکنندگان محترمانه رفتار کن.</p></div>
-  </div>
-</section>
-</main>
-<footer><a class="brand" href="#home">⚡ کیل هاوس <small>KILL HOUSE</small></a><p>جامعه دوستانه بازیکنان کالاف دیوتی موبایل</p><small>نسخه آزمایشی — © ۲۰۲۶</small></footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script src="pwa.js"></script>
-</body></html>
+<section class="screen active" id="screen-games"><div class="welcome-card"><div><span class="eyebrow">CALL OF DUTY MOBILE</span><h1>میدان رقابت <em>کیل هاوس</em></h1><p>کاستوم‌ها را ببین، وارد مسابقه شو و مهارتت را نشان بده.</p></div><div class="soldier-art">🎖️</div></div><div class="section-title"><div><span class="eyebrow">MATCH CENTER</span><h2>بازی‌ها و کاستوم‌ها</h2></div><span class="live-pill">آنلاین</span></div><div id="tournamentList" class="stack"><div class="empty-card">در حال دریافت کاستوم‌ها…</div></div>
+<div id="ownerTournamentPanel" class="panel hidden"><div class="section-title"><h3>مدیریت کاستوم‌ها</h3><span class="owner-pill">فقط مالک</span></div><form id="tournamentForm" class="form-grid"><input type="hidden" id="tournamentId"><label>نام کاستوم<input id="tournamentTitle" maxlength="70" required></label><label>حالت بازی<input id="tournamentMode" maxlength="40" placeholder="Solo BR / Squad BR"></label><label>توضیحات<input id="tournamentDescription" maxlength="180"></label><label>وضعیت<select id="tournamentStatus"><option value="open">ثبت‌نام باز</option><option value="closed">بسته</option><option value="soon">به‌زودی</option></select></label><div class="form-actions"><button class="primary-btn">ذخیره کاستوم</button><button class="ghost-btn" type="button" id="cancelTournament">پاک کردن فرم</button></div></form><div id="ownerTournamentList" class="admin-list"></div></div></section>
+<section class="screen" id="screen-profile"><div class="section-title"><div><span class="eyebrow">PLAYER ACCOUNT</span><h2>پروفایل بازیکن</h2></div></div><div id="authPanel" class="panel"><div class="auth-switch"><button id="showLogin" class="selected" type="button">ورود</button><button id="showSignup" type="button">ساخت حساب</button></div><form id="authForm" class="form-grid"><label id="usernameLabel" class="hidden">نام نمایشی<input id="authUsername" maxlength="24"></label><label>ایمیل<input id="authEmail" type="email" required></label><label>رمز عبور<input id="authPassword" type="password" minlength="8" required></label><button class="primary-btn" id="authSubmit">ورود به حساب</button><p id="authMessage" class="notice"></p></form></div><div id="profilePanel" class="panel hidden"><div class="profile-head"><div class="avatar" id="profileAvatar">KH</div><div><h3 id="profileName">بازیکن</h3><p id="profileEmail" class="muted"></p><span id="roleLabel" class="role-pill">بازیکن</span></div></div><form id="profileForm" class="form-grid"><label>نام نمایشی<input id="profileUsername" maxlength="24" required></label><button class="primary-btn">ذخیره پروفایل</button></form><button class="danger-btn" id="signOut">خروج از حساب</button></div><div id="ownerAdminPanel" class="panel hidden"><div class="section-title"><h3>مدیریت دسترسی‌ها</h3><span class="owner-pill">مالک اصلی</span></div><p class="muted">فقط مالک اصلی می‌تواند کاربران را مدیر کند یا دسترسی مدیریت را بردارد.</p><form id="adminForm" class="form-grid"><label>شناسه کاربر (UUID)<input id="adminUserId" required placeholder="شناسه حساب کاربر در Supabase"></label><button class="primary-btn">تبدیل به مدیر</button></form><div id="adminList" class="admin-list"></div></div></section>
+<section class="screen" id="screen-explore"><div class="section-title"><div><span class="eyebrow">COMMUNITY CLIPS</span><h2>اکسپلور ویدئوها</h2></div></div><div id="uploadPanel" class="panel hidden"><h3>ویدئوی گیم‌پلی خودت را منتشر کن</h3><form id="videoForm" class="form-grid"><label>توضیح کوتاه<input id="videoCaption" maxlength="240"></label><label>انتخاب ویدئو (MP4 / WebM، حداکثر ۱۰۰ مگابایت)<input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><button class="primary-btn">ارسال برای بررسی</button><p class="notice" id="videoMessage">ویدئو پس از تأیید مدیر در اکسپلور عمومی نمایش داده می‌شود.</p></form></div><div id="exploreFeed" class="feed-grid"><div class="empty-card">در حال بارگذاری ویدئوها…</div></div><div id="moderationPanel" class="panel hidden"><h3>بررسی ویدئوهای ارسالی</h3><div id="pendingPosts" class="admin-list"></div></div></section>
+<section class="screen" id="screen-leaderboard"><div class="section-title"><div><span class="eyebrow">TOP PLAYERS</span><h2>نفرات برتر</h2></div></div><div class="leaderboard" id="leaderboard"><div class="empty-card">در حال دریافت رتبه‌بندی…</div></div><p class="notice">رتبه‌بندی بر اساس امتیاز ثبت‌شده توسط برگزارکننده است.</p></section>
+<section class="screen" id="screen-wallet"><div class="section-title"><div><span class="eyebrow">KILL HOUSE SUPPORT</span><h2>کیف پول و پشتیبانی</h2></div></div><div class="panel wallet-panel"><div class="wallet-gem">◇</div><h3>شارژ کیف پول</h3><p>برای پیگیری درخواست شارژ کیف پول، از طریق روبیکا به مدیر پیام بده.</p><div class="rubika-id" dir="ltr">@LAND1405</div><a class="primary-btn" href="https://rubika.ir/LAND1405" target="_blank" rel="noopener noreferrer">پیام به مدیر در روبیکا ↗</a><p class="notice">این نسخه پرداخت درون‌برنامه‌ای ندارد. رمز حساب یا اطلاعات بانکی خود را ارسال نکن.</p></div></section>
+</main><nav class="bottom-nav"><button class="nav-item active" data-tab="games"><span class="nav-icon">⌂</span><span>بازی‌ها</span></button><button class="nav-item" data-tab="profile"><span class="nav-icon">◉</span><span>پروفایل</span></button><button class="nav-item" data-tab="explore"><span class="nav-icon">▣</span><span>اکسپلور</span></button><button class="nav-item" data-tab="leaderboard"><span class="nav-icon">♛</span><span>نفرات برتر</span></button></nav><div class="toast" id="toast" role="status"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script></body></html>
