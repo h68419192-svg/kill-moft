@@ -28,7 +28,7 @@
   <div class="hero-emblem" aria-hidden="true"><div class="emblem-ring">KH</div><span>PLAY • COMPETE • RESPECT</span></div>
 </section>
 <section class="stats" aria-label="آمار">
-  <div><strong id="playerCount">۰</strong><span>ثبت‌نام‌های این دستگاه</span></div>
+  <div><strong>LIVE</strong><span>ثبت‌نام آنلاین</span></div>
   <div><strong>رایگان</strong><span>هزینه شرکت</span></div>
   <div><strong>BR</strong><span>حالت اصلی</span></div>
 </section>
@@ -52,10 +52,10 @@
 <section class="section register-section" id="register">
   <div class="section-heading"><div><span class="eyebrow">JOIN THE MATCH</span><h2>فرم ثبت‌نام بازیکن</h2></div></div>
   <div class="form-card">
-    <p class="form-note">فقط نام داخل بازی و UID کالاف را وارد کن. در نسخه فعلی اطلاعات فقط در همین مرورگر ذخیره می‌شود و هنوز برای مدیر ارسال نمی‌شود.</p>
+    <p class="form-note">نام داخل بازی و UID کالاف را وارد کن. ثبت‌نام به‌صورت آنلاین در سامانه ذخیره می‌شود؛ UID و اطلاعات ثبت‌نامی در فهرست عمومی نمایش داده نمی‌شوند.</p>
     <form id="registerForm">
       <label for="playerName">نام بازیکن در بازی</label><input id="playerName" name="playerName" maxlength="24" required placeholder="مثلاً HusseinPhantom">
-      <label for="playerUid">UID کالاف دیوتی موبایل</label><input id="playerUid" name="playerUid" inputmode="numeric" maxlength="24" required placeholder="UID داخل پروفایل بازی">
+      <label for="playerUid">UID کالاف دیوتی موبایل</label><input id="playerUid" name="playerUid" inputmode="numeric" maxlength="32" required placeholder="UID داخل پروفایل بازی">
       <label for="matchName">مسابقه</label><select id="matchName" name="matchName"><option>بتل رویال دوستانه</option></select>
       <button class="primary-button submit-button" type="submit">ثبت‌نام رایگان</button>
       <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
@@ -87,5 +87,5 @@
 </main>
 <footer><a class="brand" href="#home">⚡ کیل هاوس <small>KILL HOUSE</small></a><p>جامعه دوستانه بازیکنان کالاف دیوتی موبایل</p><small>نسخه آزمایشی — © ۲۰۲۶</small></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script><script src="pwa.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script src="pwa.js"></script>
 </body></html>
