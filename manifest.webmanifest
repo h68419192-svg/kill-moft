@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "کیل مفت | مسابقات کالاف دیوتی",
+  "short_name": "کیل مفت",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b12",
+  "theme_color": "#090b12",
+  "description": "وب‌اپ مسابقات دوستانه کالاف دیوتی موبایل",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
