@@ -1,46 +1,30 @@
 (()=>{'use strict';
-const $=id=>document.getElementById(id);
-const digits=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-const toast=message=>{const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)};
-const client=window.supabase?.createClient(
-  'https://kmtzkgvlyncxfzmkjwxz.supabase.co',
-  'sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-'
-);
-$('registerForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const name=$('playerName').value.trim();
-  const uid=digits($('playerUid').value.trim());
-  const match=$('matchName').value;
-  const msg=$('formMessage');
-  const submit=$('registerForm').querySelector('button[type="submit"]');
-  if(name.length<2||name.length>30){msg.textContent='نام بازیکن باید بین ۲ تا ۳۰ حرف باشد.';return}
-  if(!/^[0-9]{5,32}$/.test(uid)){msg.textContent='UID باید فقط شامل ۵ تا ۳۲ رقم باشد.';return}
-  if(!client){msg.textContent='اتصال به سامانه برقرار نشد؛ کمی بعد دوباره تلاش کن.';return}
-  submit.disabled=true;submit.textContent='در حال ثبت‌نام…';msg.textContent='';
-  try{
-    const {data:tournament,error:lookupError}=await client.from('tournaments').select('id').eq('title',match).eq('status','open').limit(1).maybeSingle();
-    if(lookupError)throw lookupError;
-    if(!tournament){msg.textContent='این مسابقه فعلاً ثبت‌نام فعال ندارد.';return}
-    const {error}=await client.from('registrations').insert({tournament_id:tournament.id,player_name:name,game_uid:uid});
-    if(error){
-      if(error.code==='23505'){msg.textContent='این UID قبلاً برای این مسابقه ثبت شده است.';return}
-      throw error;
-    }
-    msg.textContent='ثبت‌نام با موفقیت در سامانه کیل هاوس انجام شد.';
-    $('registerForm').reset();
-    toast('ثبت‌نام آنلاین با موفقیت انجام شد!');
-  }catch(err){
-    console.error('KILL HOUSE registration error',err);
-    msg.textContent='ثبت‌نام انجام نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کن.';
-  }finally{
-    submit.disabled=false;submit.textContent='ثبت‌نام رایگان';
-  }
-});
-document.querySelectorAll('.join-button').forEach(button=>button.addEventListener('click',()=>{
-  $('matchName').value=button.dataset.match;
-  $('register').scrollIntoView({behavior:'smooth'});
-  setTimeout(()=>$('playerName').focus(),350);
-}));
-$('menuButton').addEventListener('click',()=>$('mainNav').classList.toggle('open'));
-document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()=>$('mainNav').classList.remove('open')));
+const db=window.supabase?.createClient('https://kmtzkgvlyncxfzmkjwxz.supabase.co','sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-');
+const $=id=>document.getElementById(id);let user=null,owner=false,admin=false,mode='login',tournaments=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const x=$('toast');x.textContent=m;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2800)};
+function tab(t){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='screen-'+t));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));if(t==='games')loadGames();if(t==='profile')profile();if(t==='explore')loadExplore();if(t==='leaderboard')loadRanks();window.scrollTo(0,0)}
+document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('topProfile').onclick=()=>tab('profile');
+function panels(){$('sessionLabel').textContent=user?'وارد شده':'مهمان';$('topProfile').textContent=user?'پروفایل':'ورود / پروفایل';$('authPanel').classList.toggle('hidden',!!user);$('profilePanel').classList.toggle('hidden',!user);$('uploadPanel').classList.toggle('hidden',!user);$('ownerTournamentPanel').classList.toggle('hidden',!owner);$('ownerAdminPanel').classList.toggle('hidden',!owner);$('moderationPanel').classList.toggle('hidden',!admin);$('roleLabel').textContent=owner?'مالک اصلی':admin?'مدیر':'بازیکن'}
+async function refresh(){if(!db)return;const s=await db.auth.getSession();user=s.data.session?.user||null;owner=false;admin=false;if(user){const a=await Promise.all([db.rpc('is_killhouse_owner'),db.rpc('is_killhouse_admin')]);owner=a[0].data===true;admin=a[1].data===true;await ensureProfile()}panels();profile();if(owner)loadAdmins();if(admin)loadPending()}
+async function ensureProfile(){const r=await db.from('profiles').select('id').eq('id',user.id).maybeSingle();if(!r.data)await db.from('profiles').insert({id:user.id,username:(user.user_metadata?.username||user.email.split('@')[0]).slice(0,24)})}
+function profile(){if(!user)return;db.from('profiles').select('username').eq('id',user.id).maybeSingle().then(r=>{if(!r.data)return;$('profileName').textContent=r.data.username;$('profileEmail').textContent=user.email||'';$('profileUsername').value=r.data.username;$('profileAvatar').textContent=r.data.username.slice(0,2).toUpperCase()})}
+$('showLogin').onclick=()=>authMode('login');$('showSignup').onclick=()=>authMode('signup');
+function authMode(m){mode=m;$('showLogin').classList.toggle('selected',m==='login');$('showSignup').classList.toggle('selected',m==='signup');$('usernameLabel').classList.toggle('hidden',m!=='signup');$('authSubmit').textContent=m==='login'?'ورود به حساب':'ساخت حساب';$('authMessage').textContent=''}
+$('authForm').onsubmit=async e=>{e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value,username=$('authUsername').value.trim();$('authSubmit').disabled=true;try{if(mode==='signup'){if(username.length<2)throw Error('نام نمایشی حداقل ۲ حرف باشد.');const r=await db.auth.signUp({email,password,options:{data:{username}}});if(r.error)throw r.error;if(r.data.session){user=r.data.user;await ensureProfile();await refresh()}else $('authMessage').textContent='حساب ساخته شد؛ ایمیل را تأیید کن و سپس وارد شو.'}else{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await refresh();toast('با موفقیت وارد شدی.')}}catch(x){$('authMessage').textContent=x.message||'خطا در ورود یا ثبت‌نام.'}finally{$('authSubmit').disabled=false}};
+$('signOut').onclick=async()=>{await db.auth.signOut();user=null;owner=false;admin=false;panels();toast('از حساب خارج شدی.')};
+$('profileForm').onsubmit=async e=>{e.preventDefault();const username=$('profileUsername').value.trim();if(username.length<2||username.length>24)return toast('نام باید بین ۲ تا ۲۴ حرف باشد.');const r=await db.from('profiles').update({username}).eq('id',user.id);toast(r.error?r.error.message:'پروفایل ذخیره شد.');profile()};
+async function loadGames(){if(!db)return;const r=await db.from('tournaments').select('id,title,game_mode,starts_at,status,description').order('created_at',{ascending:false});if(r.error){$('tournamentList').innerHTML='<div class="empty-card">دریافت کاستوم‌ها ناموفق بود.</div>';return}tournaments=r.data||[];$('tournamentList').innerHTML=tournaments.map(t=>'<article class="match-card"><div class="match-head"><span class="game-tag">CALL OF DUTY MOBILE</span><span class="state-tag">'+(t.status==='open'?'ثبت‌نام باز':t.status==='soon'?'به‌زودی':'بسته')+'</span></div><h3>'+esc(t.title)+'</h3><p>'+esc(t.description||'کاستوم دوستانه کیل هاوس')+'</p><div class="match-meta"><span>🎮 '+esc(t.game_mode||'اعلام نشده')+'</span><span>🕒 '+(t.starts_at?new Date(t.starts_at).toLocaleString('fa-IR'):'زمان اعلام نشده')+'</span></div></article>').join('')||'<div class="empty-card">هنوز کاستومی ثبت نشده است.</div>';if(owner)renderOwner()}
+function resetTournament(){$('tournamentForm').reset();$('tournamentId').value=''}$('cancelTournament').onclick=resetTournament;
+$('tournamentForm').onsubmit=async e=>{e.preventDefault();if(!owner)return toast('فقط مالک اجازه تغییر کاستوم‌ها را دارد.');const id=$('tournamentId').value,p={title:$('tournamentTitle').value.trim(),game_mode:$('tournamentMode').value.trim(),description:$('tournamentDescription').value.trim(),status:$('tournamentStatus').value};const r=id?await db.from('tournaments').update(p).eq('id',id):await db.from('tournaments').insert(p);if(r.error)toast(r.error.message);else{toast('کاستوم ذخیره شد.');resetTournament();loadGames()}}
+function renderOwner(){ $('ownerTournamentList').innerHTML=tournaments.map(t=>'<div class="admin-row"><span>'+esc(t.title)+'</span><span><button data-edit="'+t.id+'">ویرایش</button> <button data-del="'+t.id+'">حذف</button></span></div>').join('');$('ownerTournamentList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const t=tournaments.find(x=>x.id===b.dataset.edit);$('tournamentId').value=t.id;$('tournamentTitle').value=t.title;$('tournamentMode').value=t.game_mode||'';$('tournamentDescription').value=t.description||'';$('tournamentStatus').value=t.status});$('ownerTournamentList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('کاستوم حذف شود؟'))return;const r=await db.from('tournaments').delete().eq('id',b.dataset.del);if(r.error)toast(r.error.message);else loadGames()})}
+$('adminForm').onsubmit=async e=>{e.preventDefault();if(!owner)return;const r=await db.from('user_roles').upsert({user_id:$('adminUserId').value.trim(),role:'admin',created_by:user.id});if(r.error)toast(r.error.message);else{$('adminUserId').value='';toast('کاربر مدیر شد.');loadAdmins()}}
+async function loadAdmins(){const r=await db.from('user_roles').select('user_id');$('adminList').innerHTML=(r.data||[]).map(x=>'<div class="admin-row"><span dir="ltr">'+esc(x.user_id)+'</span><button data-rm="'+x.user_id+'">حذف دسترسی</button></div>').join('')||'<div class="empty-card">مدیر دیگری ثبت نشده است.</div>';$('adminList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const q=await db.from('user_roles').delete().eq('user_id',b.dataset.rm);if(q.error)toast(q.error.message);else loadAdmins()})}
+$('videoForm').onsubmit=async e=>{e.preventDefault();if(!user)return toast('ابتدا وارد حساب شو.');const f=$('videoFile').files[0];if(!f)return;if(!['video/mp4','video/webm','video/quicktime'].includes(f.type))return toast('فرمت ویدئو پشتیبانی نمی‌شود.');if(f.size>100*1024*1024)return toast('حجم ویدئو بیشتر از ۱۰۰ مگابایت است.');const b=$('videoForm').querySelector('button');b.disabled=true;$('videoMessage').textContent='در حال بارگذاری…';const path=user.id+'/'+Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');try{let q=await db.storage.from('explore-videos').upload(path,f,{upsert:false,contentType:f.type});if(q.error)throw q.error;q=await db.from('explore_posts').insert({user_id:user.id,caption:$('videoCaption').value.trim(),video_path:path});if(q.error){await db.storage.from('explore-videos').remove([path]);throw q.error}$('videoForm').reset();$('videoMessage').textContent='ارسال شد؛ پس از تأیید مدیر منتشر می‌شود.';toast('ویدئو برای بررسی ارسال شد.');loadExplore()}catch(x){$('videoMessage').textContent=x.message||'ارسال ناموفق بود.'}finally{b.disabled=false}}
+async function signed(path){const r=await db.storage.from('explore-videos').createSignedUrl(path,3600);if(r.error)throw r.error;return r.data.signedUrl}
+async function loadExplore(){if(!db)return;const r=await db.from('explore_posts').select('id,user_id,caption,video_path,status,created_at').order('created_at',{ascending:false}).limit(40);if(r.error){$('exploreFeed').innerHTML='<div class="empty-card">دریافت ویدئوها ناموفق بود.</div>';return}const posts=(r.data||[]).filter(p=>p.status==='approved'||p.user_id===user?.id||admin);if(!posts.length){$('exploreFeed').innerHTML='<div class="empty-card">هنوز ویدئوی تأییدشده‌ای وجود ندارد.</div>';return}let out='';for(const p of posts){let url='';try{url=await signed(p.video_path)}catch{}const prof=await db.from('profiles').select('username').eq('id',p.user_id).maybeSingle();out+='<article class="video-card"><video controls playsinline preload="metadata" src="'+esc(url)+'"></video><div class="video-caption">'+esc(p.caption||'کلیپ کالاف دیوتی')+'<small>'+esc(prof.data?.username||'بازیکن')+' · '+(p.status==='pending'?'در انتظار بررسی':p.status==='rejected'?'رد شده':'منتشرشده')+'</small></div>'+(admin&&p.status==='pending'?'<div class="video-actions"><button data-ok="'+p.id+'">تأیید انتشار</button><button data-no="'+p.id+'">رد ویدئو</button></div>':'')+'</article>'}$('exploreFeed').innerHTML=out;$('exploreFeed').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>moderate(b.dataset.ok,'approved'));$('exploreFeed').querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>moderate(b.dataset.no,'rejected'));if(admin)loadPending()}
+async function moderate(id,status){const r=await db.from('explore_posts').update({status}).eq('id',id);if(r.error)toast(r.error.message);else{toast('وضعیت ویدئو تغییر کرد.');loadExplore()}}
+async function loadPending(){const r=await db.from('explore_posts').select('id,caption,user_id').eq('status','pending');$('pendingPosts').innerHTML=(r.data||[]).map(p=>'<div class="admin-row"><span>'+esc(p.caption||'بدون توضیح')+' · '+p.user_id.slice(0,8)+'</span><button data-show="'+p.id+'">رفتن به اکسپلور</button></div>').join('')||'<div class="empty-card">ویدئوی منتظر بررسی وجود ندارد.</div>';$('pendingPosts').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>tab('explore'))}
+async function loadRanks(){const r=await db.from('profiles').select('username,points').order('points',{ascending:false}).limit(50);$('leaderboard').innerHTML=r.error?'<div class="empty-card">رتبه‌بندی دریافت نشد.</div>':(r.data||[]).map((p,i)=>'<div class="rank-row"><div class="rank-number">'+(i+1)+'</div><div class="rank-name">'+esc(p.username)+'</div><div class="rank-points">'+Number(p.points||0).toLocaleString('fa-IR')+' امتیاز</div></div>').join('')||'<div class="empty-card">هنوز بازیکنی ثبت نشده است.</div>'}
+if(db){db.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();loadGames();loadExplore();loadRanks()}else{['tournamentList','exploreFeed','leaderboard'].forEach(id=>$(id).innerHTML='<div class="empty-card">اتصال به سامانه در دسترس نیست.</div>')}
 })();
