@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "کیل مفت | مسابقات کالاف دیوتی",
-  "short_name": "کیل مفت",
+  "name": "کیل هاوس | KILL HOUSE",
+  "short_name": "کیل هاوس",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
@@ -9,7 +9,7 @@
   "display": "standalone",
   "background_color": "#090b12",
   "theme_color": "#090b12",
-  "description": "وب‌اپ مسابقات دوستانه کالاف دیوتی موبایل",
+  "description": "وب‌اپ مسابقات دوستانه کالاف دیوتی موبایل کیل هاوس",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
