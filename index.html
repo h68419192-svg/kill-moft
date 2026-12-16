@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b12">
-<meta name="description" content="کیل مفت؛ سامانه ثبت‌نام و مدیریت مسابقات دوستانه کالاف دیوتی موبایل">
+<meta name="description" content="کیل مفت؛ سامانه مسابقات دوستانه کالاف دیوتی موبایل">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>کیل مفت | KILL MOFT</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark">⚡</span><span>کیل مفت <small>KILL MOFT</small></span></a>
-  <button class="menu-button" id="menuButton" aria-label="باز کردن منو">☰</button>
-  <nav id="mainNav"><a href="#matches">مسابقات</a><a href="#register">ثبت‌نام</a><a href="#wallet">کیف پول</a><a href="#ranking">رده‌بندی</a><a href="#rules">قوانین</a></nav>
+  <div class="header-actions"><button class="install-button" id="installApp" hidden>نصب اپلیکیشن</button><button class="menu-button" id="menuButton" aria-label="باز کردن منو">☰</button></div>
+  <nav id="mainNav"><a href="#matches">مسابقات</a><a href="#register">ثبت‌نام</a><a href="#wallet">ارتباط با مدیر</a><a href="#ranking">بازیکنان</a><a href="#rules">قوانین</a></nav>
 </header>
 <main>
 <section class="hero" id="home">
@@ -49,7 +52,7 @@
 <section class="section register-section" id="register">
   <div class="section-heading"><div><span class="eyebrow">JOIN THE MATCH</span><h2>فرم ثبت‌نام بازیکن</h2></div></div>
   <div class="form-card">
-    <p class="form-note">فقط نام داخل بازی و UID کالاف را وارد کن. در این نسخه اطلاعات فقط روی همین مرورگر ذخیره می‌شود و هنوز برای مدیر ارسال نمی‌شود.</p>
+    <p class="form-note">فقط نام داخل بازی و UID کالاف را وارد کن. در نسخه فعلی اطلاعات فقط در همین مرورگر ذخیره می‌شود و هنوز برای مدیر ارسال نمی‌شود.</p>
     <form id="registerForm">
       <label for="playerName">نام بازیکن در بازی</label><input id="playerName" name="playerName" maxlength="24" required placeholder="مثلاً HusseinPhantom">
       <label for="playerUid">UID کالاف دیوتی موبایل</label><input id="playerUid" name="playerUid" inputmode="numeric" maxlength="24" required placeholder="UID داخل پروفایل بازی">
@@ -64,18 +67,13 @@
   <div class="table-wrap"><table><thead><tr><th>ردیف</th><th>نام بازیکن</th><th>مسابقه</th><th>وضعیت</th></tr></thead><tbody id="playersTable"><tr><td colspan="4" class="empty-state">هنوز بازیکنی در این مرورگر ثبت‌نام نکرده است.</td></tr></tbody></table></div>
 </section>
 <section class="section wallet-section" id="wallet">
-  <div class="section-heading"><div><span class="eyebrow">KILL MOFT WALLET</span><h2>کیف پول و شارژ</h2></div></div>
+  <div class="section-heading"><div><span class="eyebrow">CONTACT</span><h2>ارتباط با مدیر</h2></div></div>
   <div class="wallet-card">
-    <div class="wallet-icon">◈</div>
-    <h3>ارتباط با مدیر</h3>
-    <p>برای پرسیدن درباره کیف پول یا درخواست بررسی، از طریق روبیکا به مدیر پیام بده.</p>
+    <div class="wallet-icon">◈</div><h3>پشتیبانی مسابقات</h3>
+    <p>برای پرسش درباره مسابقات از طریق روبیکا پیام بده.</p>
     <p>آیدی روبیکا: <strong dir="ltr">@LAND1405</strong></p>
     <a class="primary-button wallet-contact" href="https://rubika.ir/LAND1405" target="_blank" rel="noopener noreferrer">رفتن به روبیکا <b>←</b></a>
-    <p class="wallet-note">شارژ در این نسخه خودکار نیست و فقط پس از بررسی مدیر انجام می‌شود.</p>
-  </div>
-  <div class="wallet-warning">
-    <h3>نکات مهم</h3>
-    <ul><li>این بخش درگاه پرداخت نیست و فعلاً پرداخت یا شارژ آنلاین ندارد.</li><li>رمز کارت و رمز یک‌بارمصرف را برای هیچ‌کس نفرست.</li><li>تا وقتی شرایط شارژ روشن نشده، پولی واریز نکن.</li></ul>
+    <p class="wallet-note">این نسخه پرداخت آنلاین یا جایزه نقدی ندارد؛ در ثبت‌نام رمز یا اطلاعات بانکی وارد نکن.</p>
   </div>
 </section>
 <section class="section" id="rules">
@@ -87,7 +85,7 @@
   </div>
 </section>
 </main>
-<footer><a class="brand" href="#home">⚡ کیل مفت</a><p>جامعه دوستانه بازیکنان کالاف دیوتی موبایل</p><small>نسخه آزمایشی ۰.۱ — © ۲۰۲۶</small></footer>
+<footer><a class="brand" href="#home">⚡ کیل مفت</a><p>جامعه دوستانه بازیکنان کالاف دیوتی موبایل</p><small>نسخه آزمایشی — © ۲۰۲۶</small></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="pwa.js"></script>
 </body></html>
