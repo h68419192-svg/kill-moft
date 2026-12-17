@@ -36,5 +36,35 @@ async function moderate(id,status){const r=await db.from('explore_posts').update
 async function loadPending(){const r=await db.from('explore_posts').select('id,caption,user_id').eq('status','pending');$('pendingPosts').innerHTML=(r.data||[]).map(p=>'<div class="admin-row"><span>'+esc(p.caption||'بدون توضیح')+' · '+p.user_id.slice(0,8)+'</span><button data-show="'+p.id+'">رفتن به اکسپلور</button></div>').join('')||'<div class="empty-card">ویدئوی منتظر بررسی وجود ندارد.</div>';$('pendingPosts').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>tab('explore'))}
 async function loadRanks(){const r=await db.from('profiles').select('username,points').order('points',{ascending:false}).limit(50);$('leaderboard').innerHTML=r.error?'<div class="empty-card">رتبه‌بندی دریافت نشد.</div>':(r.data||[]).map((p,i)=>'<div class="rank-row"><div class="rank-number">'+(i+1)+'</div><div class="rank-name">'+esc(p.username)+'</div><div class="rank-points">'+Number(p.points||0).toLocaleString('fa-IR')+' امتیاز</div></div>').join('')||'<div class="empty-card">هنوز بازیکنی ثبت نشده است.</div>'}
 if(db){db.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();loadGames();loadListings();loadExplore();loadRanks()}else{['tournamentList','listingFeed','exploreFeed','leaderboard'].forEach(id=>$(id).innerHTML='<div class="empty-card">اتصال به سامانه در دسترس نیست.</div>')}
+
+async function checkInAppUpdate(){
+ const current='1.3.0';
+ try{
+  const response=await fetch('https://api.github.com/repos/h68419192-svg/kill-moft/releases/latest',{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
+  if(!response.ok)return;
+  const release=await response.json();
+  const version=String(release.tag_name||'').replace(/^v/i,'');
+  const nums=v=>v.split('.').map(n=>parseInt(n,10)||0),a=nums(version),b=nums(current);
+  let newer=false;
+  for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)>(b[i]||0)){newer=true;break}if((a[i]||0)<(b[i]||0))break}
+  if(!newer)return;
+  const apk=(release.assets||[]).find(x=>x.name.toLowerCase().endsWith('.apk'));if(!apk)return;
+  const box=document.createElement('div');box.id='killMoftUpdateNotice';
+  box.style.cssText='position:fixed;inset:0;z-index:9999;background:#020812dd;display:grid;place-items:center;padding:20px;backdrop-filter:blur(8px)';
+  const card=document.createElement('div');card.style.cssText='width:min(100%,430px);background:linear-gradient(145deg,#172b40,#0c1520);border:1px solid #4389ba;border-radius:20px;padding:22px;color:#f4f7fb;text-align:right;box-shadow:0 20px 70px #000b;font-family:Vazirmatn,Tahoma,sans-serif';
+  const title=document.createElement('h2');title.textContent='نسخه جدید کیل مفت آماده است';title.style.cssText='margin:0 0 8px;font-size:19px';
+  const ver=document.createElement('p');ver.textContent='نسخه '+version;ver.style.cssText='color:#7dcaff;margin:0 0 10px;font-weight:bold';
+  const note=document.createElement('p');note.textContent=(release.body||'بهبود عملکرد و امکانات جدید.').replace(/[#*\x60]/g,'').slice(0,500);note.style.cssText='font-size:12px;line-height:1.9;color:#b8c8d8;white-space:pre-wrap';
+  const update=document.createElement('button');update.textContent='به‌روزرسانی داخل برنامه';update.style.cssText='width:100%;border:0;border-radius:11px;padding:13px;background:linear-gradient(100deg,#0877dc,#16a5f5);color:white;font-weight:900;margin-top:12px';
+  update.onclick=()=>{update.disabled=true;update.textContent='در حال آماده‌سازی…';if(window.KillMoftUpdater&&window.KillMoftUpdater.downloadUpdate){window.KillMoftUpdater.downloadUpdate(apk.browser_download_url)}else{window.open(apk.browser_download_url,'_blank','noopener');update.disabled=false;update.textContent='دریافت نسخه جدید'}};
+  const later=document.createElement('button');later.textContent='بعداً';later.style.cssText='width:100%;border:1px solid #3b5268;border-radius:11px;padding:11px;background:#101d2b;color:#dcecff;margin-top:8px';later.onclick=()=>box.remove();
+  card.append(title,ver,note,update,later);box.append(card);document.body.append(box);
+ }catch(e){console.warn('Update check unavailable',e)}
+}
+window.updateDownloadStarted=()=>toast('دانلود نسخه جدید شروع شد؛ پس از دریافت، پنجره نصب اندروید باز می‌شود.');
+window.updateDownloadFailed=()=>toast('دریافت به‌روزرسانی انجام نشد. اتصال اینترنت را بررسی کن.');
+window.updateInstallPermissionNeeded=()=>toast('اجازه نصب از این برنامه را در تنظیمات اندروید فعال کن و دوباره به‌روزرسانی را بزن.');
+setTimeout(checkInAppUpdate,1800);
+
 })();
-/* KILL MOFT v1.3 profile and listings release */
+/* KILL MOFT v1.4 in-app updater */
