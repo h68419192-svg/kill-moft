@@ -36,9 +36,18 @@ jobs:
           cp index.html app.js style.css manifest.webmanifest pwa.js sw.js icon.svg app/src/main/assets/www/
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KILL-HOUSE-Android
+          name: KILL-MOFT-v1.4.0
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.4.0
+          name: KILL MOFT v1.4.0
+          body: "نسخه جدید کیل مفت با به‌روزرسانی درون‌برنامه‌ای."
+          files: app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
