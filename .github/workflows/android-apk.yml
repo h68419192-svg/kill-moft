@@ -4,6 +4,13 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'index.html'
+      - 'app.js'
+      - 'style.css'
+      - 'manifest.webmanifest'
+      - 'pwa.js'
+      - 'sw.js'
+      - 'icon.svg'
       - 'build.gradle'
       - 'settings.gradle'
       - 'gradle.properties'
@@ -23,6 +30,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Prepare bundled web assets
+        run: |
+          mkdir -p app/src/main/assets/www
+          cp index.html app.js style.css manifest.webmanifest pwa.js sw.js icon.svg app/src/main/assets/www/
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
