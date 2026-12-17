@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost() == null ? "" : uri.getHost();
-                if (host.equals("h68419192-svg.github.io")) return false;
+                if (host.equals("kill-moft.pages.dev")) return false;
                 if ("https".equals(uri.getScheme())) {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     return true;
@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(webView);
-        webView.loadUrl("https://h68419192-svg.github.io/kill-moft/");
+        webView.loadUrl("https://kill-moft.pages.dev/");
     }
 
     @Override
