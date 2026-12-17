@@ -1,4 +1,4 @@
-name: Build KILL HOUSE Android APK
+name: Build KILL MOFT Android APK
 on:
   workflow_dispatch:
   push:
@@ -32,17 +32,35 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Verify signing secrets and prepare keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD" && exit 1)
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/killmoft-release.jks"
+          test -s "$RUNNER_TEMP/killmoft-release.jks"
       - name: Prepare bundled web assets
         run: |
           mkdir -p app/src/main/assets/www
           cp index.html app.js style.css manifest.webmanifest pwa.js sw.js icon.svg app/src/main/assets/www/
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK artifact
+      - name: Build signed release APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/killmoft-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle assembleRelease
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: KILL-MOFT-v1.4.0
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
@@ -50,6 +68,6 @@ jobs:
           tag_name: v1.4.0
           name: KILL MOFT v1.4.0
           body: "نسخه جدید کیل مفت با به‌روزرسانی درون‌برنامه‌ای."
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/release/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
