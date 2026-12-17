@@ -25,3 +25,24 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-deco
 .profile-id{font:9px monospace;color:#71869b;direction:ltr;overflow-wrap:anywhere;max-width:230px;margin:2px 0}
 @media(min-width:700px){body{padding-bottom:100px}.screen{padding-top:28px}.welcome-card{padding:30px}.soldier-art{width:145px;height:145px;flex-basis:145px;font-size:70px}.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(780px,100%);border:1px solid #26394d;border-bottom:0;border-radius:18px 18px 0 0}}
 @media(max-width:390px){.topbar{padding:0 10px}.brand b{font-size:16px}.top-actions{gap:5px}.ghost-btn{padding:7px 8px;font-size:10px}.welcome-card{padding:18px}.soldier-art{width:82px;height:82px;flex-basis:82px;font-size:40px;border-radius:22px 9px 22px 9px}.welcome-card p{font-size:11px}}
+
+
+/* KILL MOFT visual pass — richer game HUD without large image assets */
+body{background:radial-gradient(ellipse at 50% -18%,#174b78 0,transparent 46%),radial-gradient(ellipse at 100% 35%,#321d2a55 0,transparent 42%),linear-gradient(180deg,#070c13,#080b12 62%,#0b111a)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 12% 18%,#168cff17 0 1px,transparent 2px),radial-gradient(circle at 78% 32%,#ff7b2815 0 1px,transparent 2px);background-size:74px 74px;opacity:.65}
+.topbar{background:linear-gradient(100deg,#08111df2,#0c1724ee);border-bottom-color:#31516d;box-shadow:0 10px 32px #0007}
+.brand-icon{position:relative;background:linear-gradient(145deg,#38b6ff,#0752a1 65%,#102b4b);box-shadow:0 0 0 4px #168cff12,0 0 28px #168cff65,inset 0 1px #ffffff55}
+.welcome-card{background:radial-gradient(ellipse at 88% 18%,#2777aa55,transparent 42%),linear-gradient(118deg,#102b45 0%,#101d2c 53%,#171923 100%);border-color:#3979a8;box-shadow:0 22px 55px #0007,inset 0 1px #ffffff16}
+.welcome-card:before{border-color:#62bdff42;box-shadow:0 0 0 22px #3b91d416,0 0 0 48px #3b91d40b,0 0 60px #168cff20}
+.soldier-art{background:radial-gradient(circle at 35% 22%,#397eac,#142a40 62%,#0b1521);border-color:#69c5ff99;box-shadow:0 0 0 5px #168cff12,0 0 38px #168cff45,inset 0 0 28px #168cff2d}
+.match-card,.panel,.leaderboard{border-color:#2b435c;background:linear-gradient(145deg,#162638f2,#0c1520f5);box-shadow:0 14px 34px #0005,inset 0 1px #ffffff0a}
+.match-card:before{width:5px;box-shadow:0 0 16px #168cff55}
+.match-card:hover{border-color:#57a9e3;box-shadow:0 18px 38px #0007,0 0 0 1px #168cff20}
+.primary-btn{background:linear-gradient(105deg,#0873d2,#13a9ff 58%,#087bd9);border-color:#70c8ff66;box-shadow:0 8px 24px #0877dc45,inset 0 1px #ffffff40}
+.primary-btn:active{transform:translateY(1px) scale(.99)}
+.bottom-nav{background:linear-gradient(180deg,#0c1724f5,#070d15fa);border-top-color:#31516d;box-shadow:0 -12px 35px #0006}
+.nav-item.active{color:#8bd1ff;text-shadow:0 0 14px #168cff77}
+.rank-row:first-child .rank-number{background:linear-gradient(145deg,#ffc36b,#e75b1a);box-shadow:0 0 20px #ff8a3d66}
+.toast{backdrop-filter:blur(16px);background:#142c42ee;border-color:#4b91c3}
+@media(prefers-reduced-motion:no-preference){.soldier-art{animation:moftGlow 5.5s ease-in-out infinite alternate}.welcome-card{animation:heroIn .5s ease-out}@keyframes moftGlow{from{box-shadow:0 0 0 5px #168cff10,0 0 25px #168cff35,inset 0 0 22px #168cff20}to{box-shadow:0 0 0 7px #168cff18,0 0 42px #168cff55,inset 0 0 30px #168cff35}}@keyframes heroIn{from{opacity:.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
