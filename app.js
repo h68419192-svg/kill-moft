@@ -37,3 +37,4 @@ async function loadPending(){const r=await db.from('explore_posts').select('id,c
 async function loadRanks(){const r=await db.from('profiles').select('username,points').order('points',{ascending:false}).limit(50);$('leaderboard').innerHTML=r.error?'<div class="empty-card">رتبه‌بندی دریافت نشد.</div>':(r.data||[]).map((p,i)=>'<div class="rank-row"><div class="rank-number">'+(i+1)+'</div><div class="rank-name">'+esc(p.username)+'</div><div class="rank-points">'+Number(p.points||0).toLocaleString('fa-IR')+' امتیاز</div></div>').join('')||'<div class="empty-card">هنوز بازیکنی ثبت نشده است.</div>'}
 if(db){db.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();loadGames();loadListings();loadExplore();loadRanks()}else{['tournamentList','listingFeed','exploreFeed','leaderboard'].forEach(id=>$(id).innerHTML='<div class="empty-card">اتصال به سامانه در دسترس نیست.</div>')}
 })();
+/* KILL MOFT v1.3 profile and listings release */
