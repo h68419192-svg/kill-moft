@@ -38,7 +38,7 @@ async function loadRanks(){const r=await db.from('profiles').select('username,po
 if(db){db.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();loadGames();loadListings();loadExplore();loadRanks()}else{['tournamentList','listingFeed','exploreFeed','leaderboard'].forEach(id=>$(id).innerHTML='<div class="empty-card">اتصال به سامانه در دسترس نیست.</div>')}
 
 async function checkInAppUpdate(){
- const current='1.3.0';
+ const current=window.KillMoftUpdater?.getAppVersion?.()||'1.3.0';
  try{
   const response=await fetch('https://api.github.com/repos/h68419192-svg/kill-moft/releases/latest',{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
   if(!response.ok)return;
