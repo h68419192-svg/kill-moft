@@ -1,4 +1,4 @@
-name: Build KILL MOFT Android APK
+name: Build and publish KILL MOFT Android APK
 on:
   workflow_dispatch:
   push:
@@ -16,7 +16,7 @@ on:
       - 'gradle.properties'
       - '.github/workflows/android-apk.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,11 +36,13 @@ jobs:
         run: |
           mkdir -p app/src/main/assets/www
           cp index.html app.js style.css manifest.webmanifest pwa.js sw.js icon.svg app/src/main/assets/www/
-      - name: Build debug APK (no permanent signing key required)
+      - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload installable APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish APK as GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: KILL-MOFT-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          tag_name: kill-moft-android-${{ github.run_number }}
+          name: KILL MOFT Android build ${{ github.run_number }}
+          body: Installable Android APK for KILL MOFT.
+          files: app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
