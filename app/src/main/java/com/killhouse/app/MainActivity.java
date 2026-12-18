@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
   }
  };
  private class UpdateBridge{
-  @JavascriptInterface public String getAppVersion(){return BuildConfig.VERSION_NAME;}
+  @JavascriptInterface public String getAppVersion(){return "1.4.0";}
   @JavascriptInterface public void downloadUpdate(String raw){runOnUiThread(()->startUpdateDownload(raw));}
  }
  private void startUpdateDownload(String raw){
