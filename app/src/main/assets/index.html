@@ -19,7 +19,7 @@ function addTownHouse(x,z,index){
  addWall(x-w*.32,z+d/2,w*.36,.24);addWall(x+w*.32,z+d/2,w*.36,.24);
  const roofMesh=box(x,h+.12,z,w+.5,.22,d+.5,index%2?0x45535b:0x625044);
  houseRoofs.push({roof:roofMesh,x,z,w,d});
- box(x,0.8,z+d/2-.16,1.35,1.6,.18,0x503b2b);
+ // Open doorway: the player can walk into the house.
  box(x,1.7,z+d/2-.18,.7,.12,.08,0xb7a16d);
 }
 let houseIndex=0;
