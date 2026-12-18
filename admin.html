@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d18"><title>پنل مالک | KILL MOFT</title>
+<style>
+:root{--bg:#070d18;--panel:#101c2d;--line:#263a52;--orange:#ff5a1f;--text:#f3f7fb;--muted:#9fb0c3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#142c48 0,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+.wrap{width:min(1000px,92%);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #ffffff18}.logo{font-size:22px;font-weight:900}.logo b{color:var(--orange)}a{color:#ff9a70;text-decoration:none}
+h1{font-size:30px;margin:28px 0 5px}.muted{color:var(--muted);font-size:13px}.panel{background:linear-gradient(145deg,#14253b,#0d1727);border:1px solid #31516d;border-radius:18px;padding:20px;margin:18px 0}
+input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #304963}input{width:100%;background:#091422;color:white;margin:5px 0 12px}
+button{background:var(--orange);border:0;color:#160c07;font-weight:900;cursor:pointer}button.secondary{background:#172a41;color:white;border:1px solid #34516e}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.status{margin-top:12px;color:#ffb18e;font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.player{border:1px solid var(--line);border-radius:12px;padding:13px;background:#0b1726}.player button{margin-top:8px}.pill{display:inline-block;background:#ff5a1f20;color:#ffab88;border-radius:20px;padding:2px 9px;font-size:12px}.history{font-size:13px;border-top:1px solid var(--line);padding:10px 0}.history b{color:#ff9a70}.danger{color:#ffc19f}.selected{outline:2px solid var(--orange)}
+@media(max-width:600px){h1{font-size:24px}.panel{padding:15px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="logo"><b>KILL</b> MOFT <span class="muted">/ پنل مالک</span></div><a href="./index.html">بازگشت به سایت</a></header>
+<h1>مدیریت بازیکنان و امتیازها</h1>
+<p class="muted">این پنل فقط برای مدیریت امتیازهای داخل برنامه است؛ امتیازها ارزش نقدی ندارند و قابل برداشت یا تبدیل به پول نیستند.</p>
+<section id="auth" class="panel">
+<h2>ورود مالک</h2>
+<label>ایمیل</label><input id="email" type="email" autocomplete="username" placeholder="ایمیل حساب">
+<label>رمز عبور</label><input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور">
+<div class="row"><button id="login">ورود</button><button class="secondary" id="signup">ساخت حساب بازیکن</button></div>
+<div id="authMsg" class="status"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel row" style="align-items:center"><div><b id="ownerEmail"></b><div class="muted">دسترسی مالک تأیید شد</div></div><button class="secondary" id="logout" style="max-width:130px">خروج</button></div>
+<div class="panel">
+<h2>بازیکنان</h2><input id="search" placeholder="جست‌وجو با نام بازیکن">
+<div id="players" class="cards"></div><div id="playerMsg" class="status"></div>
+</div>
+<div class="panel">
+<h2>تغییر امتیاز بازیکن انتخاب‌شده</h2>
+<div id="selectedLabel" class="muted">ابتدا یک بازیکن را انتخاب کن.</div>
+<label>مقدار تغییر امتیاز (مثبت یا منفی)</label><input id="delta" type="number" step="1" min="-10000" max="10000" placeholder="مثلاً 100 یا -20">
+<label>دلیل تغییر</label><input id="reason" maxlength="160" placeholder="مثلاً امتیاز مسابقه یا اصلاح اشتباه">
+<button id="apply">ثبت تغییر امتیاز</button><div id="changeMsg" class="status"></div>
+</div>
+<div class="panel"><h2>تاریخچه تغییرات</h2><div id="history" class="muted">در حال بارگذاری…</div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script>
+const {createClient}=supabase;
+const db=createClient('https://kmtzkgvlyncxfzmkjwxz.supabase.co','sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-');
+const $=id=>document.getElementById(id);let selected=null,allPlayers=[];
+function msg(id,text){$(id).textContent=text}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('login').onclick=async()=>{msg('authMsg','در حال ورود…');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('authMsg',error.message);else await boot()};
+$('signup').onclick=async()=>{msg('authMsg','در حال ساخت حساب…');const {error}=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value});msg('authMsg',error?error.message:'حساب ساخته شد. اگر تأیید ایمیل فعال است، ایمیلت را تأیید کن. حساب تازه به‌صورت خودکار مالک نمی‌شود.')};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+async function boot(){
+ const {data:{user}}=await db.auth.getUser();if(!user)return;
+ $('ownerEmail').textContent=user.email||'حساب مالک';
+ const {data:owner,error}=await db.from('app_owners').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error){msg('authMsg','خطا در بررسی دسترسی: '+error.message);return}
+ if(!owner){msg('authMsg','این حساب دسترسی مالک ندارد. با حسابی وارد شو که مالک پروژه برای آن تعیین شده است.');return}
+ $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');
+ await loadPlayers();await loadHistory();
+}
+async function loadPlayers(){
+ msg('playerMsg','در حال دریافت فهرست…');
+ const {data,error}=await db.from('profiles').select('id,username,points,created_at').order('created_at',{ascending:false}).limit(300);
+ if(error){msg('playerMsg',error.message);return}
+ allPlayers=data||[];renderPlayers();msg('playerMsg',allPlayers.length+' بازیکن');
+}
+function renderPlayers(){
+ const q=$('search').value.trim().toLowerCase();
+ const arr=allPlayers.filter(p=>(p.username||'').toLowerCase().includes(q)||p.id.toLowerCase().includes(q));
+ $('players').innerHTML=arr.map(p=>'<article class="player '+(selected?.id===p.id?'selected':'')+'"><b>'+esc(p.username||'بازیکن بدون نام')+'</b><div class="muted">شناسه: '+esc(p.id.slice(0,8))+'…</div><div class="pill">'+Number(p.points||0).toLocaleString('fa-IR')+' امتیاز</div><br><button class="secondary" data-id="'+esc(p.id)+'">انتخاب بازیکن</button></article>').join('')||'<p class="muted">بازیکنی پیدا نشد.</p>';
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=allPlayers.find(p=>p.id===b.dataset.id);$('selectedLabel').textContent=(selected.username||'بازیکن')+' — موجودی فعلی: '+Number(selected.points||0).toLocaleString('fa-IR')+' امتیاز';renderPlayers()});
+}
+$('search').oninput=renderPlayers;
+$('apply').onclick=async()=>{
+ if(!selected){msg('changeMsg','ابتدا بازیکن را انتخاب کن.');return}
+ const delta=Number($('delta').value),reason=$('reason').value.trim();
+ if(!Number.isInteger(delta)||delta===0||Math.abs(delta)>10000||reason.length<2){msg('changeMsg','مقدار باید عدد صحیح بین ۱ تا ۱۰٬۰۰۰ یا منفی آن باشد و دلیل حداقل ۲ حرف داشته باشد.');return}
+ msg('changeMsg','در حال ثبت…');
+ const {data,error}=await db.rpc('owner_adjust_points',{p_user_id:selected.id,p_delta:delta,p_reason:reason});
+ if(error){msg('changeMsg','ثبت نشد: '+error.message);return}
+ msg('changeMsg','انجام شد. موجودی جدید: '+Number(data).toLocaleString('fa-IR')+' امتیاز');
+ $('delta').value='';$('reason').value='';await loadPlayers();selected=allPlayers.find(p=>p.id===selected.id)||null;renderPlayers();await loadHistory();
+};
+async function loadHistory(){
+ const {data,error}=await db.from('points_transactions').select('user_id,delta,balance_after,reason,created_at').order('created_at',{ascending:false}).limit(40);
+ if(error){$('history').textContent=error.message;return}
+ $('history').innerHTML=(data||[]).map(x=>'<div class="history"><b>'+((x.delta>0?'+':'')+x.delta.toLocaleString('fa-IR'))+' امتیاز</b> — '+esc(x.reason)+'<div class="muted">بازیکن: '+esc(x.user_id.slice(0,8))+'… | موجودی پس از تغییر: '+x.balance_after.toLocaleString('fa-IR')+'</div></div>').join('')||'هنوز تغییری ثبت نشده است.';
+}
+db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(boot,0)});
+boot();
+</script></body></html>
