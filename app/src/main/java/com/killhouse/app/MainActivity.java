@@ -60,7 +60,6 @@ public class MainActivity extends Activity {
   webView.setWebViewClient(new WebViewClientCompat(){
    @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return assetLoader.shouldInterceptRequest(r.getUrl());}
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();String h=u.getHost()==null?"":u.getHost();if(h.equals("kill-moft.pages.dev")||h.endsWith(".kill-moft.pages.dev"))return false;if("https".equals(u.getScheme())){startActivity(new Intent(Intent.ACTION_VIEW,u));return true;}return true;}
-   @Override public void onReceivedError(WebView v,WebResourceRequest r,android.webkit.WebResourceError e){super.onReceivedError(v,r,e);if(r.isForMainFrame()&&!r.getUrl().toString().startsWith("https://appassets.androidplatform.net/"))v.post(()->v.loadUrl("https://appassets.androidplatform.net/assets/www/index.html"));}
   });
   IntentFilter filter=new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);if(Build.VERSION.SDK_INT>=33)registerReceiver(downloadReceiver,filter,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(downloadReceiver,filter);
   setContentView(webView);webView.loadUrl(LIVE_URL);
