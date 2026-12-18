@@ -1,12 +1,10 @@
 plugins {
     id 'com.android.application'
 }
-
 android {
     namespace 'com.killhouse.app'
     compileSdk 35
     buildFeatures { buildConfig true }
-
     defaultConfig {
         applicationId 'com.killhouse.app'
         minSdk 23
@@ -14,7 +12,6 @@ android {
         versionCode 6
         versionName '2.0.0'
     }
-
     signingConfigs {
         release {
             storeFile file(System.getenv('ANDROID_KEYSTORE_PATH') ?: 'release.keystore')
@@ -23,7 +20,6 @@ android {
             keyPassword System.getenv('ANDROID_KEY_PASSWORD')
         }
     }
-
     buildTypes {
         release {
             signingConfig signingConfigs.release
@@ -31,7 +27,6 @@ android {
         }
     }
 }
-
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.15.0'
