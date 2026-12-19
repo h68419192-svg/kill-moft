@@ -1,0 +1,1 @@
+Android APK build for Shahr-e Khodet. The app loads the current city game HTML from bundled assets.
