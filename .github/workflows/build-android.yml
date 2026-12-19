@@ -34,7 +34,7 @@ jobs:
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: shahr-khodet-android-2
-          name: شهر خودت - نسخه اندروید ۲
+          tag_name: shahr-khodet-android-3
+          name: شهر خودت - نسخه اندروید ۳
           files: android/app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
