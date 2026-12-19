@@ -4,10 +4,10 @@ android {
     namespace 'com.hussein.shahrkhodet'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.hussein.shahrkhodet'
+        applicationId 'com.hussein.shahrkhodet.v5'
         minSdk 23
         targetSdk 28
-        versionCode 1
-        versionName '1.0'
+        versionCode 5
+        versionName '1.5'
     }
 }
