@@ -87,7 +87,39 @@ const s=lbl(b.l,10);s.position.set(b.x,h+1.8,b.z);g.add(s);
 if(b.id=='shop')bx(w,.4,2,'#ffd23f',b.x,3.9,fz+b.f*1,g);if(b.id=='bank'){[-3.8,-1.3,1.3,3.8].forEach(x=>cy(.32,.32,4,'#f2efe6',b.x+x,2,fz+b.f*1.6,g));bx(w+.4,.4,3.4,'#f2efe6',b.x,4.2,fz+b.f*1.5,g);bx(w+.6,.25,3.6,'#bdb7aa',b.x,.12,fz+b.f*1.5,g)}
 b.dx=b.x;b.dz=fz+b.f*2.4});
 function genTrees(){const r=[];let s=7;const R2=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<300&&r.length<45;i++){const x=(R2()-.5)*136,z=(R2()-.5)*100;if(Math.abs(z)<6||Math.abs(x)<6||Math.abs(Math.abs(x)-60)<6||Math.abs(z-35)<6||Math.abs(z+35)<6)continue;if(B.some(b=>Math.abs(x-b.x)<9&&Math.abs(z-b.z)<10)||(Math.abs(x+24)<10&&Math.abs(z-14)<11))continue;r.push([x,z])}return r}
+
 const TR=genTrees();TR.forEach(t=>{mkTree(t)});
+/* lively neighborhood details: sidewalks, crossings, street furniture and a central plaza */
+(()=>{
+ const pathMat=M('#d8d1c3',{roughness:.92}),curbMat=M('#aaa49a'),whiteMat=M('#f8f2df');
+ const sidewalk=(x,z,w,d)=>{bx(w,.16,d,'#d8d1c3',x,.13,z,townG);bx(w,.12,.16,'#aaa49a',x,.05,z-d/2,townG);bx(w,.12,.16,'#aaa49a',x,.05,z+d/2,townG)};
+ [-35,35].forEach(z=>{sidewalk(0,z,260,2.4);[-1,1].forEach(k=>{for(let x=-112;x<=112;x+=16){bx(1.1,.035,.16,'#b7b0a4',x,.23,z+k*5.7,townG)}})});
+ [-120,-60,60].forEach(x=>{sidewalk(x,0,2.4,74);[-1,1].forEach(k=>{for(let z=-30;z<=30;z+=16)bx(.16,.035,1.1,'#b7b0a4',x+k*5.7,.23,z,townG)})});
+ // pedestrian crossings at the main intersections
+ [-60,0,60].forEach(x=>{for(let i=-3;i<=3;i++)bx(.75,.025,5.4,'#f7f3e8',x+i*1.05,.105,-4.8,townG)});
+ [-35,35].forEach(z=>{for(let i=-3;i<=3;i++)bx(5.4,.025,.75,'#f7f3e8',-4.8,.105,z+i*1.05,townG)});
+ // warm street lamps along the avenues
+ const lamp=(x,z)=>{cy(.09,.13,4.2,'#303943',x,2.1,z,townG);cy(.32,.08,.18,'#303943',x,4.18,z,townG);sp(.25,'#fff0b0',x,4.38,z,townG,{emissive:0xffdf83,emissiveIntensity:1.2})};
+ [-35,35].forEach(z=>[-108,-84,-36,-12,12,36,84,108].forEach(x=>lamp(x,z)));
+ [-120,-60,60].forEach(x=>[-25,25].forEach(z=>lamp(x,z)));
+ // benches and planted flower beds
+ const bench=(x,z,rot)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;townG.add(g);bx(2,.18,.55,'#98633d',0,.62,0,g);bx(2,.16,.16,'#98633d',0,.92,-.2,g);[-.78,.78].forEach(q=>cy(.06,.06,.58,'#343a40',q,.3,0,g))};
+ [[-18,-26,0],[18,-26,0],[-18,44,0],[18,44,0]].forEach(q=>bench(q[0],q[1],q[2]));
+ const planter=(x,z)=>{bx(3,.45,2,'#c7b9a2',x,.25,z,townG);bx(2.7,.22,1.7,'#5b8748',x,.57,z,townG);[-.8,0,.8].forEach((o,i)=>{cy(.045,.05,.6,'#39733b',x+o,.88,z,townG);sp(.34,['#ed7893','#f6c85f','#bd91dc'][i],x+o,1.18,z,townG)})};
+ [[-42,-28],[-18,-28],[18,28],[42,28]].forEach(q=>planter(q[0],q[1]));
+ // small public square with a fountain, seating and ornamental trees
+ const px=80,pz=-18;
+ const plaza=new THREE.Mesh(new THREE.PlaneGeometry(34,28),M('#d9d0bf',{roughness:.9}));
+ plaza.rotation.x=-Math.PI/2;plaza.position.set(px,.045,pz);plaza.receiveShadow=true;townG.add(plaza);
+ for(let i=-2;i<=2;i++){bx(33,.025,.12,'#b7aa94',px,.07,pz+i*5.2,townG);bx(.12,.025,26,'#b7aa94',px+i*6.4,.07,pz,townG)}
+ cy(3.8,4.3,.55,'#a8b7c0',px,.34,pz,townG,{roughness:.25,metalness:.25});
+ cy(2.6,2.6,.18,'#63b9d8',px,.72,pz,townG,{transparent:true,opacity:.8,roughness:.15});
+ cy(.42,.65,1.5,'#d8e2e8',px,1.45,pz,townG);
+ sp(.48,'#8bd5e8',px,2.28,pz,townG,{emissive:0x247b9b,emissiveIntensity:.3});
+ for(let a=0;a<8;a++){const an=a*Math.PI/4;sp(.12,'#d8f6ff',px+Math.cos(an)*1.25,1.15+Math.sin(a*2)*.28,pz+Math.sin(an)*1.25,townG)}
+ [[-12,-9],[12,-9],[-12,9],[12,9]].forEach(q=>{mkTree([px+q[0],pz+q[1]]);bench(px+q[0]*.55,pz+q[1]*.55,q[0]>0?Math.PI/2:0)});
+ const sign=lbl('🌳 میدان شهر',8);sign.position.set(px,5,pz-12);townG.add(sign);
+})();
 [-30,-14,14,30].forEach(x=>{cy(.08,.1,4,'#333',x,2,4.8,townG);sp(.35,'#fff6c0',x,4.1,4.8,townG,{emissive:0xffe9a0})});
 const CARS=[[-20,2.3,'#7a2a2a',-1,0],[12,-2.3,'#2f4a52',1,2],[-4,-2.3,'#b9b9b4',1,0],[26,2.3,'#2b2b30',-1,2],[-32,-2.3,'#e0b100',1,1],[-50,2.3,'#9a9a9a',-1,3],[40,-2.3,'#7a2a2a',1,1],[-45,-37.3,'#2f6a4f',1,0],[10,-32.7,'#c0c0c0',-1,2],[50,-37.3,'#e0b100',1,1],[-20,32.7,'#a33',-1,0],[30,37.3,'#335',1,2],[-50,32.7,'#ddd',-1,3],[60,37.3,'#222',1,0]];function mkCarOld(c){const g=new THREE.Group(),col=c[2],t=c[4],gl={metalness:.8,roughness:.08},L=t==3?5.4:t==2?4.6:4.2;
 if(t==3){bx(L*.62,2.4,2.2,'#e8e8e8',-L*.18,1.9,0,g);bx(1.5,1.7,2.1,col,L*.33,1.55,0,g);bx(.1,.9,1.9,'#10202a',L*.33+.76,1.9,0,g,gl);bx(L,.4,2,'#333',0,.55,0,g)}
