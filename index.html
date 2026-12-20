@@ -823,19 +823,26 @@ async function finishAccount(name){
  }catch(e){console.warn('Profile service unavailable; using local player ID',e);localQuickStart()}
  finally{gameProfileBusy=false}
 }
-function localQuickStart(){
- let uid=localStorage.getItem('shahr_local_uid');
- if(!/^\d{10}$/.test(uid||'')){
-  const a=new Uint32Array(2);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else{a[0]=Math.random()*4294967295;a[1]=Math.random()*4294967295}
-  uid=String(1000000000+(a[0]*100000+a[1])%9000000000).slice(0,10);
-  localStorage.setItem('shahr_local_uid',uid);
+async function localQuickStart(){
+ try{
+  let uid=localStorage.getItem('shahr_local_uid');
+  if(!/^\\d{10}$/.test(uid||'')){
+   const r=await gameClient().rpc('create_guest_uid');
+   if(r.error)throw r.error;
+   uid=String(r.data||'');
+   if(!/^\\d{10}$/.test(uid))throw new Error('سرور شناسه معتبر برنگرداند');
+   localStorage.setItem('shahr_local_uid',uid);
+  }
+  gameProfile={game_uid:uid,username:'بازیکن-'+uid.slice(-4),is_owner:false,coins:S.coins,gems:S.gems,local_only:true};
+  onlineId=uid;onlineName=gameProfile.username;
+  const el=$('accountLogo');if(el)el.remove();
+  hud();
+  if(S.char<0)pick();else spawn(S.char);
+  toast('وارد شهر شدی · UID '+uid);
+ }catch(e){
+  accountScreen('ساخت شناسه آنلاین ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');
+  console.error(e);
  }
- gameProfile={game_uid:uid,username:'بازیکن-'+uid.slice(-4),is_owner:false,coins:S.coins,gems:S.gems,local_only:true};
- onlineId=uid;onlineName=gameProfile.username;
- const el=$('accountLogo');if(el)el.remove();
- hud();
- if(S.char<0)pick();else spawn(S.char);
- toast('وارد شهر شدی · UID '+uid);
 }
 async function startAccount(){
  try{
