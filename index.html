@@ -224,25 +224,27 @@ else{const tr=k==2?'#e8e4d8':'#6b4a2f';cy(.2,.38,2.4,tr,0,1.2,0,g);if(k==2)[.5,1
 const cols=k==2?['#8fbf5a','#9ccc65','#7fb350']:['#4f8a3c','#5c9b46','#3f7a35'];
 [[0,4.2,0,1.9],[1.2,3.4,.5,1.4],[-1.1,3.5,-.4,1.4],[.3,3.3,-1.2,1.3],[-.3,5.1,.3,1.2],[.9,4.6,.8,1.1]].forEach((q,i)=>blob(q[3],cols[i%3],q[0],q[1],q[2]));
 [[.3,1.8,.5],[-.3,2,-.2]].forEach(q=>{const b=cy(.07,.1,1.2,tr,q[0]*2,q[1]+.4,q[2],g);b.rotation.z=q[0]>0?-.7:.7})}}
-function makeChar(c){const g=new THREE.Group(),sk=c.skin,o={g};
-const leg=x=>{const p=new THREE.Group();p.position.set(x,.95,0);g.add(p);cy(.17,.12,.85,c.pants,0,-.43,0,p);bx(.25,.13,.5,'#25252a',0,-.88,.1,p);bx(.26,.04,.52,'#e8e8e8',0,-.94,.1,p);return p};
-o.lL=leg(-.17);o.lR=leg(.17);
-sp(.33,c.pants,0,1.0,0,g).scale.set(1,.55,.75);
-o.body=cy(.36,.28,.9,c.shirt,0,1.4,0,g);o.body.scale.z=.7;
-cy(.29,.29,.07,'#2a2a2a',0,.97,0,g).scale.z=.7;
-const arm=x=>{const p=new THREE.Group();p.position.set(x,1.75,0);g.add(p);sp(.14,c.shirt,0,0,0,p).material=o.body.material;cy(.1,.09,.5,c.shirt,0,-.26,0,p).material=o.body.material;cy(.08,.07,.45,sk,0,-.72,0,p);sp(.09,sk,0,-.97,0,p);return p};
-o.aL=arm(-.42);o.aR=arm(.42);
-cy(.1,.12,.25,sk,0,1.92,0,g);
-sp(.41,sk,0,2.22,0,g).scale.set(1,1.08,.95);
-add(new THREE.Mesh(new THREE.SphereGeometry(.45,24,16,0,Math.PI*2,0,Math.PI*.45),M(c.hair)),0,2.3,-.04,g);
-if(c.girl)sp(.43,c.hair,0,1.98,-.2,g).scale.set(1.05,1.5,.8);else sp(.42,c.hair,0,2.2,-.1,g).scale.set(1,.95,.85);
-[-.14,.14].forEach(x=>{sp(.095,'#fff',x,2.24,.355,g).scale.z=.5;sp(.058,c.girl?'#2f6f8f':'#4a3020',x,2.24,.388,g).scale.z=.6;sp(.03,'#050505',x,2.24,.408,g);sp(.014,'#fff',x+.02,2.265,.418,g);bx(.17,.04,.05,c.hair,x,2.355,.345,g);if(c.girl)bx(.17,.025,.03,'#111',x,2.31,.375,g)});
-sp(.05,'#e3a883',0,2.14,.395,g).scale.set(1,1.3,.8);add(new THREE.Mesh(new THREE.TorusGeometry(.1,.018,6,12,Math.PI),M(c.girl?'#c0504d':'#9c3d3d')),0,2.1,.378,g).rotation.z=Math.PI;[-.24,.24].forEach(x=>sp(.07,'#f08a7e',x,2.1,.3,g).scale.set(1,.6,.35));[-.43,.43].forEach(x=>sp(.07,sk,x,2.2,0,g).scale.set(.45,1,.8));
-if(c.ex=='tie')bx(.1,.5,.04,'#c0392b',0,1.45,.27,g);
-if(c.ex=='puffer'){o.body.scale.set(1.22,1,.98);add(new THREE.Mesh(new THREE.TorusGeometry(.22,.07,8,16),M('#d6453d')),0,1.92,0,g).rotation.x=Math.PI/2;add(new THREE.Mesh(new THREE.SphereGeometry(.47,16,10,0,Math.PI*2,0,Math.PI*.5),M('#d6453d')),0,2.36,-.02,g)}
-if(c.ex=='sport'){add(new THREE.Mesh(new THREE.TorusGeometry(.42,.035,8,24),M('#ffffff')),0,2.44,-.02,g).rotation.x=Math.PI/2;bx(.05,.8,.05,'#ffffff',-.36,1.4,0,g);bx(.05,.8,.05,'#ffffff',.36,1.4,0,g)}
-if(c.ex=='dress'&&c.girl)cy(.3,.62,.8,c.shirt,0,.72,0,g).material=o.body.material;
-o.hat=new THREE.Group();g.add(o.hat);o.c=c;o.job=null;look(o,'');return o}
+function makeChar(c){
+ const g=new THREE.Group(),sk=c.skin,o={g};
+ const leg=x=>{const p=new THREE.Group();p.position.set(x,.96,0);g.add(p);cy(.19,.14,.82,c.pants,0,-.39,0,p);sp(.2,'#30343a',0,-.84,.12,p).scale.set(1,.48,1.45);bx(.27,.055,.5,'#f1eee8',0,-.91,.1,p);return p};
+ o.lL=leg(-.2);o.lR=leg(.2);sp(.37,c.pants,0,1.02,0,g).scale.set(1,.52,.78);
+ o.body=cy(.39,.31,1.02,c.shirt,0,1.48,0,g);o.body.scale.z=.78;
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(.23,.055,8,20),M('#f4eee2'));collar.position.set(0,1.94,.015);collar.rotation.x=Math.PI/2;g.add(collar);
+ const arm=x=>{const p=new THREE.Group();p.position.set(x,1.82,0);g.add(p);sp(.18,c.shirt,0,-.05,0,p);cy(.115,.095,.56,c.shirt,0,-.32,0,p);cy(.09,.08,.38,sk,0,-.76,0,p);sp(.115,sk,0,-.99,.015,p);return p};
+ o.aL=arm(-.49);o.aR=arm(.49);cy(.13,.14,.25,sk,0,2,0,g);
+ sp(.48,sk,0,2.42,0,g).scale.set(1,1.08,.96);
+ const hair=new THREE.Group();g.add(hair);sp(.49,c.hair,0,2.62,-.06,hair).scale.set(1.02,.68,.98);
+ if(c.girl){sp(.24,c.hair,-.38,2.12,-.16,hair).scale.set(.85,1.4,.95);sp(.24,c.hair,.38,2.12,-.16,hair).scale.set(.85,1.4,.95);sp(.22,c.hair,.42,2.83,-.2,hair)}
+ else{sp(.25,c.hair,-.22,2.83,-.03,hair).scale.set(1,.65,.9);sp(.25,c.hair,.16,2.86,-.02,hair).scale.set(1,.65,.9)}
+ [-.49,.49].forEach(x=>sp(.13,sk,x,2.42,0,g).scale.set(.7,1,.65));
+ [-.17,.17].forEach(x=>{sp(.115,'#fff',x,2.45,.414,g).scale.set(1,.92,.4);sp(.067,c.girl?'#39799a':'#503321',x,2.45,.454,g).scale.set(1,1,.45);sp(.032,'#151515',x,2.45,.48,g);sp(.018,'#fff',x+.018,2.48,.495,g);bx(.19,.055,.06,c.hair,x,2.61,.39,g)});
+ sp(.065,'#d99a77',0,2.31,.45,g).scale.set(.9,1.2,.7);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.105,.022,6,16,Math.PI),M('#8e4542'));smile.position.set(0,2.24,.425);smile.rotation.z=Math.PI;g.add(smile);
+ [-.29,.29].forEach(x=>sp(.075,'#e99589',x,2.28,.36,g).scale.set(1,.65,.35));
+ bx(.16,.42,.045,c.girl?'#f7d5e4':'#e9dfc9',0,1.43,.284,g);
+ if(c.girl)cy(.29,.48,.42,c.shirt,0,.83,0,g);
+ o.hat=new THREE.Group();g.add(o.hat);o.c=c;o.job=null;look(o,'');return o
+}
 /* bank, atm, minimap, talk */
 function openBank(){S.bank=S.bank||0;const can=Date.now()-(S.bt||0)>120000&&S.bank>=100;modal('<h2>🏦 بانک</h2><div class="row"><span>موجودی حساب</span><b>🪙 '+S.bank+'</b></div><div class="row"><span>کیف پول</span><b>🪙 '+S.coins+'</b></div><div class="row"><span>واریز</span><span><button class="btn" onclick="bk(100)">۱۰۰</button> <button class="btn" onclick="bk(500)">۵۰۰</button> <button class="btn" onclick="bk(1e9)">همه</button></span></div><div class="row"><span>برداشت</span><span><button class="btn" onclick="bk(-100)">۱۰۰</button> <button class="btn" onclick="bk(-500)">۵۰۰</button> <button class="btn" onclick="bk(-1e9)">همه</button></span></div><button class="btn p" '+(can?'':'disabled ')+'onclick="intr()">🎁 سود ۵٪ ('+(can?'آماده':'هر ۲ دقیقه')+')</button> <button class="btn" onclick="closeM()">بستن</button>')}
 function bk(a){if(a>0){a=Math.min(a,S.coins);S.coins-=a;S.bank+=a}else{a=Math.min(-a,S.bank);S.coins+=a;S.bank-=a}hud();openBank()}
@@ -803,7 +805,7 @@ for(const b of B)if(Math.hypot(p.x-b.dx,p.z-b.dz)<2.6){
 if(b.id=='home')return{l:'🏠 ورود به خانه',f:()=>setScene('house','home')};
 if(b.id[0]=='v')continue;if(0)return{l:'🚪 ورود به خانه',f:()=>setScene('house',b.id)};if(b.id=='school'||b.id=='gym'||JOBS[b.id])return{l:'🚪 ورود به '+b.l.slice(b.l.indexOf(' ')+1),f:()=>setScene('house',b.id)};if(b.id=='bank')return{l:'🏦 ورود به بانک',f:openBank};if(b.id=='shop')return{l:'🛍️ باز کردن فروشگاه',f:openShop};
 return{l:JOBS[b.id].ic+' کار: '+b.id,f:()=>work(b.id)}}return null}
-function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-52||z>92)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
+function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-52||z>92)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-92||z>92)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
 for(const b of B)if(Math.abs(x-b.x)<5.9&&Math.abs(z-b.z)<4.9)return true;return false}
 function work(j){const o=JOBS[j];S.job=j;hud();modal('<h2>'+o.ic+' '+j+'</h2><p>'+o.tx+' — پاداش هر شیفت: 🪙 '+o.pay+'</p><div class="bar"><i id="pb"></i></div><button class="btn p" id="go" onclick="shift(\''+j+'\')">شروع شیفت</button> <button class="btn" onclick="closeM()">بستن</button>')}
 const TG={'پلیس':'🦹','دکتر':'🤒','آشپز':'🍳','کارمند':'📄','معلم':'✏️','آتش‌نشان':'🔥'};
@@ -1018,7 +1020,7 @@ function replaceOldCityWithNew(){
   if(w>d){for(let q=x-w/2+4;q<x+w/2-2;q+=8)box(3,.025,.16,'#f4dfa0',q,.09,z)}
   else{for(let q=z-d/2+4;q<z+d/2-2;q+=8)box(.16,.025,3,'#f4dfa0',x,.09,q)}};
  const sidewalk=(x,z,w,d)=>{box(w,.18,d,'#d7d2c8',x,.13,z);box(w,.12,.16,'#aaa59a',x,.06,z-d/2);box(w,.12,.16,'#aaa59a',x,.06,z+d/2)};
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(310,210),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,360),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
  [-35,0,35].forEach(z=>road(0,z,270,11));
  [-120,-60,0,60,120].forEach(x=>road(x,0,11,170));
  [-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.5,270,2.4)));
@@ -1090,6 +1092,27 @@ function replaceOldCityWithNew(){
  for(let i=0;i<18;i++){const x=-115+(i%9)*28,z=i<9?-46:46;bench(x,z,0);bed(x+3,z+2)}
  // New ATM kiosks at the original interaction locations
  ATMS.forEach(a=>{const g=new THREE.Group();g.position.set(a.x,0,a.z);g.rotation.y=a.ry;city.add(g);box(.9,1.7,.6,'#2d6cdf',a.x,.85,a.z);box(1,.25,.65,'#fff',a.x,1.8,a.z);box(.6,.4,.05,'#0a2a1a',a.x,1.3,a.z+.31)});
+ // Extended outer neighborhoods on the same flat continuous terrain.
+ [-70,70].forEach(z=>road(0,z,270,9));
+ [-145,145].forEach(x=>road(x,0,9,180));
+ [-70,70].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*6.2,270,1.8)));
+ [-145,145].forEach(x=>[-1,1].forEach(k=>sidewalk(x+k*6.2,0,1.8,180)));
+ const districtColors=['#e6b77c','#83a9bf','#b6a0c8','#8cae82','#d48b75','#b9aa83'];
+ for(let side of [-1,1])for(let row=0;row<2;row++)for(let col=0;col<5;col++){
+  const x=-112+col*55,z=side*(78+row*8),w=12,h=5.5,d=9,cc=districtColors[(col+row+(side>0?2:0))%districtColors.length];
+  box(w,.35,d,'#9b8c77',x,.18,z);box(w,h,d,'#eee4d3',x,h/2,z);box(w+.5,.55,d+.5,cc,x,h+.2,z);
+  box(2,2.4,.18,'#6d4d39',x,1.2,z+4.58);
+  [-3,3].forEach(dx=>{box(2,1.6,.15,'#83b7ca',x+dx,3.2,z+4.58);box(2.2,.12,.22,'#fff0d6',x+dx,4.1,z+4.6)});
+  const roof=box(3,.22,10,cc,x+4,h+.45,z);roof.rotation.z=-.22;
+ }
+ // Solid decorative city wall with open road portals on east and west.
+ const wallMat='#b9b7b0',trim='#e7dfce';
+ const wall=(x,z,w,d)=>{box(w,3.6,d,wallMat,x,1.8,z);box(w+.25,.22,d+.25,trim,x,3.62,z)};
+ wall(0,-96,294,2.8);wall(0,96,294,2.8);wall(-148,0,2.8,192);wall(148,0,2.8,192);
+ const gate=(x,z)=>{box(1.4,4.8,1.4,'#756b5e',x,2.4,z-5);box(1.4,4.8,1.4,'#756b5e',x,2.4,z+5);box(12,.6,1.2,'#d4b77a',x,4.9,z)};
+ gate(-148,0);gate(148,0);
+ for(let x=-140;x<=140;x+=20){if(Math.abs(x)<12)continue;box(.8,4.1,.8,'#91877a',x,2.05,-96);box(.8,4.1,.8,'#91877a',x,2.05,96)}
+ for(let z=-80;z<=80;z+=20){box(.8,4.1,.8,'#91877a',-148,2.05,z);box(.8,4.1,.8,'#91877a',148,2.05,z)}
  // Decorative avenue trees, kept clear of roads and entrances
  for(let i=0;i<28;i++){const x=-125+(i%14)*19,z=i<14?-48:48;if(Math.abs(x)<13)continue;cyl(.2,.34,2.5,'#765033',x,1.25,z);ball(1.6,'#4d914b',x,3.1,z);ball(1.25,'#68a95c',x+.6,3.7,z-.3)}
 }
