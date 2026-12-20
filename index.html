@@ -825,7 +825,7 @@ async function finishAccount(name){
 }
 function localQuickStart(){
  let uid=localStorage.getItem('shahr_local_uid');
- if(!/^\\d{10}$/.test(uid||'')){
+ if(!/^\d{10}$/.test(uid||'')){
   const a=new Uint32Array(2);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else{a[0]=Math.random()*4294967295;a[1]=Math.random()*4294967295}
   uid=String(1000000000+(a[0]*100000+a[1])%9000000000).slice(0,10);
   localStorage.setItem('shahr_local_uid',uid);
