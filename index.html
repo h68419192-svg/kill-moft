@@ -1119,14 +1119,8 @@ function replaceOldCityWithNew(){
 replaceOldCityWithNew();
 
 
-/* Update: remove town NPCs, add vehicle skins, stamina and Rubika purchase contact. */
+/* Update: remove all town NPCs and vehicles; keep stamina and Rubika purchase contact. */
 S.health=Number.isFinite(Number(S.health))?Math.max(0,Math.min(100,Number(S.health))):100;
-S.carSkins=S.carSkins||{};
-const CAR_SKIN_OPTIONS={0:[['قرمز اسپرت','#d62828'],['آبی نئونی','#277da1'],['طلایی','#d4a017']],1:[['سبز مسابقه‌ای','#2a9d8f'],['بنفش','#7b2cbf'],['نارنجی','#f77f00']],2:[['مشکی براق','#20242b'],['فیروزه‌ای','#00a6a6'],['سفید یخی','#e9ecef']],3:[['آتش‌نشانی','#c1121f'],['پلیس','#244a87'],['لیمویی','#b7c900']]};
-const CAR_TYPE_NAMES={0:'سواری',1:'وانت',2:'شاسی‌بلند',3:'ون'};
-function paintCarSkin(c,color){if(!c||!c.g)return;c.g.traverse(o=>{if(!o.isMesh||!o.material)return;const mats=Array.isArray(o.material)?o.material:[o.material];const next=mats.map(m=>{if(!m.color)return m;const hex='#'+m.color.getHexString();if(hex.toLowerCase()===String(c[2]).toLowerCase()){const n=m.clone();n.color.set(color);return n}return m});o.material=Array.isArray(o.material)?next:next[0]})}
-function applySavedCarSkins(){CARS.forEach(c=>{const color=S.carSkins[c[4]];if(color)paintCarSkin(c,color)})}
-function buyCarSkin(type,color){const key=String(type);if(S.carSkins[key]===color)return toast('این اسکین همین حالا فعاله');if(S.coins<1200)return toast('برای خرید اسکین ۱۲۰۰ سکه لازم داری');S.coins-=1200;S.carSkins[key]=color;CARS.forEach(c=>{if(Number(c[4])===Number(type))paintCarSkin(c,color)});hud();openShop();toast('اسکین ماشین فعال شد 🚗')}
 function applyWorkFatigue(){S.health=Math.max(0,(Number(S.health)||100)-10);if(S.health<=0){S.coins=Math.max(0,(Number(S.coins)||0)-500);S.health=100;toast('❤️ انرژی تمام شد؛ ۵۰۰ سکه جریمه شدی')}else toast('❤️ انرژی: '+S.health+'٪')}
 function contactRubika(){window.open('https://rubika.ir/LAND1405','_blank')}
 function openShop(){
