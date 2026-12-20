@@ -73,19 +73,50 @@ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c
 function tx(s,fn,rx,ry){const c=document.createElement('canvas');c.width=c.height=s;fn(c.getContext('2d'),s);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(R.capabilities.getMaxAnisotropy(),16);return t}
 const asph=(rx,ry)=>tx(256,(g,s)=>{g.fillStyle='#38383c';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle='rgba('+(i%3?'20,20,22':'120,120,125')+',.35)';g.fillRect(Math.random()*s,Math.random()*s,1+Math.random()*2,1+Math.random()*2)}},rx,ry);
 const FC={};function facade(col){return FC[col]||(FC[col]=facade2(col))}function facade2(col){const c=new THREE.Color(col).lerp(new THREE.Color('#e8d9bd'),.3).getStyle();return tx(256,(g,s)=>{g.fillStyle=c;g.fillRect(0,0,s,s);for(let i=0;i<1500;i++){g.fillStyle='rgba(0,0,0,.05)';g.fillRect(Math.random()*s,Math.random()*s,2,2)}const cw=s/4,rh=s/5;for(let x=0;x<4;x++)for(let y=0;y<5;y++){const px=x*cw+cw*.22,py=y*rh+rh*.2,w=cw*.56,h=rh*.6,gr=g.createLinearGradient(px,py,px+w,py+h);gr.addColorStop(0,'#9db7c9');gr.addColorStop(.5,'#3c5468');gr.addColorStop(1,'#1d2d3b');g.fillStyle='rgba(0,0,0,.35)';g.fillRect(px-3,py-3,w+6,h+6);g.fillStyle=gr;g.fillRect(px,py,w,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(px,py+h*.45,w,2)}g.fillStyle='rgba(0,0,0,.15)';for(let y=0;y<5;y++)g.fillRect(0,y*rh,s,3)},1,1)}
-/* town */
+/* rebuilt town: a fresh, colorful social-life city */
 const townG=new THREE.Group(),houseG=new THREE.Group(),itemsG=new THREE.Group();sc.add(townG,houseG);houseG.add(itemsG);houseG.visible=false;
-const gr=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),M('#ffffff',{map:tx(256,(g,s)=>{g.fillStyle='#b69b6e';g.fillRect(0,0,s,s);for(let i=0;i<2500;i++){g.fillStyle='rgba('+(i%2?'90,70,40':'220,200,160')+',.05)';g.fillRect(Math.random()*s,Math.random()*s,2+Math.random()*4,2+Math.random()*4)}},320,320)}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;townG.add(gr);
-[0,-35,35].forEach(z=>{const L=z==-35?192:264,cx=z==-35?-32:0;bx(L,.06,8,'#ffffff',cx,.03,z,townG).material.map=asph(L/4,2);bx(L,.18,.35,'#bdb7aa',cx,.09,z-4.2,townG);bx(L,.18,.35,'#bdb7aa',cx,.09,z+4.2,townG);for(let x=-128;x<(z==-35?64:128);x+=4)bx(2,.02,.3,'#fff',x,.08,z,townG)});bx(8,.06,104,'#ffffff',0,.03,0,townG).material.map=asph(2,26);[-120,-60,60].forEach(x=>bx(8,.06,78,'#ffffff',x,.03,0,townG).material.map=asph(2,20));bx(8,.06,43,'#ffffff',120,.03,17.5,townG).material.map=asph(2,10);
-
-B.forEach(b=>{const g=new THREE.Group();townG.add(g);if(b.id=='home'||b.id[0]=='v'){mkHouse(b,g);return}const h=9,d=8,w=10;
-bx(w,h,d,'#ffffff',b.x,h/2,b.z,g).material.map=facade(b.c);bx(w+.8,.5,d+.8,'#3d3550',b.x,h+.25,b.z,g);
-const fz=b.z+b.f*(d/2);bx(1.7,2.4,.2,'#5a3a22',b.x,1.2,fz+b.f*.05,g);
-
-bx(w+1,.1,4,'#d8c9a8',b.x,.05,fz+b.f*2,g);
-const s=lbl(b.l,10);s.position.set(b.x,h+1.8,b.z);g.add(s);
-if(b.id=='shop')bx(w,.4,2,'#ffd23f',b.x,3.9,fz+b.f*1,g);if(b.id=='bank'){[-3.8,-1.3,1.3,3.8].forEach(x=>cy(.32,.32,4,'#f2efe6',b.x+x,2,fz+b.f*1.6,g));bx(w+.4,.4,3.4,'#f2efe6',b.x,4.2,fz+b.f*1.5,g);bx(w+.6,.25,3.6,'#bdb7aa',b.x,.12,fz+b.f*1.5,g)}
-b.dx=b.x;b.dz=fz+b.f*2.4});
+const groundTex=tx(256,(g,n)=>{g.fillStyle='#9fbd83';g.fillRect(0,0,n,n);for(let i=0;i<1800;i++){g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(55,91,48,.08)';g.fillRect(Math.random()*n,Math.random()*n,2+Math.random()*4,2+Math.random()*4)}},100,100);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),M('#fff',{map:groundTex,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;townG.add(ground);
+const roadMat=M('#44484c',{roughness:.96}),sideMat=M('#dedbd1'),lineMat=M('#fff8df');
+function road(x,z,w,d){const q=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);q.rotation.x=-Math.PI/2;q.position.set(x,.055,z);q.receiveShadow=true;townG.add(q);if(w>d){for(let xx=x-w/2+4;xx<x+w/2-2;xx+=7)bx(3,.025,.18,'#e8dcae',xx,.09,z,townG)}else{for(let zz=z-d/2+4;zz<z+d/2-2;zz+=7)bx(.18,.025,3,'#e8dcae',x,.09,zz,townG)}}
+[-35,0,35].forEach(z=>road(0,z,270,10));
+[-120,-60,0,60,120].forEach(x=>road(x,0,10,170));
+function sidewalk(x,z,w,d){bx(w,.2,d,'#d9d4c8',x,.13,z,townG);bx(w,.12,.18,'#aaa59a',x,.06,z-d/2,townG);bx(w,.12,.18,'#aaa59a',x,.06,z+d/2,townG)}
+[-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.1,270,2.1)));
+[-120,-60,0,60,120].forEach(x=>[-1,1].forEach(k=>sidewalk(x+k*7.1,0,2.1,170)));
+[-120,-60,0,60,120].forEach(x=>[-35,0,35].forEach(z=>{for(let i=-3;i<=3;i++)bx(1,.035,5.8,'#fff8e9',x+i*1.35,.105,z+(z===0?7.2:-7.2),townG)}));
+const B=[
+{id:'home',x:-91,z:-17,c:'#f0a35e',l:'🏠 خانه من',f:1},
+{id:'پلیس',x:-30,z:-17,c:'#477eaa',l:'🚓 کلانتری',f:1},
+{id:'دکتر',x:30,z:-17,c:'#e7ecec',l:'🏥 بیمارستان',f:1},
+{id:'آشپز',x:91,z:-17,c:'#dc7959',l:'🍕 رستوران',f:1},
+{id:'shop',x:-91,z:17,c:'#9b69ca',l:'🛍️ مرکز خرید',f:-1},
+{id:'کارمند',x:-30,z:17,c:'#8296a8',l:'🏢 اداره شهر',f:-1},
+{id:'school',x:30,z:17,c:'#e6c36e',l:'🏫 مدرسه',f:-1},
+{id:'gym',x:91,z:17,c:'#75a9c5',l:'🏀 باشگاه ورزشی',f:-1},
+{id:'bank',x:-91,z:-52,c:'#d4c9a9',l:'🏦 بانک',f:1},
+{id:'village1',x:-30,z:-52,c:'#d58b62',l:'🏡 خانه ساحلی',f:1},
+{id:'village2',x:30,z:-52,c:'#8fae8a',l:'🏡 خانه باغ',f:1},
+{id:'آتش‌نشان',x:91,z:-52,c:'#c94e45',l:'🚒 آتش‌نشانی',f:1},
+{id:'village3',x:-91,z:52,c:'#bd8b71',l:'🏡 خانه شماره ۳',f:-1},
+{id:'village4',x:-30,z:52,c:'#7899ad',l:'🏡 خانه شماره ۴',f:-1},
+{id:'village5',x:30,z:52,c:'#b59a6b',l:'🏡 خانه شماره ۵',f:-1},
+{id:'village6',x:91,z:52,c:'#9b83a8',l:'🏡 خانه شماره ۶',f:-1}
+];
+B.forEach(b=>{const g=new THREE.Group();townG.add(g);if(b.id==='home'||b.id.startsWith('village')){mkHouse(b,g);return}const w=13,h=10,d=10;bx(w,h,d,'#fff',b.x,h/2,b.z,g).material.map=facade(b.c);bx(w+.7,.55,d+.7,'#3b3d4c',b.x,h+.25,b.z,g);const fz=b.z+b.f*(d/2);bx(2,2.7,.25,'#68452f',b.x,1.35,fz+b.f*.08,g);bx(w+1,.12,4,'#d9cfba',b.x,.08,fz+b.f*2,g);const sign=lbl(b.l,11);sign.position.set(b.x,h+2,b.z);g.add(sign);for(let k=-1;k<=1;k++){bx(1.7,2.2,.18,'#8dc1d2',b.x+k*3.7,5,fz+b.f*.12,g,{metalness:.15,roughness:.25})}if(b.id==='bank'){cy(1.2,1.2,3.8,'#e8e2d4',b.x,2,fz+b.f*1.7,g);bx(9,.3,2,'#d5c9a8',b.x,4.2,fz+b.f*1.7,g)}b.dx=b.x;b.dz=fz+b.f*2.6});
+/* pedestrian streets, planted medians and a lively town square */
+const lamp=(x,z)=>{cy(.1,.14,4.8,'#343c42',x,2.4,z,townG);bx(.9,.13,.5,'#343c42',x+.35,4.75,z,townG);sp(.23,'#fff0bd',x+.72,4.68,z,townG,{emissive:0xffdf8a,emissiveIntensity:1.4})};
+[-35,0,35].forEach(z=>[-105,-75,-45,-15,15,45,75,105].forEach(x=>lamp(x,z+8)));
+[-120,-60,0,60,120].forEach(x=>[-65,-25,25,65].forEach(z=>lamp(x+8,z)));
+function bench(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;townG.add(g);bx(2,.18,.55,'#98633d',0,.62,0,g);bx(2,.16,.15,'#98633d',0,.94,-.2,g);[-.75,.75].forEach(q=>cy(.06,.06,.58,'#41474b',q,.3,0,g))}
+function flowerbed(x,z){bx(3.2,.42,2.1,'#c7b9a2',x,.24,z,townG);bx(2.9,.22,1.8,'#57834c',x,.56,z,townG);for(let i=0;i<5;i++){const xx=x-1.1+i*.55;cy(.035,.045,.45,'#39733b',xx,.86,z,townG);sp(.22,['#e77c9c','#f5c85a','#bd91dc'][i%3],xx,1.1,z,townG)}}
+const plaza=new THREE.Mesh(new THREE.PlaneGeometry(38,30),M('#d8d0c1',{roughness:.95}));plaza.rotation.x=-Math.PI/2;plaza.position.set(82,.08,0);plaza.receiveShadow=true;townG.add(plaza);
+for(let i=-2;i<=2;i++){bx(36,.025,.12,'#b7aa94',82,.1,i*5.5,townG);bx(.12,.025,28,'#b7aa94',82+i*7,.1,0,townG)}
+cy(4.1,4.5,.65,'#a8b7c0',82,.4,0,townG,{roughness:.25,metalness:.2});cy(2.8,2.8,.18,'#55b6d5',82,.82,0,townG,{transparent:true,opacity:.8});cy(.45,.65,1.8,'#e0e6e9',82,1.55,0,townG);sp(.5,'#8bd5e8',82,2.55,0,townG,{emissive:0x247b9b,emissiveIntensity:.35});
+[[-13,-9],[13,-9],[-13,9],[13,9]].forEach(q=>{bench(82+q[0],q[1],q[0]>0?Math.PI/2:0);flowerbed(82+q[0]*.7,q[1]*.8)});
+const plazaSign=lbl('🌳 میدان مرکزی شهر',10);plazaSign.position.set(82,5,-14);townG.add(plazaSign);
+/* small parks and green courtyards between residential blocks */
+[[-65,-17],[-65,17],[65,-17],[65,17],[-65,52],[65,52]].forEach(([x,z])=>{flowerbed(x,z);bench(x+5,z+4,Math.PI/2)});
 function genTrees(){const r=[];let s=7;const R2=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<300&&r.length<45;i++){const x=(R2()-.5)*136,z=(R2()-.5)*100;if(Math.abs(z)<6||Math.abs(x)<6||Math.abs(Math.abs(x)-60)<6||Math.abs(z-35)<6||Math.abs(z+35)<6)continue;if(B.some(b=>Math.abs(x-b.x)<9&&Math.abs(z-b.z)<10)||(Math.abs(x+24)<10&&Math.abs(z-14)<11))continue;r.push([x,z])}return r}
 
 const TR=genTrees();TR.forEach(t=>{mkTree(t)});
