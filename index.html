@@ -352,7 +352,7 @@ b.x+=b.vx*dt;b.z+=b.vz*dt;const f=Math.pow(.35,dt);b.vx*=f;b.vz*=f;
 if(b.x>94||b.x<50){if(Math.abs(b.z-75)<3)goalFB();else{b.x=b.x>94?94:50;b.vx*=-.6}}
 if(b.z<62){b.z=62;b.vz*=-.6}if(b.z>88){b.z=88;b.vz*=-.6}
 b.g.position.set(b.x,.5,b.z);b.g.rotation.z-=b.vx*dt*2;b.g.rotation.x+=b.vz*dt*2}
-function goalFB(){const b=BALL;if(b.lk=='p'){mprog('goal');S.coins+=20;hud();toast('⚽ گل! +۲۰ سکه')}else toast('⚽ گل!');b.x=72;b.z=75;b.vx=b.vz=0;b.lk='';b.cd=1}
+function goalFB(){const b=BALL;if(b.lk=='p'){mprog('goal');S.coins+=20;hud()}b.x=72;b.z=75;b.vx=b.vz=0;b.lk='';b.cd=1}
 function payFB(){if(S.coins<30)return toast('سکه کافی نیست');S.coins-=30;hud();fbPaid=true;toast('⚽ خوش آمدی! موفق باشی')}
 const KIDS=[];
 (()=>{const gy=new THREE.Mesh(new THREE.PlaneGeometry(34,22),M('#b8a98a'));gy.rotation.x=-Math.PI/2;gy.position.set(99,.03,19);gy.receiveShadow=true;townG.add(gy);
