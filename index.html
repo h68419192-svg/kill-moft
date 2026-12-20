@@ -993,7 +993,109 @@ if(scene=='house'){tg.set(P.pos.x+Math.sin(camYaw)*Math.cos(camP)*20,Math.sin(ca
 try{worldClock(dt);nightStep(dt);realStep(dt);if(scene=='town')traffic(dt);else interiorStep(dt);drawMap()}catch(e){console.error(e)}if(P)P.g.visible=!FP&&!DRV;if(FP&&P){const hy=2.35+(deck?48:0)+(P.jy||0)-(DRV?.4:0),fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),ld=(camP-.3)*1.2;cam.position.set(P.pos.x+fx*.35,hy,P.pos.z+fz*.35);cam.lookAt(P.pos.x+fx*10*Math.cos(ld),hy-Math.sin(ld)*10,P.pos.z+fz*10*Math.cos(ld))}else{cam.position.lerp(tg,Math.min(1,dt*5));cam.lookAt(lk)}
 const n=!busy&&P?near():null,a=$('act');a.style.display=n?'block':'none';if(n)a.textContent=n.l;
 R.render(sc,cam)}
-cam.position.set(-24,3.5,2);hud();if(S.char<0)pick();else spawn(S.char);requestAnimationFrame(loop);
+cam.position.set(-24,3.5,2);hud();if(S.char<0)pick();else spawn(S.char);
+
+/* CITY REPLACEMENT V2 — new original social 3D town */
+function replaceOldCityWithNew(){
+ const legacy=new THREE.Group();legacy.name='removed-city-visuals';sc.add(legacy);
+ const keep=new Set();
+ if(P&&P.g)keep.add(P.g);
+ (pv||[]).forEach(q=>q&&q.g&&keep.add(q.g));
+ (ROBS||[]).forEach(q=>q&&q.g&&keep.add(q.g));
+ (CARS||[]).forEach(q=>q&&q.g&&keep.add(q.g));
+ (KIDS||[]).forEach(q=>q&&q.o&&q.o.g&&keep.add(q.o.g));
+ (ANI||[]).forEach(q=>q&&q.g&&keep.add(q.g));
+ if(typeof onlineRemote!=='undefined')Object.values(onlineRemote).forEach(q=>q&&q.g&&keep.add(q.g));
+ [...townG.children].forEach(o=>{if(!keep.has(o)){townG.remove(o);legacy.add(o)}});
+ legacy.visible=false;
+ TR.length=0;ROCKS.length=0;FENCES.length=0;
+ const city=new THREE.Group();city.name='new-social-town';townG.add(city);
+ const mat=(c,r)=>M(c,{roughness:r===undefined?.78:r});
+ const box=(w,h,d,c,x,y,z)=>bx(w,h,d,c,x,y,z,city);
+ const cyl=(a,b,h,c,x,y,z)=>cy(a,b,h,c,x,y,z,city);
+ const ball=(r,c,x,y,z)=>sp(r,c,x,y,z,city);
+ const road=(x,z,w,d)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat('#3e454d',.95));p.rotation.x=-Math.PI/2;p.position.set(x,.055,z);p.receiveShadow=true;city.add(p);
+  if(w>d){for(let q=x-w/2+4;q<x+w/2-2;q+=8)box(3,.025,.16,'#f4dfa0',q,.09,z)}
+  else{for(let q=z-d/2+4;q<z+d/2-2;q+=8)box(.16,.025,3,'#f4dfa0',x,.09,q)}};
+ const sidewalk=(x,z,w,d)=>{box(w,.18,d,'#d7d2c8',x,.13,z);box(w,.12,.16,'#aaa59a',x,.06,z-d/2);box(w,.12,.16,'#aaa59a',x,.06,z+d/2)};
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(310,210),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
+ [-35,0,35].forEach(z=>road(0,z,270,11));
+ [-120,-60,0,60,120].forEach(x=>road(x,0,11,170));
+ [-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.5,270,2.4)));
+ [-120,-60,0,60,120].forEach(x=>[-1,1].forEach(k=>sidewalk(x+k*7.5,0,2.4,170)));
+ [-120,-60,0,60,120].forEach(x=>[-35,0,35].forEach(z=>{for(let i=-3;i<=3;i++)box(1,.035,5.7,'#fff9e9',x+i*1.35,.105,z+(z===0?7.5:-7.5))}));
+ // Distinctive low-rise buildings with storefronts and colorful roofs
+ const palette=['#f0a35e','#78a9c7','#e8c66c','#8fb28a','#b28ab8','#d57f69','#9ba8b5','#d6b69b'];
+ B.forEach((b,i)=>{
+  const g=new THREE.Group();city.add(g);g.position.set(b.x,0,b.z);
+  const isHome=b.id==='home'||b.id.startsWith('village');
+  const w=isHome?10:13,d=isHome?8:10,h=isHome?4.3:8.5;
+  const wall=palette[i%palette.length],front=b.f;
+  box(w,h,d,isHome?'#f3e7d4':'#e9e4dc',b.x,h/2,b.z);
+  box(w+.5,.28,d+.5,isHome?'#b9a58b':'#9a9da4',b.x,.14,b.z);
+  if(isHome){
+   // pitched roof, gable and chimney
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(7.7,3.2,4),mat(wall));roof.rotation.y=Math.PI/4;roof.scale.set(1,.65,.78);roof.position.set(b.x,h+1.25,b.z);roof.castShadow=true;city.add(roof);
+   box(.65,2.1,.7,'#a45e42',b.x+3.1,h+1.5,b.z-1.4);
+   box(1.25,2.15,.22,'#81563d',b.x,1.08,b.z+front*4.12);
+   [-2.7,2.7].forEach(dx=>{box(1.65,1.35,.18,'#8dc6d8',b.x+dx,2.55,b.z+front*4.08);box(1.85,.16,.3,'#fff1d2',b.x+dx,3.3,b.z+front*4.08)});
+   box(12,.12,3.4,'#7eaf69',b.x,.08,b.z+front*6.2);
+  }else{
+   box(w+.5,.55,d+.5,wall,b.x,h+.22,b.z);
+   box(w*.72,1.2,.3,'#f0c77b',b.x,h+.95,b.z+front*(d/2+.18));
+   box(2.1,2.8,.24,'#704d39',b.x,1.4,b.z+front*(d/2+.16));
+   for(let floor=0;floor<2;floor++)for(let col=-1;col<=1;col++){
+    box(2.05,1.7,.16,'#6fa5bd',b.x+col*3.6,3.3+floor*3,b.z+front*(d/2+.14));
+    box(2.2,.12,.22,'#f8e9d1',b.x+col*3.6,4.2+floor*3,b.z+front*(d/2+.15));
+   }
+   box(w+1,.18,2.5,'#d4c6ad',b.x,.12,b.z+front*(d/2+1.5));
+  }
+  const sign=lbl(b.l, isHome?7:10);sign.position.set(b.x,h+(isHome?4.8:2.5),b.z);city.add(sign);
+  b.dx=b.x;b.dz=b.z+front*(isHome?6.2:7.6);
+ });
+ // Central pedestrian plaza with fountain, seating and gardens
+ const plaza=new THREE.Mesh(new THREE.PlaneGeometry(34,28),mat('#d9d1c2',.95));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.07,0);city.add(plaza);
+ for(let i=-2;i<=2;i++){box(33,.025,.12,'#b5a995',0,.1,i*5.2);box(.12,.025,26,'#b5a995',i*6.4,.1,0)}
+ cyl(4.2,4.6,.65,'#aebdc5',0,.4,0);cyl(2.8,2.8,.18,'#54b8d5',0,.82,0);cyl(.45,.7,1.5,'#e1e9ed',0,1.55,0);ball(.5,'#8bd5e8',0,2.4,0);
+ const bench=(x,z,rot)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;city.add(g);bx(2.2,.18,.55,'#98633d',0,.62,0,g);bx(2.2,.16,.16,'#98633d',0,.94,-.2,g);[-.8,.8].forEach(v=>cy(.06,.06,.58,'#343a40',v,.3,0,g))};
+ const bed=(x,z)=>{box(3.2,.4,2.1,'#c7b9a2',x,.23,z);box(2.9,.2,1.8,'#57834c',x,.52,z);for(let i=0;i<5;i++){const xx=x-1.1+i*.55;cyl(.035,.05,.45,'#39733b',xx,.82,z);ball(.22,['#e77c9c','#f5c85a','#bd91dc'][i%3],xx,1.08,z)}};
+ [[-18,-18],[18,-18],[-18,18],[18,18]].forEach(q=>{bench(q[0],q[1],0);bed(q[0]*.8,q[1]*.8)});
+ const ps=lbl('🌳 میدان مرکزی',9);ps.position.set(0,5,-13);city.add(ps);
+ // New neighborhood park and playground; original interaction coordinates retained
+ const park=new THREE.Mesh(new THREE.PlaneGeometry(76,38),mat('#76a967',1));park.rotation.x=-Math.PI/2;park.position.set(22,.045,70);city.add(park);
+ for(let i=0;i<12;i++){const x=-10+i*6;const trunk=cyl(.18,.28,2.3,'#765033',x,1.15,83);ball(2.2,['#4f914e','#5c9d56','#6aaa60'][i%3],x,3,83)}
+ // slide, swings, seesaw and carousel
+ box(4,.3,2,'#e6b34f',24,.3,59);box(.35,2.4,.35,'#527da7',22,1.35,58);box(.35,2.4,.35,'#527da7',26,1.35,58);
+ const slide=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,5),mat('#e56d56'));slide.position.set(24,1.25,62);slide.rotation.x=-.28;city.add(slide);
+ box(4,.22,.3,'#8d5a35',28,3,65);[26.8,29.2].forEach(x=>{box(.12,2.5,.12,'#5b6268',x,1.8,65);box(.12,1.4,.12,'#e0ad46',x,1,65.8)});
+ cyl(1.3,1.3,.35,'#e0a33b',31,.5,60);for(let i=0;i<6;i++){const a=i*Math.PI/3;box(.8,.3,1.3,'#7f9ec4',31+Math.cos(a)*1.6,1,60+Math.sin(a)*1.6)}
+ // Swimming pool and football pitch
+ box(31,.5,23,'#d5c9b3',-100,.25,18);box(27,.12,19,'#36a9d2',-100,.55,18);box(26,.08,.15,'#f5f7f5',-100,.64,9);box(26,.08,.15,'#f5f7f5',-100,.64,27);
+ const pitch=new THREE.Mesh(new THREE.PlaneGeometry(34,22),mat('#5f9d55',1));pitch.rotation.x=-Math.PI/2;pitch.position.set(99,.06,19);city.add(pitch);
+ box(34,.1,.18,'#fff',99,.12,8);box(34,.1,.18,'#fff',99,.12,30);box(.18,.1,22,'#fff',82,.12,19);box(.18,.1,22,'#fff',116,.12,19);
+ box(.15,.1,22,'#fff',99,.12,19);
+ // Zoo perimeter and animal paddocks
+ box(52,.3,36,'#7fae62',100,.12,-24);
+ [[87,-15],[87,-25],[87,-35],[113,-15],[113,-25],[113,-35]].forEach((q,i)=>{box(15,.16,9,['#d9c58f','#a5b18a','#c8d0d5'][i%3],q[0],.22,q[1]);for(let dx=-7;dx<=7;dx+=3)box(.12,1.5,.12,'#8a7658',q[0]+dx,.85,q[1]-4.4);box(15,.12,.12,'#8a7658',q[0],1.5,q[1]-4.4);});
+ const zlbl=lbl('🦁 باغ‌وحش شهر',9);zlbl.position.set(100,6,-5);city.add(zlbl);
+ // Town entrance, tower landmark and bath exterior
+ const tower=new THREE.Group();tower.position.set(-108,0,-28);city.add(tower);
+ cyl(3.8,5.2,3.2,'#c9d1d6',0,1.6,0,tower);cyl(2.8,3.8,22,'#aab8c3',0,14,0,tower);cyl(3.4,3.4,1.2,'#e0e6ea',0,25.5,0,tower);cyl(.18,.25,8,'#dce4e9',0,30,0,tower);
+ for(let y=5;y<23;y+=3)for(let a=0;a<8;a++){const an=a*Math.PI/4;box(.12,.75,.12,'#f3d28a',Math.cos(an)*2.85,y,Math.sin(an)*2.85,tower)}
+ const bath=new THREE.Group();bath.position.set(-24,0,14);city.add(bath);box(11,5.4,9,'#d4c8b3',0,2.7,0,bath);box(11.6,.45,9.6,'#a99a7c',0,5.6,0,bath);box(3,3,.2,'#78a9c1',0,2.2,4.62,bath);
+ // Street lamps, benches and palms
+ const lamp=(x,z)=>{cyl(.09,.14,4.2,'#303943',x,2.1,z);cyl(.3,.08,.18,'#303943',x,4.18,z);ball(.24,'#fff0b0',x,4.38,z)};
+ [-35,35].forEach(z=>[-108,-84,-36,-12,12,36,84,108].forEach(x=>lamp(x,z)));
+ [-120,-60,60].forEach(x=>[-25,25].forEach(z=>lamp(x,z)));
+ for(let i=0;i<18;i++){const x=-115+(i%9)*28,z=i<9?-46:46;bench(x,z,0);bed(x+3,z+2)}
+ // New ATM kiosks at the original interaction locations
+ ATMS.forEach(a=>{const g=new THREE.Group();g.position.set(a.x,0,a.z);g.rotation.y=a.ry;city.add(g);box(.9,1.7,.6,'#2d6cdf',a.x,.85,a.z);box(1,.25,.65,'#fff',a.x,1.8,a.z);box(.6,.4,.05,'#0a2a1a',a.x,1.3,a.z+.31)});
+ // Decorative avenue trees, kept clear of roads and entrances
+ for(let i=0;i<28;i++){const x=-125+(i%14)*19,z=i<14?-48:48;if(Math.abs(x)<13)continue;cyl(.2,.34,2.5,'#765033',x,1.25,z);ball(1.6,'#4d914b',x,3.1,z);ball(1.25,'#68a95c',x+.6,3.7,z-.3)}
+}
+replaceOldCityWithNew();
+
+requestAnimationFrame(loop);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script>
