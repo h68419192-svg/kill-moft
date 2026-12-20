@@ -794,8 +794,8 @@ function gameClient(){if(!window.supabase||!window.supabase.createClient)throw n
 async function guestEnter(){
  const name=gameName();if(name.length<2)return accountMsg('نام باید حداقل ۲ حرف باشد.');
  localStorage.setItem('shahr_player_name',name);
- try{const a=gameClient();const r=await a.auth.signInAnonymously();if(r.error)throw r.error;await finishAccount(name)}
- catch(e){accountMsg('ورود مهمان ناموفق بود: '+(e.message||'تنظیم ورود مهمان Supabase را فعال کن.'))}
+ accountMsg('در حال ساخت شناسه اختصاصی...');
+ await localQuickStart();
 }
 async function ownerPasswordLogin(){
  const email=String($('ownerEmail')?.value||'').trim(),password=String($('ownerPassword')?.value||'');
