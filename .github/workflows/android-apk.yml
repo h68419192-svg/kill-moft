@@ -1,11 +1,6 @@
-name: Build and publish Shahr Khodet Android APK
+name: Manual Android APK build
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'android/**'
-      - 'index.html'
-      - '.github/workflows/android-apk.yml'
 permissions:
   contents: write
 jobs:
@@ -31,7 +26,7 @@ jobs:
       - name: Publish updated APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: shahr-khodet-updated-\${{ github.run_number }}
+          tag_name: shahr-khodet-manual-\${{ github.run_number }}
           name: شهر خودت - نسخه به‌روزشده
           body: شامل حذف NPCها، اسکین ماشین‌ها، سیستم جان و فروشگاه خرید از روبیکا.
           files: android/app/build/outputs/apk/debug/shahr-khodet.apk
