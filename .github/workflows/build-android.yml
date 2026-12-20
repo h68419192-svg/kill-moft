@@ -36,8 +36,8 @@ jobs:
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: shahr-khodet-android-build-${{ github.run_number }}
-          name: شهر خودت - نسخه اندروید ${{ github.run_number }}
-          body: نسخه جدید بازی شهر خودت برای اندروید.
+          tag_name: shahr-khodet-android-8-restored-${{ github.run_number }}
+          name: شهر خودت - نسخه ۸ (بازی اصلی)
+          body: نسخه اصلی ۸ بازی شهر خودت، بدون تغییرات بعدی.
           files: android/app/build/outputs/apk/debug/shahr-khodet.apk
           make_latest: true
