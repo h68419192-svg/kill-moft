@@ -1079,10 +1079,10 @@ function replaceOldCityWithNew(){
  [[87,-15],[87,-25],[87,-35],[113,-15],[113,-25],[113,-35]].forEach((q,i)=>{box(15,.16,9,['#d9c58f','#a5b18a','#c8d0d5'][i%3],q[0],.22,q[1]);for(let dx=-7;dx<=7;dx+=3)box(.12,1.5,.12,'#8a7658',q[0]+dx,.85,q[1]-4.4);box(15,.12,.12,'#8a7658',q[0],1.5,q[1]-4.4);});
  const zlbl=lbl('🦁 باغ‌وحش شهر',9);zlbl.position.set(100,6,-5);city.add(zlbl);
  // Town entrance, tower landmark and bath exterior
- const tower=new THREE.Group();tower.position.set(-108,0,-28);city.add(tower);
- cyl(3.8,5.2,3.2,'#c9d1d6',0,1.6,0,tower);cyl(2.8,3.8,22,'#aab8c3',0,14,0,tower);cyl(3.4,3.4,1.2,'#e0e6ea',0,25.5,0,tower);cyl(.18,.25,8,'#dce4e9',0,30,0,tower);
- for(let y=5;y<23;y+=3)for(let a=0;a<8;a++){const an=a*Math.PI/4;box(.12,.75,.12,'#f3d28a',Math.cos(an)*2.85,y,Math.sin(an)*2.85,tower)}
- const bath=new THREE.Group();bath.position.set(-24,0,14);city.add(bath);box(11,5.4,9,'#d4c8b3',0,2.7,0,bath);box(11.6,.45,9.6,'#a99a7c',0,5.6,0,bath);box(3,3,.2,'#78a9c1',0,2.2,4.62,bath);
+ const towerX=-108,towerZ=-28;TWR.x=towerX;TWR.z=towerZ;
+ cyl(3.8,5.2,3.2,'#c9d1d6',towerX,1.6,towerZ);cyl(2.8,3.8,22,'#aab8c3',towerX,14,towerZ);cyl(3.4,3.4,1.2,'#e0e6ea',towerX,25.5,towerZ);cyl(.18,.25,8,'#dce4e9',towerX,30,towerZ);
+ for(let y=5;y<23;y+=3)for(let a=0;a<8;a++){const an=a*Math.PI/4;box(.12,.75,.12,'#f3d28a',towerX+Math.cos(an)*2.85,y,towerZ+Math.sin(an)*2.85)}
+ box(11,5.4,9,'#d4c8b3',-24,2.7,14);box(11.6,.45,9.6,'#a99a7c',-24,5.6,14);box(3,3,.2,'#78a9c1',-24,2.2,18.62);
  // Street lamps, benches and palms
  const lamp=(x,z)=>{cyl(.09,.14,4.2,'#303943',x,2.1,z);cyl(.3,.08,.18,'#303943',x,4.18,z);ball(.24,'#fff0b0',x,4.38,z)};
  [-35,35].forEach(z=>[-108,-84,-36,-12,12,36,84,108].forEach(x=>lamp(x,z)));
