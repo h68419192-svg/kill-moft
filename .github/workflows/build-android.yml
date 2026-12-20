@@ -22,7 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Copy game into Android app
+      - name: Copy latest game into Android app
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
@@ -33,11 +33,11 @@ jobs:
           arguments: --no-daemon -p android assembleDebug
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/shahr-khodet.apk
-      - name: Publish direct APK download
+      - name: Publish updated APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: shahr-khodet-android-8-restored-${{ github.run_number }}
-          name: شهر خودت - نسخه ۸ (بازی اصلی)
-          body: نسخه اصلی ۸ بازی شهر خودت، بدون تغییرات بعدی.
+          tag_name: shahr-khodet-update-\${{ github.run_number }}
+          name: شهر خودت - نسخه به‌روزشده
+          body: شامل حذف NPCها، اسکین اختصاصی ماشین‌ها با قیمت ۱۲۰۰ سکه، سیستم جان و جریمه ۵۰۰ سکه، و ارتباط خرید با روبیکا.
           files: android/app/build/outputs/apk/debug/shahr-khodet.apk
           make_latest: true
