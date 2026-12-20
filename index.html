@@ -822,22 +822,15 @@ async function finishAccount(name){
 }
 async function localQuickStart(){
  try{
-  let uid=localStorage.getItem('shahr_local_uid');
-  if(!/^\d{10}$/.test(uid||'')){
-   const r=await gameClient().rpc('create_guest_uid');
-   if(r.error)throw r.error;
-   uid=String(r.data||'');
-   if(!/^\d{10}$/.test(uid))throw new Error('سرور شناسه معتبر برنگرداند');
-   localStorage.setItem('shahr_local_uid',uid);
-  }
-  gameProfile={game_uid:uid,username:'بازیکن-'+uid.slice(-4),is_owner:false,coins:S.coins,gems:S.gems,local_only:true};
-  onlineId=uid;onlineName=gameProfile.username;
+  gameProfile=null;
+  onlineId='local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  onlineName='بازیکن';
   const el=$('accountLogo');if(el)el.remove();
   hud();
   if(S.char<0)pick();else spawn(S.char);
-  toast('وارد شهر شدی · UID '+uid);
+  toast('به شهر خودت خوش آمدی!');
  }catch(e){
-  accountScreen('ساخت شناسه آنلاین ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');
+  accountScreen('بارگذاری بازی ناموفق بود؛ صفحه را دوباره بارگذاری کن.');
   console.error(e);
  }
 }
