@@ -846,8 +846,8 @@ async function sendTownChat(){
 function remoteUpsert(d){
  if(!d||!d.id||d.id===onlineId||!Number.isFinite(Number(d.x))||!Number.isFinite(Number(d.z)))return;
  let r=onlineRemote[d.id];
- if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0},last:Date.now()};}
- r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0};r.last=Date.now();
+ if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv},last:Date.now(),phase:Math.random()*6.28};}
+ r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv};r.last=Date.now();
 }
 function remoteSync(){
  if(!onlineChannel)return;
@@ -879,10 +879,10 @@ async function connectOnline(){
    if(onlineChannel!==channel)return;
    if(status==='SUBSCRIBED'){
     try{
-     const tracked=await channel.track({id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry});
+     const tracked=await channel.track({id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false});
      if(tracked!=='ok')throw new Error('Presence track: '+tracked);
      onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');
-     const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry}});
+     const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
      remoteSync();toast('به سرور عمومی شهر وصل شدی');
     }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e)}
@@ -903,12 +903,14 @@ window.addEventListener('beforeunload',()=>{if(onlineChannel)onlineChannel.untra
 function onlineStep(){
  if(onlineReady&&onlineChannel&&P&&scene==='town'&&Date.now()-onlineLast>220){
   onlineLast=Date.now();
-  onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry}});
+  onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}});
  }
  Object.values(onlineRemote).forEach(r=>{
   const t=r.target,k=.22;r.g.position.x+=(t.x-r.g.position.x)*k;r.g.position.z+=(t.z-r.g.position.z)*k;
   const a=Math.atan2(Math.sin(t.ry-r.g.rotation.y),Math.cos(t.ry-r.g.rotation.y));r.g.rotation.y+=a*k;
-  const s=Math.sin(t.x*1.7+Date.now()/160)*.035;r.g.position.y=s;
+  const walking=!!t.mv,phase=t0*11+r.phase,swing=walking?Math.sin(phase)*.72:0;
+  if(r.o){r.o.lL.rotation.x=swing;r.o.lR.rotation.x=-swing;r.o.aL.rotation.x=-swing;r.o.aR.rotation.x=swing;}
+  r.g.position.y=walking?Math.abs(Math.sin(phase*2))*.09:0;
  });
 }
 
