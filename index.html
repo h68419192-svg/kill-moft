@@ -812,7 +812,7 @@ async function finishAccount(name){
  try{
   const a=gameClient();const r=await a.rpc('create_game_profile',{p_username:name||localStorage.getItem('shahr_player_name')||'بازیکن'});
   if(r.error)throw r.error;const p=Array.isArray(r.data)?r.data[0]:r.data;if(!p||!p.game_uid)throw new Error('پروفایل بازیکن ساخته نشد');
-  gameProfile=p;onlineId=p.game_uid;onlineName=p.username;S.coins=Number(p.coins);S.gems=Number(p.gems);localStorage.setItem('shahr_player_name',p.username);
+  gameProfile=p;onlineId=p.game_uid;onlineName=p.username;const dbCoins=Number(p.coins),dbGems=Number(p.gems);if(p.is_owner){S.coins=2000000000;S.gems=2000000000}else if(S.walletUid===p.game_uid&&Number.isFinite(Number(S.dbCoins))&&Number.isFinite(Number(S.dbGems))){S.coins=Math.max(0,Number(S.coins||0)+dbCoins-Number(S.dbCoins));S.gems=Math.max(0,Number(S.gems||0)+dbGems-Number(S.dbGems))}else{S.coins=dbCoins;S.gems=dbGems}S.dbCoins=dbCoins;S.dbGems=dbGems;S.walletUid=p.game_uid;localStorage.setItem('shahr_player_name',p.username);
   const el=$('accountLogo');if(el)el.remove();hud();
   if(S.char<0)pick();else spawn(S.char);
   toast((p.is_owner?'ورود مالک انجام شد':'خوش آمدی '+p.username)+' · UID '+p.game_uid);
