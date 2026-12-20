@@ -820,12 +820,30 @@ async function finishAccount(name){
   const el=$('accountLogo');if(el)el.remove();hud();
   if(S.char<0)pick();else spawn(S.char);
   toast((p.is_owner?'ورود مالک انجام شد':'خوش آمدی '+p.username)+' · UID '+p.game_uid);
- }catch(e){accountScreen('خطا در ساخت پروفایل: '+(e.message||'دوباره تلاش کن'))}
+ }catch(e){console.warn('Profile service unavailable; using local player ID',e);localQuickStart()}
  finally{gameProfileBusy=false}
 }
+function localQuickStart(){
+ let uid=localStorage.getItem('shahr_local_uid');
+ if(!/^\\d{10}$/.test(uid||'')){
+  const a=new Uint32Array(2);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else{a[0]=Math.random()*4294967295;a[1]=Math.random()*4294967295}
+  uid=String(1000000000+(a[0]*100000+a[1])%9000000000).slice(0,10);
+  localStorage.setItem('shahr_local_uid',uid);
+ }
+ gameProfile={game_uid:uid,username:'بازیکن-'+uid.slice(-4),is_owner:false,coins:S.coins,gems:S.gems,local_only:true};
+ onlineId=uid;onlineName=gameProfile.username;
+ const el=$('accountLogo');if(el)el.remove();
+ hud();
+ if(S.char<0)pick();else spawn(S.char);
+ toast('وارد شهر شدی · UID '+uid);
+}
 async function startAccount(){
- try{const a=gameClient();const r=await a.auth.getSession();if(r.error)throw r.error;if(r.data.session)await finishAccount(localStorage.getItem('shahr_player_name')||'بازیکن');else accountScreen()}
- catch(e){accountScreen('اتصال حساب ناموفق بود: '+(e.message||'اینترنت را بررسی کن'))}
+ try{
+  const a=gameClient();const r=await a.auth.getSession();
+  if(r.error)throw r.error;
+  if(r.data.session){await finishAccount(localStorage.getItem('shahr_player_name')||'بازیکن');return}
+ }catch(e){console.warn('Supabase auth unavailable; using local player ID',e)}
+ localQuickStart();
 }
 function openOwnerTransfer(){
  if(!gameProfile||!gameProfile.is_owner)return toast('این بخش فقط برای مالک بازی است');
