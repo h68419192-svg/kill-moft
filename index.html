@@ -757,7 +757,7 @@ h+='<small>نسخه آزمایشی: درگاه پرداخت واقعی هنوز 
 for(const k in FUR){const f=FUR[k];h+='<div class="row"><span style="font-size:26px">'+f[0]+'</span><span>دارید: '+(S.owned[k]||0)+'</span><button class="btn" onclick="buy(\''+k+'\')">'+(f[1]?'🪙 '+f[1]:'💎 '+f[2])+'</button></div>'}
 h+=chShop();modal(h+'<button class="btn" onclick="closeM()">بستن</button>')}
 const PK=[()=>S.coins+=500,()=>S.coins+=2000,()=>S.gems+=20,()=>S.gems+=100];
-function buyPack(i){const p=[['۵۰۰ سکه','۱۹٬۰۰۰ تومان'],['۲۰۰۰ سکه','۶۹٬۰۰۰ تومان'],['۲۰ جم','۴۹٬۰۰۰ تومان'],['۱۰۰ جم','۱۹۹٬۰۰۰ تومان']][i];if(!p)return;modal('<h3>خرید '+p[0]+'</h3><p>قیمت: <b>'+p[1]+'</b></p><p>برای ثبت سفارش به پشتیبانی روبیکا پیام بده. شارژ پس از بررسی دستی انجام می‌شود.</p><button class="btn p" onclick="window.open(\'https://rubika.ir/LAND1405\',\'_blank\')">رفتن به روبیکا</button> <button class="btn" onclick="closeM()">بستن</button>')}
+function buyPack(i){const p=[['۵۰۰ سکه','۱۹٬۰۰۰ تومان'],['۲۰۰۰ سکه','۶۹٬۰۰۰ تومان'],['۲۰ جم','۴۹٬۰۰۰ تومان'],['۱۰۰ جم','۱۹۹٬۰۰۰ تومان']][i];if(!p)return;modal('<h3>خرید '+p[0]+'</h3><p>قیمت: <b>'+p[1]+'</b></p><p>برای ثبت سفارش به پشتیبانی روبیکا پیام بده. شارژ پس از بررسی دستی انجام می‌شود.</p><button class="btn p" onclick="location.href='https://rubika.ir/LAND1405'">رفتن به روبیکا</button> <button class="btn" onclick="closeM()">بستن</button>')}
 function ex(){if(S.gems<1)return toast('جم کافی نیست');S.gems--;S.coins+=100;hud();openShop()}
 function buy(k){const f=FUR[k];if(f[1]){if(S.coins<f[1])return toast('سکه کافی نیست')}else if(S.gems<f[2])return toast('جم کافی نیست');
 f[1]?S.coins-=f[1]:S.gems-=f[2];S.owned[k]=(S.owned[k]||0)+1;hud();openShop();toast('خریدی! به خانه ببر 🏠')}
