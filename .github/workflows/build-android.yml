@@ -36,7 +36,7 @@ jobs:
       - name: Publish updated APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: shahr-khodet-update-\${{ github.run_number }}
+          tag_name: shahr-khodet-update-${{ github.run_number }}
           name: شهر خودت - نسخه به‌روزشده
           body: شامل حذف NPCها، اسکین اختصاصی ماشین‌ها با قیمت ۱۲۰۰ سکه، سیستم جان و جریمه ۵۰۰ سکه، و ارتباط خرید با روبیکا.
           files: android/app/build/outputs/apk/debug/shahr-khodet.apk
