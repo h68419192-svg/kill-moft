@@ -1130,12 +1130,18 @@ function buyCarSkin(type,color){const key=String(type);if(S.carSkins[key]===colo
 function applyWorkFatigue(){S.health=Math.max(0,(Number(S.health)||100)-10);if(S.health<=0){S.coins=Math.max(0,(Number(S.coins)||0)-500);S.health=100;toast('❤️ انرژی تمام شد؛ ۵۰۰ سکه جریمه شدی')}else toast('❤️ انرژی: '+S.health+'٪')}
 function contactRubika(){window.open('https://rubika.ir/LAND1405','_blank')}
 function openShop(){
- let h='<h2>🛍️ فروشگاه شهر</h2><h3>🚗 اسکین ماشین‌ها</h3><p>برای هر نوع ماشین اسکین جداگانه؛ قیمت هر اسکین: <b>۱۲۰۰ سکه</b>.</p>';
- Object.keys(CAR_TYPE_NAMES).forEach(k=>{const active=S.carSkins[k]||'';h+='<div class="row"><span><b>'+CAR_TYPE_NAMES[k]+'</b><br><small>'+(active?'اسکین فعال است':'اسکین پیش‌فرض')+'</small></span><span style="display:flex;flex-direction:column;gap:5px">';CAR_SKIN_OPTIONS[k].forEach(opt=>{const selected=active===opt[1];h+='<button class="btn '+(selected?'p':'')+'" onclick="buyCarSkin('+k+',\''+opt[1]+'\')">'+opt[0]+' '+(selected?'✓':'🪙 ۱۲۰۰')+'</button>'});h+='</span></div>'});
+ let h='<h2>🛍️ فروشگاه شهر</h2>';
  h+='<h3>💎 خرید سکه و جم</h3><p>برای خرید سکه یا جم، از طریق روبیکا به آیدی زیر پیام بده:</p><div class="row"><b dir="ltr">@LAND1405</b><button class="btn p" onclick="contactRubika()">پیام در روبیکا</button></div><small>خرید درون‌بازی و پرداخت خودکار فعال نیست؛ هماهنگی خرید از طریق روبیکا انجام می‌شود.</small><h3>تبدیل جم به سکه</h3><div class="row"><span>💎 ۱ = 🪙 ۱۰۰</span><button class="btn" onclick="ex()">تبدیل</button></div><h3>🛋️ مبلمان و دکور</h3>';
  for(const k in FUR){const f=FUR[k];h+='<div class="row"><span style="font-size:26px">'+f[0]+'</span><span>دارید: '+(S.owned[k]||0)+'</span><button class="btn" onclick="buy(\''+k+'\')">'+(f[1]?'🪙 '+f[1]:'💎 '+f[2])+'</button></div>'}
  h+=chShop();modal(h+'<button class="btn" onclick="closeM()">بستن</button>');
 }
+function removeTownCars(){
+ const removeGroup=o=>{if(o&&o.isObject3D&&o.parent)o.parent.remove(o)};
+ (CARS||[]).forEach(c=>removeGroup(c.g));
+ CARS.length=0;
+ if(DRV){DRV=null;if(P&&P.g)P.g.visible=true;}
+}
+
 function removeTownNPCs(){
  const removeGroup=o=>{if(o&&o.isObject3D&&o.parent)o.parent.remove(o)};
  (PEDS||[]).forEach(q=>removeGroup(q.o&&q.o.g?q.o.g:q.g));PEDS.length=0;
@@ -1144,7 +1150,7 @@ function removeTownNPCs(){
  if(typeof KWD!=='undefined'){KWD.forEach(q=>{removeGroup(q.g);if(q.o)removeGroup(q.o.g)});KWD.length=0}
 }
 removeTownNPCs();
-applySavedCarSkins();
+removeTownCars();
 
 requestAnimationFrame(loop);
 </script>
