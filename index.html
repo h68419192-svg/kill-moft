@@ -732,8 +732,8 @@ function chase(){closeM();if(TH)return;let x=P.pos.x>0?P.pos.x-25:P.pos.x+25;x=M
 function endChase(){if(TH){townG.remove(TH.g);TH=null}chEl.style.display='none'}
 function chaseStep(dt){if(!TH)return;const q=TH;q.t-=dt;q.k-=dt;if(q.k<0){q.k=1.5;q.bias=(Math.random()-.5)*.8}
 const dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz)||1;
-if(d<1.9){mprog('thief');S.coins+=60;hud();toast('دزد دستگیر شد! +60 سکه 🚔');endChase();return}
-if(q.t<=0){toast('دزد فرار کرد 😞');endChase();return}
+if(d<1.9){mprog('thief');S.coins+=60;applyWorkFatigue();hud();toast('دزد دستگیر شد! +60 سکه 🚔');endChase();return}
+if(q.t<=0){applyWorkFatigue();hud();toast('دزد فرار کرد 😞');endChase();return}
 const sp2=d<14?5.8:3.5,base=Math.atan2(dz,dx);
 for(const o of [0,.6,-.6,1.2,-1.2,1.9,-1.9]){const a=base+o+q.bias,nx=q.x+Math.cos(a)*sp2*dt,nz=q.z+Math.sin(a)*sp2*dt;if(!blocked(nx,nz,1)){q.x=nx;q.z=nz;q.face=a;break}}
 q.g.position.set(q.x,Math.abs(Math.sin(t0*14))*.1,q.z);q.g.rotation.y=Math.atan2(Math.cos(q.face),Math.sin(q.face));
