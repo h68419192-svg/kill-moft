@@ -810,8 +810,8 @@ const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
 let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[];
 function openOnline(){
- if(onlineChannel){modal('<h3>👥 دنیای آنلاین</h3><p>اتاق: <b>'+onlineRoom+'</b></p><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>بازیکنان آنلاین: '+Object.keys(onlineRemote).length+'</p><button class="btn p" onclick="closeOnline()">خروج از اتاق</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
- modal('<h3>👥 ورود به شهر آنلاین</h3><p>یک کد اتاق انتخاب کن و همان کد را به دوستت بده تا وارد همین شهر شود.</p><label>کد اتاق</label><input id="onlineRoomInput" maxlength="20" value="shahr-2026" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به شهر مشترک</button><button class="btn" onclick="closeM()">انصراف</button>',1)
+ if(onlineChannel){modal('<h3>🌐 سرور عمومی شهر</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>بازیکنان دیگر آنلاین: '+Object.keys(onlineRemote).length+'</p><p>همه بازیکنان وارد همین شهر عمومی می‌شوند.</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
+ modal('<h3>🌐 ورود به سرور عمومی</h3><p>این سرور برای همه بازیکنان مشترک است؛ نیازی به کد اتاق یا دعوت‌نامه نیست.</p><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به سرور عمومی</button><button class="btn" onclick="closeM()">انصراف</button>',1)
 }
 function onlineStatus(t){const e=$('onStatus');if(e)e.textContent=t}
 function receiveTownChat(d){
@@ -857,9 +857,9 @@ function remoteSync(){
 }
 async function connectOnline(){
  if(!window.supabase||!window.supabase.createClient){toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
- const room=String($('onlineRoomInput')?.value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);
+ const room='public';
  const name=String($('onlineNameInput')?.value||'').trim().slice(0,18);
- if(room.length<3||name.length<2){toast('کد اتاق حداقل ۳ و نام حداقل ۲ حرف باشد');return}
+ if(name.length<2){toast('نام بازیکن حداقل ۲ حرف باشد');return}
  if(!P){toast('اول شخصیتت را انتخاب کن');return}
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
@@ -873,7 +873,7 @@ async function connectOnline(){
   channel.on('broadcast',{event:'move'},({payload})=>remoteUpsert(payload));
   channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));
   const timeout=setTimeout(()=>{
-   if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور پاسخ اتصال اتاق را نداد؛ دوباره تلاش کن')}
+   if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور عمومی پاسخ نداد؛ دوباره تلاش کن')}
   },12000);
   channel.subscribe(async status=>{
    if(onlineChannel!==channel)return;
@@ -881,16 +881,16 @@ async function connectOnline(){
     try{
      const tracked=await channel.track({id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry});
      if(tracked!=='ok')throw new Error('Presence track: '+tracked);
-     onlineReady=true;clearTimeout(timeout);onlineStatus('آنلاین: '+room);
+     onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');
      const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
-     remoteSync();toast('به شهر مشترک وصل شدی');
+     remoteSync();toast('به سرور عمومی شهر وصل شدی');
     }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e)}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
     onlineReady=false;clearTimeout(timeout);onlineStatus('قطع اتصال');toast('اتصال آنلاین برقرار نشد: '+status)
    }
   });
-  onlineStatus('در حال اتصال به اتاق...');
+  onlineStatus('در حال اتصال به سرور عمومی...');
  }catch(e){onlineReady=false;onlineStatus('آفلاین');toast('خطا در اتصال آنلاین');console.error(e);onlineChannel=null}
 }
 async function closeOnline(){
