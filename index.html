@@ -85,7 +85,7 @@ function sidewalk(x,z,w,d){bx(w,.2,d,'#d9d4c8',x,.13,z,townG);bx(w,.12,.18,'#aaa
 [-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.1,270,2.1)));
 [-120,-60,0,60,120].forEach(x=>[-1,1].forEach(k=>sidewalk(x+k*7.1,0,2.1,170)));
 [-120,-60,0,60,120].forEach(x=>[-35,0,35].forEach(z=>{for(let i=-3;i<=3;i++)bx(1,.035,5.8,'#fff8e9',x+i*1.35,.105,z+(z===0?7.2:-7.2),townG)}));
-const B=[
+B.length=0;B.push(
 {id:'home',x:-91,z:-17,c:'#f0a35e',l:'🏠 خانه من',f:1},
 {id:'پلیس',x:-30,z:-17,c:'#477eaa',l:'🚓 کلانتری',f:1},
 {id:'دکتر',x:30,z:-17,c:'#e7ecec',l:'🏥 بیمارستان',f:1},
@@ -102,7 +102,7 @@ const B=[
 {id:'village4',x:-30,z:52,c:'#7899ad',l:'🏡 خانه شماره ۴',f:-1},
 {id:'village5',x:30,z:52,c:'#b59a6b',l:'🏡 خانه شماره ۵',f:-1},
 {id:'village6',x:91,z:52,c:'#9b83a8',l:'🏡 خانه شماره ۶',f:-1}
-];
+);
 B.forEach(b=>{const g=new THREE.Group();townG.add(g);if(b.id==='home'||b.id.startsWith('village')){mkHouse(b,g);return}const w=13,h=10,d=10;bx(w,h,d,'#fff',b.x,h/2,b.z,g).material.map=facade(b.c);bx(w+.7,.55,d+.7,'#3b3d4c',b.x,h+.25,b.z,g);const fz=b.z+b.f*(d/2);bx(2,2.7,.25,'#68452f',b.x,1.35,fz+b.f*.08,g);bx(w+1,.12,4,'#d9cfba',b.x,.08,fz+b.f*2,g);const sign=lbl(b.l,11);sign.position.set(b.x,h+2,b.z);g.add(sign);for(let k=-1;k<=1;k++){bx(1.7,2.2,.18,'#8dc1d2',b.x+k*3.7,5,fz+b.f*.12,g,{metalness:.15,roughness:.25})}if(b.id==='bank'){cy(1.2,1.2,3.8,'#e8e2d4',b.x,2,fz+b.f*1.7,g);bx(9,.3,2,'#d5c9a8',b.x,4.2,fz+b.f*1.7,g)}b.dx=b.x;b.dz=fz+b.f*2.6});
 /* pedestrian streets, planted medians and a lively town square */
 const lamp=(x,z)=>{cy(.1,.14,4.8,'#343c42',x,2.4,z,townG);bx(.9,.13,.5,'#343c42',x+.35,4.75,z,townG);sp(.23,'#fff0bd',x+.72,4.68,z,townG,{emissive:0xffdf8a,emissiveIntensity:1.4})};
