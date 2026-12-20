@@ -24,7 +24,7 @@ h2,h3{margin:6px 0 10px}.row{display:flex;gap:8px;align-items:center;justify-con
 small{opacity:.7}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div></div>
+<div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div><div class="chip" id="hp">❤️ 100</div></div>
 <div style="display:flex;gap:6px"><button class="btn" onclick="openMis()">📋</button><button class="btn" onclick="FP=!FP">👁️</button><button class="btn" onclick="camYaw+=Math.PI">🔄</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="openDecor()">🛋️ چیدمان</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openOnline()">👥 آنلاین</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">آفلاین</div></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn p" id="act"></button>
@@ -46,7 +46,7 @@ let S={char:-1,coins:200,gems:5,job:'بیکار',owned:{sofa:1,plant:1},placed:[
 try{const t=JSON.parse(localStorage.getItem('cg3')||'null');if(t)S=t}catch(e){}
 S.oc=S.oc||[0,1];const save=()=>{try{localStorage.setItem('cg3',JSON.stringify(S))}catch(e){}};
 let curH='home',curR='',scene='town',busy=false,jx=0,jy=0,keys={},W,H,t0=0,mv=false,P=null,pv=[];
-function hud(){$('co').textContent=S.coins;$('ge').textContent=S.gems;$('jb').textContent='شغل: '+S.job;if(P)look(P,S.job);save()}
+function hud(){$('co').textContent=S.coins;$('ge').textContent=S.gems;$('jb').textContent='شغل: '+S.job;$('hp').textContent='❤️ '+(S.health??100);if(P)look(P,S.job);save()}
 function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
 function modal(h,bt){$('mb').innerHTML=h;$('m').className=bt?'bt':'';$('m').style.display='flex';busy=true}
 function closeM(){$('m').style.display='none';busy=false}
@@ -811,7 +811,7 @@ function work(j){const o=JOBS[j];S.job=j;hud();modal('<h2>'+o.ic+' '+j+'</h2><p>
 const TG={'پلیس':'🦹','دکتر':'🤒','آشپز':'🍳','کارمند':'📄','معلم':'✏️','آتش‌نشان':'🔥'};
 function shift(j){if(j=='پلیس')return chase();let n=0,hit=0;$('mb').innerHTML='<h3>'+JOBS[j].ic+' '+j+' — سریع بزن!</h3><div id="pa" style="position:relative;height:220px;border:3px solid var(--ln);border-radius:16px;overflow:hidden"></div><p id="sc">امتیاز: 0 / 10</p>';
 const pa=$('pa');function nx(){if(!$('pa'))return;if(n>=10)return fin();n++;pa.innerHTML='';const t=document.createElement('div');t.textContent=TG[j];t.style.cssText='position:absolute;font-size:44px;cursor:pointer;left:'+(Math.random()*80+5)+'%;top:'+(Math.random()*65+5)+'%';let d=0;t.onpointerdown=()=>{if(d)return;d=1;hit++;$('sc').textContent='امتیاز: '+hit+' / 10';t.remove();setTimeout(nx,150)};pa.appendChild(t);setTimeout(()=>{if(!d){d=1;t.remove();nx()}},1100)}
-function fin(){const r=Math.round(JOBS[j].pay*hit/5);S.coins+=r;hud();$('mb').innerHTML='<h2>'+(hit>=8?'عالی بود! 🌟':'آفرین!')+'</h2><p>'+hit+' از ۱۰ — جایزه: 🪙 '+r+'</p><button class="btn p" onclick="work(\''+j+'\')">دوباره</button> <button class="btn" onclick="closeM()">بستن</button>'}
+function fin(){const r=Math.round(JOBS[j].pay*hit/5);S.coins+=r;applyWorkFatigue();hud();$('mb').innerHTML='<h2>'+(hit>=8?'عالی بود! 🌟':'آفرین!')+'</h2><p>'+hit+' از ۱۰ — جایزه: 🪙 '+r+'</p><button class="btn p" onclick="work(\''+j+'\')">دوباره</button> <button class="btn" onclick="closeM()">بستن</button>'}
 nx()}
 function shiftOld(j){const b=$('pb');$('go').disabled=true;let v=0;const iv=setInterval(()=>{v+=4;b.style.width=v+'%';if(v>=100){clearInterval(iv);S.coins+=JOBS[j].pay;hud();$('go').disabled=false;toast('+'+JOBS[j].pay+' سکه 🪙');b.style.width=0}},100)}
 $('act').onclick=()=>{if(busy)return;const n=near();if(n)n.f()};
@@ -1117,6 +1117,34 @@ function replaceOldCityWithNew(){
  for(let i=0;i<28;i++){const x=-125+(i%14)*19,z=i<14?-48:48;if(Math.abs(x)<13)continue;cyl(.2,.34,2.5,'#765033',x,1.25,z);ball(1.6,'#4d914b',x,3.1,z);ball(1.25,'#68a95c',x+.6,3.7,z-.3)}
 }
 replaceOldCityWithNew();
+
+
+/* Update: remove town NPCs, add vehicle skins, stamina and Rubika purchase contact. */
+S.health=Number.isFinite(Number(S.health))?Math.max(0,Math.min(100,Number(S.health))):100;
+S.carSkins=S.carSkins||{};
+const CAR_SKIN_OPTIONS={0:[['قرمز اسپرت','#d62828'],['آبی نئونی','#277da1'],['طلایی','#d4a017']],1:[['سبز مسابقه‌ای','#2a9d8f'],['بنفش','#7b2cbf'],['نارنجی','#f77f00']],2:[['مشکی براق','#20242b'],['فیروزه‌ای','#00a6a6'],['سفید یخی','#e9ecef']],3:[['آتش‌نشانی','#c1121f'],['پلیس','#244a87'],['لیمویی','#b7c900']]};
+const CAR_TYPE_NAMES={0:'سواری',1:'وانت',2:'شاسی‌بلند',3:'ون'};
+function paintCarSkin(c,color){if(!c||!c.g)return;c.g.traverse(o=>{if(!o.isMesh||!o.material)return;const mats=Array.isArray(o.material)?o.material:[o.material];const next=mats.map(m=>{if(!m.color)return m;const hex='#'+m.color.getHexString();if(hex.toLowerCase()===String(c[2]).toLowerCase()){const n=m.clone();n.color.set(color);return n}return m});o.material=Array.isArray(o.material)?next:next[0]})}
+function applySavedCarSkins(){CARS.forEach(c=>{const color=S.carSkins[c[4]];if(color)paintCarSkin(c,color)})}
+function buyCarSkin(type,color){const key=String(type);if(S.carSkins[key]===color)return toast('این اسکین همین حالا فعاله');if(S.coins<1200)return toast('برای خرید اسکین ۱۲۰۰ سکه لازم داری');S.coins-=1200;S.carSkins[key]=color;CARS.forEach(c=>{if(Number(c[4])===Number(type))paintCarSkin(c,color)});hud();openShop();toast('اسکین ماشین فعال شد 🚗')}
+function applyWorkFatigue(){S.health=Math.max(0,(Number(S.health)||100)-10);if(S.health<=0){S.coins=Math.max(0,(Number(S.coins)||0)-500);S.health=100;toast('❤️ انرژی تمام شد؛ ۵۰۰ سکه جریمه شدی')}else toast('❤️ انرژی: '+S.health+'٪')}
+function contactRubika(){window.open('https://rubika.ir/LAND1405','_blank')}
+function openShop(){
+ let h='<h2>🛍️ فروشگاه شهر</h2><h3>🚗 اسکین ماشین‌ها</h3><p>برای هر نوع ماشین اسکین جداگانه؛ قیمت هر اسکین: <b>۱۲۰۰ سکه</b>.</p>';
+ Object.keys(CAR_TYPE_NAMES).forEach(k=>{const active=S.carSkins[k]||'';h+='<div class="row"><span><b>'+CAR_TYPE_NAMES[k]+'</b><br><small>'+(active?'اسکین فعال است':'اسکین پیش‌فرض')+'</small></span><span style="display:flex;flex-direction:column;gap:5px">';CAR_SKIN_OPTIONS[k].forEach(opt=>{const selected=active===opt[1];h+='<button class="btn '+(selected?'p':'')+'" onclick="buyCarSkin('+k+',\''+opt[1]+'\')">'+opt[0]+' '+(selected?'✓':'🪙 ۱۲۰۰')+'</button>'});h+='</span></div>'});
+ h+='<h3>💎 خرید سکه و جم</h3><p>برای خرید سکه یا جم، از طریق روبیکا به آیدی زیر پیام بده:</p><div class="row"><b dir="ltr">@LAND1405</b><button class="btn p" onclick="contactRubika()">پیام در روبیکا</button></div><small>خرید درون‌بازی و پرداخت خودکار فعال نیست؛ هماهنگی خرید از طریق روبیکا انجام می‌شود.</small><h3>تبدیل جم به سکه</h3><div class="row"><span>💎 ۱ = 🪙 ۱۰۰</span><button class="btn" onclick="ex()">تبدیل</button></div><h3>🛋️ مبلمان و دکور</h3>';
+ for(const k in FUR){const f=FUR[k];h+='<div class="row"><span style="font-size:26px">'+f[0]+'</span><span>دارید: '+(S.owned[k]||0)+'</span><button class="btn" onclick="buy(\''+k+'\')">'+(f[1]?'🪙 '+f[1]:'💎 '+f[2])+'</button></div>'}
+ h+=chShop();modal(h+'<button class="btn" onclick="closeM()">بستن</button>');
+}
+function removeTownNPCs(){
+ const removeGroup=o=>{if(o&&o.isObject3D&&o.parent)o.parent.remove(o)};
+ (PEDS||[]).forEach(q=>removeGroup(q.o&&q.o.g?q.o.g:q.g));PEDS.length=0;
+ (ROBS||[]).forEach(q=>removeGroup(q.g));ROBS.length=0;
+ (KIDS||[]).forEach(q=>removeGroup(q.o&&q.o.g?q.o.g:q.g));KIDS.length=0;
+ if(typeof KWD!=='undefined'){KWD.forEach(q=>{removeGroup(q.g);if(q.o)removeGroup(q.o.g)});KWD.length=0}
+}
+removeTownNPCs();
+applySavedCarSkins();
 
 requestAnimationFrame(loop);
 </script>
