@@ -52,11 +52,11 @@ function modal(h,bt){$('mb').innerHTML=h;$('m').className=bt?'bt':'';$('m').styl
 function closeM(){$('m').style.display='none';busy=false}
 $('m').addEventListener('pointerdown',e=>{if(e.target.id=='m'&&S.char>=0)closeM()});
 /* three setup */
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',precision:'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
-const sc=new THREE.Scene(),SKY=(()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#4f8fd6');gr.addColorStop(.55,'#9cc9ec');gr.addColorStop(1,'#e8f1f5');g.fillStyle=gr;g.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();sc.background=SKY;sc.fog=new THREE.Fog(0xcfe6f5,220,620);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',precision:'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,2.25));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
+const sc=new THREE.Scene(),SKY=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,'#4f8fd6');gr.addColorStop(.55,'#9cc9ec');gr.addColorStop(1,'#e8f1f5');g.fillStyle=gr;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();sc.background=SKY;sc.fog=new THREE.Fog(0xcfe6f5,220,620);
 const cam=new THREE.PerspectiveCamera(45,1,.5,800);
 sc.add(new THREE.HemisphereLight(0xfff5e8,0x78634e,1.15));
-const sun=new THREE.DirectionalLight(0xffecc8,1.1);sun.position.set(18,34,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.035;sun.shadow.radius=3;
+const sun=new THREE.DirectionalLight(0xffecc8,1.1);sun.position.set(18,34,14);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.035;sun.shadow.radius=3;
 Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:.5,far:110});sun.shadow.camera.updateProjectionMatrix();sc.add(sun,sun.target);
 const ENV=(()=>{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:SKY,side:THREE.BackSide})));const fl=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({color:'#8a7a5a',side:THREE.DoubleSide}));fl.rotation.x=-Math.PI/2;fl.position.y=-8;es.add(fl);return new THREE.PMREMGenerator(R).fromScene(es).texture})();
 const hl=new THREE.PointLight(0xffd9a0,1.1,60);hl.position.set(0,8,2);hl.visible=false;sc.add(hl);
@@ -1185,6 +1185,38 @@ replaceOldCityWithNew();
   cloud.position.set(-210+i*46,52+(i%3)*7,(i%2?1:-1)*145);
   townG.add(cloud);CLOUDS.push(cloud);
  }
+})();
+ 
+
+/* HIGH VISUAL QUALITY PASS — tuned for mobile WebGL */
+(function applyHighVisualQuality(){
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,2.25));
+ R.outputEncoding=THREE.sRGBEncoding;
+ R.toneMapping=THREE.ACESFilmicToneMapping;
+ R.toneMappingExposure=1.12;
+ R.shadowMap.enabled=true;
+ R.shadowMap.type=THREE.PCFSoftShadowMap;
+ R.info.autoReset=true;
+ // Improve texture filtering on all currently-created town materials.
+ const maxAniso=Math.min(R.capabilities.getMaxAnisotropy(),16);
+ sc.traverse(o=>{
+  if(!o.isMesh||!o.material)return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  mats.forEach(m=>{
+   if(m.map){m.map.anisotropy=maxAniso;m.map.needsUpdate=true;}
+   if(m.normalMap){m.normalMap.anisotropy=maxAniso;m.normalMap.needsUpdate=true;}
+   if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){
+    m.roughness=Math.min(1,Math.max(.38,m.roughness||.7));
+    m.needsUpdate=true;
+   }
+  });
+ });
+ // A little more ambient fill keeps shaded building faces readable.
+ sc.children.filter(o=>o.isHemisphereLight).forEach(l=>{l.intensity=Math.max(l.intensity,1.28)});
+ sun.shadow.radius=4;
+ sun.shadow.bias=-0.00012;
+ sun.shadow.normalBias=0.025;
+ sun.shadow.camera.updateProjectionMatrix();
 })();
  
 /* Update: remove all town NPCs and vehicles; keep stamina and Rubika purchase contact. */
