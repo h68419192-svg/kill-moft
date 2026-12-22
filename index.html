@@ -37,6 +37,7 @@ const CH=[{n:'سارا',girl:1,hair:'#f28c28',shirt:'#f4c542',pants:'#4f86b8',sk
 const JOBS={'پلیس':{pay:15,ic:'🚓',tx:'گشت‌زنی در شهر'},'دکتر':{pay:18,ic:'🏥',tx:'معاینه بیمار'},'آشپز':{pay:12,ic:'🍳',tx:'پختن غذا'},'کارمند':{pay:10,ic:'💼',tx:'انجام کارهای اداری'},'معلم':{pay:14,ic:'🏫',tx:'درس دادن به بچه‌ها'},'آتش‌نشان':{pay:20,ic:'🚒',tx:'خاموش کردن آتش'}};
 const B=[{id:'home',x:-24,z:-14,c:'#f4a261',l:'🏠 خانه من',f:1},{id:'پلیس',x:-8,z:-14,c:'#4a6fa5',l:'🚓 پلیس',f:1},{id:'دکتر',x:8,z:-14,c:'#e8eef4',l:'🏥 بیمارستان',f:1},{id:'آشپز',x:24,z:-14,c:'#e76f51',l:'🍳 رستوران',f:1},{id:'کارمند',x:-8,z:14,c:'#8d99ae',l:'💼 شرکت',f:-1},{id:'shop',x:8,z:14,c:'#9b5de5',l:'🛍️ فروشگاه',f:-1},{id:'معلم',x:-24,z:14,c:'#f2c14e',l:'🏫 مدرسه',f:-1},{id:'آتش‌نشان',x:24,z:14,c:'#d62828',l:'🚒 آتش‌نشانی',f:-1}];
 CH.push({n:'ملیکا',girl:1,hair:'#e84a8a',shirt:'#8e44ad',pants:'#2c3e50',skin:'#f5cba7',p:300},{n:'کیان',girl:0,hair:'#111',shirt:'#c0392b',pants:'#1c1c1c',skin:'#c68642',p:400},{n:'نیلوفر',girl:1,hair:'#2c7fb8',shirt:'#ffffff',pants:'#7f8c8d',skin:'#ffdbac',g:8},{n:'شادمهر',girl:0,hair:'#d4ac0d',shirt:'#1abc9c',pants:'#154360',skin:'#e0ac82',g:10},{n:'نینجا',girl:0,hair:'#111',shirt:'#222',pants:'#111',skin:'#8d5524',g:15});
+CH.push({n:'آذرخش',girl:0,hair:'#202a44',shirt:'#16a6b6',pants:'#152b46',skin:'#d49b78',p:550},{n:'یاقوت',girl:1,hair:'#9b2457',shirt:'#d94878',pants:'#402344',skin:'#f1c5a5',p:650},{n:'فضانورد',girl:0,hair:'#dce8f4',shirt:'#e9eef5',pants:'#68788c',skin:'#c98e6b',g:12},{n:'شبح بنفش',girl:0,hair:'#271747',shirt:'#6d43b8',pants:'#211b37',skin:'#b98c78',g:16});
 (()=>{const p2=['#b5651d','#6d8299','#a04f4f','#7d8f69','#b09a6a','#5f6f8f'];let n=20;[[-24,-1,[-75]],[-46,1,[-75]],[24,1,[-75,75]],[46,-1,[-75,75]]].forEach(r=>r[2].forEach(x=>{n++;B.push({id:'v'+n,x,z:r[0],c:p2[n%6],l:'🏘️ خانه '+n,f:r[1]})}))})();
 B.splice(B.findIndex(b=>b.id=='معلم'),1);B.push({id:'school',x:96,z:24,c:'#e8c27a',l:'🏫 مدرسه',f:-1},{id:'gym',x:108,z:24,c:'#7aa6c2',l:'🏀 سالن ورزشی',f:-1});
 B.push({id:'bank',x:40,z:-14,c:'#d9d4c7',l:'🏦 بانک',f:1});
@@ -53,7 +54,7 @@ function closeM(){$('m').style.display='none';busy=false}
 $('m').addEventListener('pointerdown',e=>{if(e.target.id=='m'&&S.char>=0)closeM()});
 /* three setup */
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',precision:'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,2.25));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
-const sc=new THREE.Scene(),SKY=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,'#4f8fd6');gr.addColorStop(.55,'#9cc9ec');gr.addColorStop(1,'#e8f1f5');g.fillStyle=gr;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();sc.background=SKY;sc.fog=new THREE.Fog(0xcfe6f5,220,620);
+const sc=new THREE.Scene(),SKY=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,'#4f8fd6');gr.addColorStop(.55,'#9cc9ec');gr.addColorStop(1,'#e8f1f5');g.fillStyle=gr;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();sc.background=SKY;sc.fog=new THREE.Fog(0xcfe6f5,260,760);
 const cam=new THREE.PerspectiveCamera(45,1,.5,800);
 sc.add(new THREE.HemisphereLight(0xfff5e8,0x78634e,1.15));
 const sun=new THREE.DirectionalLight(0xffecc8,1.1);sun.position.set(18,34,14);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.035;sun.shadow.radius=3;
@@ -76,7 +77,7 @@ const FC={};function facade(col){return FC[col]||(FC[col]=facade2(col))}function
 /* rebuilt town: a fresh, colorful social-life city */
 const townG=new THREE.Group(),houseG=new THREE.Group(),itemsG=new THREE.Group();sc.add(townG,houseG);houseG.add(itemsG);houseG.visible=false;
 const groundTex=tx(256,(g,n)=>{g.fillStyle='#9fbd83';g.fillRect(0,0,n,n);for(let i=0;i<1800;i++){g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(55,91,48,.08)';g.fillRect(Math.random()*n,Math.random()*n,2+Math.random()*4,2+Math.random()*4)}},100,100);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),M('#fff',{map:groundTex,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;townG.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),M('#fff',{map:groundTex,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;townG.add(ground);
 const roadMat=M('#44484c',{roughness:.96}),sideMat=M('#dedbd1'),lineMat=M('#fff8df');
 function road(x,z,w,d){const q=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);q.rotation.x=-Math.PI/2;q.position.set(x,.055,z);q.receiveShadow=true;townG.add(q);if(w>d){for(let xx=x-w/2+4;xx<x+w/2-2;xx+=7)bx(3,.025,.18,'#e8dcae',xx,.09,z,townG)}else{for(let zz=z-d/2+4;zz<z+d/2-2;zz+=7)bx(.18,.025,3,'#e8dcae',x,.09,zz,townG)}}
 [-35,0,35].forEach(z=>road(0,z,270,10));
@@ -299,7 +300,7 @@ if(k=='giraffe'||k=='zebra'||k=='bear')mkTree([cx+5.2,cz-2.8])})})();
 function animalStep(dt){ANI.forEach(a=>{a.t-=dt;if(a.t<=0){a.tx=a.cx+(Math.random()-.5)*a.hw*2;a.tz=a.cz+(Math.random()-.5)*a.hd*2;a.t=3+Math.random()*5;a.w=Math.random()<.35}
 const dx=a.tx-a.g.position.x,dz=a.tz-a.g.position.z,d=Math.hypot(dx,dz);if(d>.3&&!a.w){a.g.position.x+=dx/d*a.s*dt;a.g.position.z+=dz/d*a.s*dt;a.g.rotation.y=Math.atan2(dx,dz);a.g.position.y=Math.abs(Math.sin(t0*6*a.s))*.06}else a.g.position.y=0})}
 S.oo=S.oo||[0];
-const OUT=[{n:'روزمره',p:0},{n:'ورزشی',p:150,g:['#e63946','#222831'],b:['#e63946','#222831'],ex:'sport'},{n:'رسمی',p:300,g:['#2b2f3a','#1f232b'],b:['#2b2f3a','#1f232b'],ex:'tie'},{n:'زمستانی',p:250,g:['#2a6f97','#3a3a3a'],b:['#2a6f97','#3a3a3a'],ex:'puffer'},{n:'تابستانی',p:200,g:['#f4a6c1','#f4a6c1'],b:['#ffb703','#3a86ff'],ex:'dress'}];
+const OUT=[{n:'روزمره',p:0},{n:'ورزشی',p:150,g:['#e63946','#222831'],b:['#e63946','#222831'],ex:'sport'},{n:'رسمی',p:300,g:['#2b2f3a','#1f232b'],b:['#2b2f3a','#1f232b'],ex:'tie'},{n:'زمستانی',p:250,g:['#2a6f97','#3a3a3a'],b:['#2a6f97','#3a3a3a'],ex:'puffer'},{n:'تابستانی',p:200,g:['#f4a6c1','#f4a6c1'],b:['#ffb703','#3a86ff'],ex:'dress'},{n:'نئون آبی',p:350,g:['#00b4d8','#14213d'],b:['#00b4d8','#14213d'],ex:'sport'},{n:'قرمز آتشین',p:400,g:['#e63946','#3d0000'],b:['#e63946','#3d0000'],ex:'tie'},{n:'سبز زمردی',p:450,g:['#1b9a59','#123b2b'],b:['#1b9a59','#123b2b'],ex:'puffer'}];
 function styled(c){const o=OUT[S.of||0];if(!o||!o.g)return c;const v=c.girl?o.g:o.b;return Object.assign({},c,{shirt:v[0],pants:v[1],ex:o.ex})}
 function outShop(){let h='<h3>👕 لباس‌ها</h3>';OUT.forEach((o,i)=>{const own=S.oo.includes(i),cur=(S.of||0)==i;h+='<div class="row"><span>'+o.n+'</span>'+(own?'<button class="btn'+(cur?' p':'')+'" onclick="selOut('+i+')">'+(cur?'پوشیده':'بپوش')+'</button>':'<button class="btn" onclick="buyOut('+i+')">🪙 '+o.p+'</button>')+'</div>'});return h}
 function selOut(i){S.of=i;selCh(S.char)}
@@ -805,7 +806,7 @@ for(const b of B)if(Math.hypot(p.x-b.dx,p.z-b.dz)<2.6){
 if(b.id=='home')return{l:'🏠 ورود به خانه',f:()=>setScene('house','home')};
 if(b.id[0]=='v')continue;if(0)return{l:'🚪 ورود به خانه',f:()=>setScene('house',b.id)};if(b.id=='school'||b.id=='gym'||JOBS[b.id])return{l:'🚪 ورود به '+b.l.slice(b.l.indexOf(' ')+1),f:()=>setScene('house',b.id)};if(b.id=='bank')return{l:'🏦 ورود به بانک',f:openBank};if(b.id=='shop')return{l:'🛍️ باز کردن فروشگاه',f:openShop};
 return{l:JOBS[b.id].ic+' کار: '+b.id,f:()=>work(b.id)}}return null}
-function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-52||z>92)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-92||z>92)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
+function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-52||z>92)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-145||z>145)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
 for(const b of B)if(Math.abs(x-b.x)<5.9&&Math.abs(z-b.z)<4.9)return true;return false}
 function work(j){const o=JOBS[j];S.job=j;hud();modal('<h2>'+o.ic+' '+j+'</h2><p>'+o.tx+' — پاداش هر شیفت: 🪙 '+o.pay+'</p><div class="bar"><i id="pb"></i></div><button class="btn p" id="go" onclick="shift(\''+j+'\')">شروع شیفت</button> <button class="btn" onclick="closeM()">بستن</button>')}
 const TG={'پلیس':'🦹','دکتر':'🤒','آشپز':'🍳','کارمند':'📄','معلم':'✏️','آتش‌نشان':'🔥'};
@@ -879,8 +880,19 @@ function openOnline(){
  modal('<h3>🌐 ورود به سرور عمومی</h3><p>این سرور برای همه بازیکنان مشترک است؛ نیازی به کد اتاق یا دعوت‌نامه نیست.</p><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به سرور عمومی</button><button class="btn" onclick="closeM()">انصراف</button>',1)
 }
 function onlineStatus(t){const e=$('onStatus');if(e)e.textContent=t}
+function showPlayerBubble(group,text){
+ if(!group||!text)return;
+ const short=String(text).replace(/[\\r\\n]+/g,' ').slice(0,96);
+ let b=group.userData.chatBubble;
+ if(!b){const canvas=document.createElement('canvas');canvas.width=640;canvas.height=176;const ctx=canvas.getContext('2d');const tex=new THREE.CanvasTexture(canvas);tex.encoding=THREE.sRGBEncoding;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:true}));sprite.position.set(0,4.9,0);sprite.scale.set(8.6,2.36,1);group.add(sprite);b=group.userData.chatBubble={canvas,ctx,tex,sprite,expires:0};}
+ const c=b.ctx,w=b.canvas.width,h=b.canvas.height;c.clearRect(0,0,w,h);c.fillStyle='rgba(20,28,44,.94)';c.beginPath();c.roundRect(8,6,w-16,132,28);c.fill();c.fillStyle='#20c5d8';c.beginPath();c.moveTo(286,134);c.lineTo(320,168);c.lineTo(354,134);c.fill();c.direction='rtl';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font='bold 34px Tahoma';
+ const words=short.split(' '),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>560&&line){lines.push(line);line=word}else line=test;}if(line)lines.push(line);const shown=lines.slice(0,2);shown.forEach((v,i)=>c.fillText(v,320,58+(i-(shown.length-1)/2)*42,560));b.tex.needsUpdate=true;b.expires=Date.now()+6500;b.sprite.visible=true;
+}
+function updatePlayerBubble(group){const b=group&&group.userData&&group.userData.chatBubble;if(b&&Date.now()>b.expires)b.sprite.visible=false;}
+const pendingPlayerBubbles={};
 function receiveTownChat(d){
  if(!d||!d.text||!d.name)return;
+ if(d.id===onlineId){if(P)showPlayerBubble(P.g,d.text)}else{const r=onlineRemote[d.id];if(r)showPlayerBubble(r.g,d.text);else pendingPlayerBubbles[d.id]=String(d.text).slice(0,96)}
  onlineChatLog.push({name:String(d.name).slice(0,18),text:String(d.text).slice(0,180),mine:d.id===onlineId});
  if(onlineChatLog.length>40)onlineChatLog.shift();
  if($('chatLog'))renderTownChat();
@@ -904,7 +916,7 @@ async function sendTownChat(){
  const value=input.value.trim().slice(0,180);if(!value)return;
  const msg={id:onlineId,name:onlineName,text:value};
  onlineChatLog.push({name:onlineName,text:value,mine:true});if(onlineChatLog.length>40)onlineChatLog.shift();
- input.value='';renderTownChat();
+ input.value='';renderTownChat();if(P)showPlayerBubble(P.g,value);
  try{const result=await onlineChannel.send({type:'broadcast',event:'chat',payload:msg});if(result!=='ok')toast('ارسال پیام انجام نشد')}
  catch(e){toast('خطا در ارسال پیام')}
 }
@@ -912,6 +924,7 @@ function remoteUpsert(d){
  if(!d||!d.id||d.id===onlineId||!Number.isFinite(Number(d.x))||!Number.isFinite(Number(d.z)))return;
  let r=onlineRemote[d.id];
  if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv},last:Date.now(),phase:Math.random()*6.28};}
+ if(pendingPlayerBubbles[d.id]){showPlayerBubble(r.g,pendingPlayerBubbles[d.id]);delete pendingPlayerBubbles[d.id]}
  r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv};r.last=Date.now();
 }
 function remoteSync(){
@@ -971,6 +984,7 @@ function onlineStep(){
   onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}});
  }
  Object.values(onlineRemote).forEach(r=>{
+  updatePlayerBubble(r.g);
   const t=r.target,k=.22;r.g.position.x+=(t.x-r.g.position.x)*k;r.g.position.z+=(t.z-r.g.position.z)*k;
   const a=Math.atan2(Math.sin(t.ry-r.g.rotation.y),Math.cos(t.ry-r.g.rotation.y));r.g.rotation.y+=a*k;
   const walking=!!t.mv,phase=t0*11+r.phase,swing=walking?Math.sin(phase)*.72:0;
@@ -987,7 +1001,7 @@ if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blo
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
 const s=mv?Math.sin(t0*13)*.75:0;P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;jumpPose(dt);
 P.g.position.set(P.pos.x,(deck?48:0)+(P.jy||0)+(mv&&!P.jmp?Math.abs(Math.sin(t0*13))*.12:0),P.pos.z);P.g.rotation.y=P.ry;
-onlineStep();
+onlineStep();updatePlayerBubble(P.g);
 sun.position.set(P.pos.x+18,30,P.pos.z+14);
 sun.target.position.set(P.pos.x,0,P.pos.z);
 if(scene=='house'){tg.set(P.pos.x+Math.sin(camYaw)*Math.cos(camP)*20,Math.sin(camP)*20+1.8,P.pos.z+Math.cos(camYaw)*Math.cos(camP)*20);lk.set(P.pos.x,2.2,P.pos.z)}else{tg.set(P.pos.x+Math.sin(camYaw)*Math.cos(camP)*17,Math.sin(camP)*17+1.8+(deck?48:0),P.pos.z+Math.cos(camYaw)*Math.cos(camP)*17);lk.set(P.pos.x,2.6+(deck?48:0),P.pos.z)}
@@ -1245,6 +1259,29 @@ function removeTownNPCs(){
 }
 removeTownNPCs();
 removeTownCars();
+/* CITY EXPANSION: two original outer neighborhoods with connected roads and landmarks */
+function addOuterDistricts(){
+ road(0,95,260,10);road(0,-95,260,10);road(0,130,260,10);road(0,-130,260,10);
+ [-120,-60,0,60,120].forEach(x=>road(x,0,10,270));
+ [-95,95].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.1,260,2.1)));
+ [-120,-60,0,60,120].forEach(x=>[-1,1].forEach(k=>sidewalk(x+k*7.1,0,2.1,270)));
+ const palette=['#c58a68','#7b9aa8','#b6a071','#8d9b78','#9b83a8','#d08a78','#6f91ad','#c4a06b'];
+ let idx=0;
+ [-112,112].forEach((z,side)=>[-90,-30,30,90].forEach((x,j)=>{
+  const b={id:'outer_'+idx,x,z,c:palette[idx%palette.length],l:(side?'🏘️ محله شمالی ':'🏡 محله جنوبی ')+(j+1),f:side?1:-1};B.push(b);
+  const g=new THREE.Group();townG.add(g);const w=13,h=10,d=10;
+  bx(w,h,d,'#fff',x,h/2,z,g).material.map=facade(b.c);bx(w+.8,.65,d+.8,'#414553',x,h+.3,z,g);
+  const fz=z+b.f*(d/2);bx(2.1,2.8,.28,'#674832',x,1.4,fz+b.f*.1,g);bx(w+1,.15,3.8,'#d9cfba',x,.12,fz+b.f*1.8,g);
+  for(let k=-1;k<=1;k++){bx(1.8,2.2,.2,'#8dc6d8',x+k*3.7,5,fz+b.f*.15,g,{metalness:.18,roughness:.22});bx(1.9,.12,.25,'#f3d9a1',x+k*3.7,3.9,fz+b.f*.18,g)}
+  const sign=lbl(b.l,10);sign.position.set(x,h+2,z);g.add(sign);
+  if(j===0){cy(.18,.25,1.4,'#9b7958',x+5, .7,z+5,townG);sp(1.5,'#4c8d56',x+5,2,z+5,townG)}
+  idx++;
+ }));
+ // pocket parks and street furniture in the new districts
+ [-105,105].forEach(z=>{flowerbed(-5,z);bench(8,z+5,Math.PI/2);lamp(-18,z+7);lamp(18,z+7)});
+}
+addOuterDistricts();
+
 
 requestAnimationFrame(loop);
 </script>
