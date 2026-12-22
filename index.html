@@ -47,15 +47,30 @@ small{opacity:.7}
 @media(max-width:520px){#skinGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-shell{gap:9px}.skin-preview{height:76px}}
 body:not(.playing) #hud,body:not(.playing) #joy,body:not(.playing) #act{display:none!important}
 body.playing #mainMenu,body.playing #enterTown{display:none!important}
-</style></head><body>
+#skinStudio{position:fixed;inset:0;z-index:60;display:none;background:linear-gradient(135deg,#dce8f6,#b7c8e7 55%,#e9d8ee);color:#18263e;padding:12px;box-sizing:border-box;overflow:auto;touch-action:pan-y}
+.ss-shell{max-width:980px;margin:auto;display:grid;grid-template-columns:115px minmax(0,2fr);gap:8px}
+.ss-preview,.ss-panel{background:#f8fbffed;border:2px solid white;border-radius:18px;padding:10px}
+.ss-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;position:sticky;top:8px;min-height:270px;background:linear-gradient(160deg,#eaf2ff,#b9c9e6)}
+.ss-avatar{width:110px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ss-avatar .head{width:50px;height:50px;border-radius:50%;background:var(--skin);border:5px solid var(--hair)}
+.ss-avatar .torso{width:78px;height:85px;background:var(--shirt);border-radius:20px;margin-top:-3px}
+.ss-avatar .legs{display:flex;gap:8px}.ss-avatar .legs i{width:27px;height:68px;background:var(--pants);border-radius:8px}
+.ss-tabs,.ss-filters{display:flex;gap:6px;overflow:auto;padding:6px 0}
+.ss-tabs button,.ss-filters button{white-space:nowrap;border:0;border-radius:9px;padding:9px;background:#dce5f3;color:#26344c;font-weight:800;font-family:inherit}
+.ss-tabs .active,.ss-filters .active{background:#18b7c9;color:white}
+#ssGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:58vh;overflow:auto;padding:4px}
+.ss-item{background:white;border:2px solid #c9d6e8;border-radius:12px;padding:7px;text-align:center}.ss-item.active{border-color:#13b6c7}
+.ss-item .mini{height:60px;font-size:40px}.ss-item b{display:block;font-size:12px}.ss-item small{display:block;margin:4px}
+.ss-item button,.ss-close{width:100%;border:0;border-radius:8px;padding:8px;background:#ffb24c;font-weight:900;font-family:inherit}.ss-close{background:#243957;color:white;margin-top:10px}
+@media(max-width:600px){.ss-shell{grid-template-columns:105px minmax(0,1fr);gap:6px}.ss-preview{padding:4px;min-height:250px}.ss-avatar{transform:scale(.75)}#ssGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:60vh}.ss-panel{padding:7px}}</style></head><body>
 <canvas id="c"></canvas>
 <div id="mainMenu"><div class="menu-shell">
  <div class="menu-head"><div><div class="menu-title">🏙️ شهر خودت</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
- <div class="menu-section">انتخاب شخصیت و اسکین</div><div id="skinGrid"></div>
+ <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
  
  <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
  <div class="menu-footer"><button class="btn" onclick="openShop()">🛍️ فروشگاه</button></div>
-</div></div><button id="enterTown" onclick="enterOnlineTown()">🏙️ ورود به شهر</button>
+</div></div><div id="skinStudio"></div><button id="enterTown" onclick="enterOnlineTown()">🏙️ ورود به شهر</button>
 <div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div><div class="chip" id="hp">❤️ 100</div></div>
 <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="openMis()">📋 ماموریت</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">ورود آزاد</div></div></div>
 <div id="joy"><div id="knob"></div></div>
@@ -844,7 +859,7 @@ function work(j){const o=JOBS[j];S.job=j;hud();modal('<h2>'+o.ic+' '+j+'</h2><p>
 const TG={'پلیس':'🦹','دکتر':'🤒','آشپز':'🍳','کارمند':'📄','معلم':'✏️','آتش‌نشان':'🔥'};
 function shift(j){if(j=='پلیس')return chase();let n=0,hit=0;$('mb').innerHTML='<h3>'+JOBS[j].ic+' '+j+' — سریع بزن!</h3><div id="pa" style="position:relative;height:220px;border:3px solid var(--ln);border-radius:16px;overflow:hidden"></div><p id="sc">امتیاز: 0 / 10</p>';
 const pa=$('pa');function nx(){if(!$('pa'))return;if(n>=10)return fin();n++;pa.innerHTML='';const t=document.createElement('div');t.textContent=TG[j];t.style.cssText='position:absolute;font-size:44px;cursor:pointer;left:'+(Math.random()*80+5)+'%;top:'+(Math.random()*65+5)+'%';let d=0;t.onpointerdown=()=>{if(d)return;d=1;hit++;$('sc').textContent='امتیاز: '+hit+' / 10';t.remove();setTimeout(nx,150)};pa.appendChild(t);setTimeout(()=>{if(!d){d=1;t.remove();nx()}},1100)}
-function fin(){const r=Math.round(JOBS[j].pay*hit/5);S.coins+=r;applyWorkFatigue();hud();$('mb').innerHTML='<h2>'+(hit>=8?'عالی بود! 🌟':'آفرین!')+'</h2><p>'+hit+' از ۱۰ — جایزه: 🪙 '+r+'</p><button class="btn p" onclick="work(\''+j+'\')">دوباره</button> <button class="btn" onclick="closeM()">بستن</button>'}
+function fin(){const r=Math.round(JOBS[j].pay*hit/5);S.coins+=r;applyWorkFatigue();updateWeeklyJobs(j);hud();$('mb').innerHTML='<h2>'+(hit>=8?'عالی بود! 🌟':'آفرین!')+'</h2><p>'+hit+' از ۱۰ — جایزه: 🪙 '+r+'</p><button class="btn p" onclick="work(\''+j+'\')">دوباره</button> <button class="btn" onclick="closeM()">بستن</button>'}
 nx()}
 function shiftOld(j){const b=$('pb');$('go').disabled=true;let v=0;const iv=setInterval(()=>{v+=4;b.style.width=v+'%';if(v>=100){clearInterval(iv);S.coins+=JOBS[j].pay;hud();$('go').disabled=false;toast('+'+JOBS[j].pay+' سکه 🪙');b.style.width=0}},100)}
 $('act').onclick=()=>{if(busy)return;const n=near();if(n)n.f()};
@@ -1211,7 +1226,31 @@ function onlineStep(){
 
 /* loop */
 let last=0;const tg=new THREE.Vector3(),lk=new THREE.Vector3();
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
+function loop(ts){S.career=S.career||{};S.houses=S.houses||{owned:['home'],active:'home'};S.friends=S.friends||[];
+let skinTab='all',skinFilter='all';
+function openSkinStudio(){const e=$('skinStudio');if(e){e.style.display='block';renderSkinStudio()}}
+function closeSkinStudio(){const e=$('skinStudio');if(e)e.style.display='none';renderMainMenu()}
+function renderSkinStudio(){const e=$('skinStudio');if(!e)return;const c=CH[Math.max(0,S.char)],owned=S.oc||[0,1],tabs=[['all','همه'],['casual','روزمره'],['sport','اسپرت'],['special','ویژه']];const items=CH.map((v,i)=>({v,i,cat:v.g?'special':i%3===0?'sport':'casual'})).filter(x=>(skinTab==='all'||x.cat===skinTab)&&(skinFilter==='all'||(skinFilter==='owned'?owned.includes(x.i):!owned.includes(x.i))));e.innerHTML='<div class="ss-shell"><aside class="ss-preview"><div class="ss-avatar" style="--hair:'+c.hair+';--shirt:'+c.shirt+';--pants:'+c.pants+';--skin:'+c.skin+'"><div class="head"></div><div class="torso"></div><div class="legs"><i></i><i></i></div></div><b>'+c.n+'</b><small>پیش‌نمایش اسکین</small><button class="ss-close" onclick="closeSkinStudio()">بازگشت</button></aside><main class="ss-panel"><h2>👕 کمد اسکین‌ها</h2><b>🪙 '+S.coins+'　💎 '+S.gems+'</b><div class="ss-tabs">'+tabs.map(t=>'<button class="'+(skinTab===t[0]?'active':'')+'" onclick="skinTab=\''+t[0]+'\';renderSkinStudio()">'+t[1]+'</button>').join('')+'</div><div class="ss-filters">'+[['all','نمایش همه'],['shop','فروشگاه'],['owned','خریداری‌شده']].map(t=>'<button class="'+(skinFilter===t[0]?'active':'')+'" onclick="skinFilter=\''+t[0]+'\';renderSkinStudio()">'+t[1]+'</button>').join('')+'</div><div id="ssGrid">'+items.map(x=>'<div class="ss-item '+(S.char===x.i?'active':'')+'"><div class="mini">🧍</div><b>'+x.v.n+'</b><small>'+(owned.includes(x.i)?'بازشده':x.v.g?'💎 '+x.v.g:x.v.p?'🪙 '+x.v.p:'رایگان')+'</small><button onclick="'+(owned.includes(x.i)?'selCh('+x.i+')':'buyCh('+x.i+')')+';renderSkinStudio()">'+(S.char===x.i?'انتخاب شده':owned.includes(x.i)?'انتخاب':'خرید')+'</button></div>').join('')+'</div></main></div>'}
+const menuRenderBase=renderMainMenu;renderMainMenu=function(){menuRenderBase();const e=$('menuSelectedSkin');if(e)e.textContent=CH[Math.max(0,S.char)]?.n||'—'};
+const menuSelBase=selCh;selCh=function(i){menuSelBase(i);if($('skinStudio')?.style.display==='block')renderSkinStudio()};
+const menuBuyBase=buyCh;buyCh=function(i){menuBuyBase(i);if($('skinStudio')?.style.display==='block')renderSkinStudio()};
+function openFriends(){const online=Object.values(onlineRemote||{}),f=S.friends||[];let h='<h2>👥 دوستان شهر</h2><p>بازیکنان آنلاین سرور:</p>';if(!online.length)h+='<div class="row">فعلاً بازیکن دیگری آنلاین نیست.</div>';online.forEach(p=>{const id=p.id||'';h+='<div class="row"><span>🧍 '+(p.name||'بازیکن')+'</span><button class="btn" onclick="toggleFriend(\''+id+'\')">'+(f.includes(id)?'حذف دوست':'افزودن دوست')+'</button></div>'});h+='<h3>دوستان ذخیره‌شده</h3>'+f.map(x=>'<div class="row">'+x.slice(0,16)+' · ذخیره‌شده</div>').join('')+'<small>فهرست دوستان روی همین دستگاه ذخیره می‌شود.</small><button class="btn" onclick="closeM()">بستن</button>';modal(h)}
+function toggleFriend(id){if(!id)return;S.friends=S.friends||[];S.friends=S.friends.includes(id)?S.friends.filter(x=>x!==id):[...S.friends,id];save();openFriends()}
+function openLeaderboard(){const a=[{name:'تو',level:WD().level,xp:WD().xp},...Object.values(onlineRemote||{}).map(p=>({name:p.name||'بازیکن',level:+p.level||1,xp:+p.xp||0}))];a.sort((x,y)=>y.level-x.level||y.xp-x.xp);modal('<h2>🏆 برترین‌های آنلاین</h2>'+a.map((p,i)=>'<div class="row"><b>#'+(i+1)+' '+p.name+'</b><span>سطح '+p.level+' · '+p.xp+' XP</span></div>').join('')+'<small>این رتبه‌بندی بازیکنان حاضر در سرور است؛ رتبه دائمی جهانی به ذخیره‌سازی سرور نیاز دارد.</small><button class="btn" onclick="closeM()">بستن</button>')}
+function openEmotes(){const a=[['👋','سلام'],['💃','رقص'],['🙌','هورا'],['👏','دست زدن'],['🧘','نشستن'],['😂','خنده']];modal('<h2>🎭 حرکات شخصیت</h2><div class="cards">'+a.map(x=>'<button class="card" onclick="playCityEmote(\''+x[0]+'\',\''+x[1]+'\')">'+x[0]+'<small>'+x[1]+'</small></button>').join('')+'</div><button class="btn" onclick="closeM()">بستن</button>')}
+function playCityEmote(icon,name){if(!P)return;showPlayerBubble(P.g,icon+' '+name);if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}});closeM()}
+function openCityWeather(){modal('<h2>🌦️ آب‌وهوای شهر</h2>'+['آفتابی','بارانی','ابری','مه‌آلود'].map((x,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+x+'</button>').join(' ')+'<button class="btn" onclick="closeM()">بستن</button>')}
+function setCityWeather(i){const v=['آفتابی','بارانی','ابری','مه‌آلود'][i];WD().weather=v;if(sc.fog){sc.fog.near=v==='مه‌آلود'?35:v==='بارانی'?90:170;sc.fog.far=v==='مه‌آلود'?180:v==='بارانی'?380:650}if(sun)sun.intensity=v==='ابری'||v==='بارانی'?.55:1.15;let fx=$('weatherFx');if(fx)fx.remove();if(v==='بارانی'){fx=document.createElement('div');fx.id='weatherFx';fx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.25;background:repeating-linear-gradient(105deg,transparent 0 18px,#fff 19px,#fff 20px,transparent 21px 34px)';document.body.appendChild(fx)}save();openCityWeather()}
+function openCityLife(){modal('<h2>🏙️ زندگی اجتماعی شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 اسکین‌ها</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات شخصیت</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="closeM()">بستن</button>')}
+openWorldSystems=function(){openCityLife()};
+const hudBase=hud;hud=function(){hudBase();if(P&&!$('lifeBtn')){const b=document.createElement('button');b.id='lifeBtn';b.className='btn';b.textContent='🏙️ زندگی';b.style.cssText='position:fixed;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:8';b.onclick=openCityLife;document.body.appendChild(b)}};
+const sceneBase=setScene;setScene=function(v){sceneBase(v)};
+function updateWeeklyJobs(j){S.career=S.career||{};const c=S.career[j]||(S.career[j]={level:1,xp:0,shifts:0});c.shifts++;c.xp+=10;while(c.xp>=c.level*50){c.xp-=c.level*50;c.level++;toast('رتبه شغلی '+j+' به سطح '+c.level+' رسید')}S.weekly=S.weekly||{key:'',work:0,visit:0,emote:0,claimed:false};S.weekly.work=(S.weekly.work||0)+1;wxp(15);save()}
+function openWeeklyEvent(){S.weekly=S.weekly||{work:0,visit:0,emote:0,claimed:false};const w=S.weekly,ok=w.work>=2&&w.visit>=3&&w.emote>=2;modal('<h2>🎪 رویداد هفتگی شهر</h2><div class="row">۲ شیفت کاری <b>'+Math.min(w.work,2)+'/2</b></div><div class="row">۳ بازدید از مکان‌ها <b>'+Math.min(w.visit,3)+'/3</b></div><div class="row">۲ حرکت شخصیت <b>'+Math.min(w.emote,2)+'/2</b></div><button class="btn p" '+(!ok||w.claimed?'disabled':'')+' onclick="claimCityWeek()">دریافت جایزه ۲۵۰ سکه</button><button class="btn" onclick="closeM()">بستن</button>')}
+function claimCityWeek(){const w=S.weekly;if(w.work<2||w.visit<3||w.emote<2)return toast('چالش هنوز کامل نشده');if(w.claimed)return toast('جایزه را قبلاً گرفتی');w.claimed=true;S.coins+=250;WD().rep+=8;wxp(100);hud();openWeeklyEvent()}
+const oldNearCity=near;near=function(){const n=oldNearCity();if(n)return n;if(P&&scene==='town'&&Math.hypot(P.pos.x,P.pos.z)<8)return{l:'🎭 حرکات شخصیت',f:openEmotes};return null};
+if(typeof onlineChannel!=='undefined'&&onlineChannel)onlineChannel.on('broadcast',{event:'emote'},({payload})=>{const q=onlineRemote[payload?.id];if(q&&q.g)showPlayerBubble(q.g,(payload.icon||'👋')+' '+(payload.name||''))});
+requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
