@@ -1367,35 +1367,49 @@ replaceOldCityWithNew();
 })();
  
 
-/* HIGH VISUAL QUALITY PASS — tuned for mobile WebGL */
+/* HIGH VISUAL QUALITY PASS — colorful, polished and mobile-aware */
 (function applyHighVisualQuality(){
- R.setPixelRatio(Math.min(window.devicePixelRatio||1,2.25));
+ const mobile=/(Android|iPhone|iPad)/i.test(navigator.userAgent);
+ const dpr=window.devicePixelRatio||1;
+ R.setPixelRatio(Math.min(dpr,mobile?1.85:2.1));
  R.outputEncoding=THREE.sRGBEncoding;
  R.toneMapping=THREE.ACESFilmicToneMapping;
- R.toneMappingExposure=1.12;
+ R.toneMappingExposure=1.28;
  R.shadowMap.enabled=true;
  R.shadowMap.type=THREE.PCFSoftShadowMap;
  R.info.autoReset=true;
- // Improve texture filtering on all currently-created town materials.
- const maxAniso=Math.min(R.capabilities.getMaxAnisotropy(),16);
+ const maxAniso=Math.min(R.capabilities.getMaxAnisotropy(),12);
+ // Bright, readable daylight with warm sun and cool sky fill.
+ sc.children.filter(o=>o.isHemisphereLight).forEach(l=>{l.color.set('#dff4ff');l.groundColor.set('#71845c');l.intensity=1.55});
+ sun.color.set('#fff0d6');sun.intensity=1.45;
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;
+ sun.shadow.bias=-0.00012;sun.shadow.normalBias=0.025;
+ sun.shadow.camera.updateProjectionMatrix();
+ const fill=new THREE.DirectionalLight(0xb9dcff,.42);
+ fill.position.set(-24,18,-20);sc.add(fill);
+ // Improve texture filtering, reflections and color richness without adding heavy geometry.
  sc.traverse(o=>{
   if(!o.isMesh||!o.material)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   mats.forEach(m=>{
-   if(m.map){m.map.anisotropy=maxAniso;m.map.needsUpdate=true;}
-   if(m.normalMap){m.normalMap.anisotropy=maxAniso;m.normalMap.needsUpdate=true;}
+   if(m.map){m.map.anisotropy=maxAniso;m.map.needsUpdate=true}
+   if(m.normalMap){m.normalMap.anisotropy=maxAniso;m.normalMap.needsUpdate=true}
    if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){
-    m.roughness=Math.min(1,Math.max(.38,m.roughness||.7));
+    if(m.color){const hsl={h:0,s:0,l:0};m.color.getHSL(hsl);m.color.setHSL(hsl.h,Math.min(.92,hsl.s*1.22),Math.min(.82,hsl.l*1.045))}
+    m.roughness=Math.min(1,Math.max(.32,m.roughness||.7));
+    if(ENV){m.envMap=ENV;m.envMapIntensity=.28}
+    if(m.color&&m.color.getHex&&[0x6fa5bd,0x83b7ca,0x9fc9d8,0x78a9c1].includes(m.color.getHex())){m.emissive=new THREE.Color('#244b60');m.emissiveIntensity=.12}
     m.needsUpdate=true;
    }
   });
  });
- // A little more ambient fill keeps shaded building faces readable.
- sc.children.filter(o=>o.isHemisphereLight).forEach(l=>{l.intensity=Math.max(l.intensity,1.28)});
- sun.shadow.radius=4;
- sun.shadow.bias=-0.00012;
- sun.shadow.normalBias=0.025;
- sun.shadow.camera.updateProjectionMatrix();
+ // Give the sky a brighter cyan-blue look while retaining the existing sky texture.
+ if(SKY&&SKY.image&&SKY.image.getContext){
+  const g=SKY.image.getContext('2d'),gr=g.createLinearGradient(0,0,0,SKY.image.height);
+  gr.addColorStop(0,'#168ee8');gr.addColorStop(.48,'#58c4f4');gr.addColorStop(1,'#d7f3ff');
+  g.fillStyle=gr;g.fillRect(0,0,SKY.image.width,SKY.image.height);
+  SKY.needsUpdate=true;
+ }
 })();
  
 /* Update: remove all town NPCs and vehicles; keep stamina and Rubika purchase contact. */
