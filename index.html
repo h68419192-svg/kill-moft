@@ -1003,7 +1003,20 @@ async function connectOnline(){
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
  try{
-  await ensureTownIdentity();
+  try{
+   await ensureTownIdentity();
+  }catch(identityError){
+   console.warn('Town identity unavailable; joining as guest:',identityError);
+   onlineCode='';
+   try{
+    onlineId=localStorage.getItem('townGuestOnlineId')||'guest-'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+    localStorage.setItem('townGuestOnlineId',onlineId);
+   }catch(storageError){
+    onlineId='guest-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+   }
+   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+   toast('با حالت مهمان وصل می‌شوی؛ شناسه بانکی پس از فعال‌سازی حساب در دسترس است');
+  }
   const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
