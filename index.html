@@ -52,12 +52,12 @@ body.playing #mainMenu,body.playing #enterTown{display:none!important}
 <div id="mainMenu"><div class="menu-shell">
  <div class="menu-head"><div><div class="menu-title">🏙️ شهر خودت</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
  <div class="menu-section">انتخاب شخصیت و اسکین</div><div id="skinGrid"></div>
- <div><input id="menuPlayerName" maxlength="18" placeholder="نامی که دیگر بازیکنان می‌بینند"></div>
+ 
  <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
- <div class="menu-footer"><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="openATM()">🏧 عابر بانک</button></div>
+ <div class="menu-footer"><button class="btn" onclick="openShop()">🛍️ فروشگاه</button></div>
 </div></div><button id="enterTown" onclick="enterOnlineTown()">🏙️ ورود به شهر</button>
 <div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div><div class="chip" id="hp">❤️ 100</div></div>
-<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="openMis()">📋 ماموریت</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">فقط آنلاین</div></div></div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="openMis()">📋 ماموریت</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">ورود آزاد</div></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn p" id="act"></button>
 <div id="toast"></div>
@@ -899,11 +899,16 @@ function showMainMenu(message){
  renderMainMenu();
 }
 function enterOnlineTown(){
- if(!S.oc.includes(S.char)||S.char<0){toast('اول یک شخصیت بازشده انتخاب کن');return}
- if(!navigator.onLine){showMainMenu('برای ورود به شهر، اتصال اینترنت لازم است.');return}
+ if(!Array.isArray(S.oc))S.oc=[0,1];
+ if(S.char<0||!S.oc.includes(S.char))S.char=S.oc.includes(0)?0:0;
  if(!P)spawn(S.char);
- $('menuMessage').textContent='در حال اتصال به سرور عمومی...';
- connectOnline();
+ onlineReady=false;
+ onlineStatus('ورود آزاد · بدون حساب');
+ document.body.classList.add('playing');
+ $('mainMenu').style.display='none';
+ $('enterTown').style.display='none';
+ hud();
+ toast('وارد شهر شدی؛ نیازی به حساب یا اتصال سرور نیست');
 }
 
 /* WORLD SYSTEMS v1 */
