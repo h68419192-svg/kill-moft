@@ -1226,7 +1226,7 @@ function onlineStep(){
 
 /* loop */
 let last=0;const tg=new THREE.Vector3(),lk=new THREE.Vector3();
-function loop(ts){S.career=S.career||{};S.houses=S.houses||{owned:['home'],active:'home'};S.friends=S.friends||[];
+S.career=S.career||{};S.houses=S.houses||{owned:['home'],active:'home'};S.friends=S.friends||[];
 let skinTab='all',skinFilter='all';
 function openSkinStudio(){const e=$('skinStudio');if(e){e.style.display='block';renderSkinStudio()}}
 function closeSkinStudio(){const e=$('skinStudio');if(e)e.style.display='none';renderMainMenu()}
@@ -1260,7 +1260,8 @@ function buyCityProperty(id,cost){const h=S.houses||(S.houses={owned:['home'],ac
 function openCityPass(){const w=WD(),pct=Math.min(100,Math.round(w.xp/(w.level*100)*100));modal('<h2>⭐ پیشرفت شهر</h2><div class="row"><b>سطح '+w.level+'</b><span>'+w.xp+'/'+(w.level*100)+' XP</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="row">شهرت <b>'+w.rep+'</b></div><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openLeaderboard()">🏆 رتبه‌بندی</button><button class="btn" onclick="closeM()">بستن</button>')}
 function openFriends(){const entries=Object.entries(onlineRemote||{}),friends=S.friends||[];let h='<h2>👥 دوستان شهر</h2><p>بازیکنان آنلاین:</p>';if(!entries.length)h+='<div class="row">فعلاً بازیکن دیگری آنلاین نیست.</div>';entries.forEach(([id,p])=>{h+='<div class="row"><span>🧍 '+(p.name||'بازیکن')+'</span><button class="btn" onclick="toggleFriend(\''+id+'\')">'+(friends.includes(id)?'حذف دوست':'افزودن دوست')+'</button></div>'});h+='<small>دوستان روی همین دستگاه ذخیره می‌شوند؛ برای دعوت باید هر دو نفر آنلاین باشند.</small><button class="btn" onclick="closeM()">بستن</button>';modal(h)}
 const menuLifeOld=openCityLife;openCityLife=function(){modal('<h2>🏙️ زندگی در شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 کمد اسکین</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه و مبلمان</button><button class="btn" onclick="closeM()">بستن</button>')}
-requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
+
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
