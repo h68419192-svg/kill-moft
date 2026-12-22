@@ -25,7 +25,7 @@ small{opacity:.7}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div><div class="chip" id="hp">❤️ 100</div></div>
-<div style="display:flex;gap:6px"><button class="btn" onclick="openMis()">📋</button><button class="btn" onclick="FP=!FP">👁️</button><button class="btn" onclick="camYaw+=Math.PI">🔄</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="openDecor()">🛋️ چیدمان</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openOnline()">👥 آنلاین</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">آفلاین</div></div></div>
+<div style="display:flex;gap:6px"><button class="btn" onclick="openMis()">📋</button><button class="btn" onclick="FP=!FP">👁️</button><button class="btn" onclick="camYaw+=Math.PI">🔄</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="openDecor()">🛋️ چیدمان</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openOnline()">👥 آنلاین</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">آفلاین</div></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn p" id="act"></button>
 <div id="toast"></div>
@@ -848,6 +848,96 @@ function choose(i){const lg=$('logo');if(lg)lg.remove();S.char=i;pv.forEach(c=>t
 S.world=S.world||{xp:0,level:1,rep:0,skills:{کار:0,کاوش:0,ساخت:0},stock:{نان:20,چوب:15,سنگ:12,ماهی:8,گل:10},market:{نان:12,چوب:18,سنگ:15,ماهی:25,گل:10},quests:{},found:[],crafted:[],base:1,companion:0,compTrust:50,story:0,ending:'',weather:'آفتابی',hour:9,day:1,festival:0,losses:0};
 const WD=()=>S.world, Wsave=()=>{save();hud()};
 function wxp(n){WD().xp+=n;while(WD().xp>=WD().level*100){WD().xp-=WD().level*100;WD().level++;toast('🎉 سطح '+WD().level+' باز شد!')}Wsave()}
+
+/* CITY LIFE EXPANSION v1 */
+function cityDayKey(){return new Date().toLocaleDateString('en-CA')}
+function openCityPass(){
+ const w=WD();w.pass=w.pass||{};w.pass.daily=w.pass.daily||'';w.pass.week=w.pass.week||'';
+ const pct=Math.min(100,Math.round((w.xp/(w.level*100))*100));
+ modal('<h2>⭐ مرکز پیشرفت شهر</h2>'+
+ '<div class="row"><b>سطح '+w.level+'</b><span>⭐ '+w.xp+'/'+(w.level*100)+' XP</span></div>'+
+ '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+ '<div class="row"><span>🏆 شهرت</span><b>'+w.rep+'</b></div>'+
+ '<button class="btn p" onclick="claimDailyCity()">🎁 جایزه ورود روزانه</button>'+
+ '<button class="btn" onclick="openDailyTasks()">📋 مأموریت روزانه</button>'+
+ '<button class="btn" onclick="openCityRace()">🏁 مسابقه سرعت</button>'+
+ '<button class="btn" onclick="findDailyTreasure()">🗝️ جست‌وجوی گنج روز</button>'+
+ '<button class="btn" onclick="openCityClub()">👥 کلن و دورهمی</button>'+
+ '<button class="btn" onclick="openCityRanks()">🏅 جدول افتخارات</button>'+
+ '<button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوای شهر</button>'+
+ '<button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button>'+
+ '<button class="btn" onclick="openBase()">🏡 ارتقای خانه</button>'+
+ '<button class="btn" onclick="openWorldSystems()">🌍 امکانات بیشتر شهر</button>'+
+ '<button class="btn" onclick="closeM()">بستن</button>');
+}
+function claimDailyCity(){
+ const w=WD(),k=cityDayKey();w.pass=w.pass||{};
+ if(w.pass.daily===k)return toast('جایزه امروز را قبلاً گرفتی');
+ w.pass.daily=k;S.coins+=75;wxp(25);hud();toast('🎁 ۷۵ سکه و ۲۵ تجربه گرفتی');openCityPass();
+}
+function openDailyTasks(){
+ const w=WD();w.pass=w.pass||{};w.pass.tasks=w.pass.tasks||{};
+ const k=cityDayKey();if(w.pass.taskDay!==k){w.pass.taskDay=k;w.pass.tasks={work:0,explore:0,play:0};}
+ const tasks=[['work','یک شیفت کاری انجام بده'],['explore','یک مکان مخفی کشف کن'],['play','در مسابقه شهر شرکت کن']];
+ modal('<h2>📋 مأموریت‌های روزانه</h2>'+tasks.map(t=>'<div class="row"><span>'+t[1]+'</span><b>'+(w.pass.tasks[t[0]]?'✅':'⬜')+'</b></div>').join('')+
+ '<small>با انجام هر سه مأموریت، جایزه ۱۲۰ سکه و ۵۰ XP می‌گیری.</small>'+
+ '<button class="btn p" onclick="claimDailyTasks()">🎁 دریافت جایزه مأموریت‌ها</button>'+
+ '<button class="btn" onclick="openCityPass()">بازگشت</button>');
+}
+function claimDailyTasks(){
+ const w=WD(),t=w.pass&&w.pass.tasks;if(!t||!t.work||!t.explore||!t.play)return toast('هر سه مأموریت را کامل کن');
+ if(w.pass.tasksClaim===cityDayKey())return toast('جایزه را قبلاً گرفتی');
+ w.pass.tasksClaim=cityDayKey();S.coins+=120;wxp(50);hud();toast('مأموریت‌های روزانه کامل شد!');openDailyTasks();
+}
+function openCityRace(){
+ modal('<h2>🏁 چالش سرعت</h2><p>در ۱۰ ثانیه تا می‌توانی روی دکمه بزن. رکوردت ذخیره می‌شود.</p><div id="raceScore" style="font-size:30px;text-align:center">۰</div><button id="raceTap" class="btn p" style="width:100%;height:90px;font-size:26px" onclick="raceTap()">🏃 بزن!</button><p id="raceTime">برای شروع آماده‌ای؟</p><button class="btn" onclick="startCityRace()">شروع مسابقه</button><button class="btn" onclick="openCityPass()">بازگشت</button>');
+}
+let cityRace={active:false,score:0,left:0,timer:null};
+function startCityRace(){
+ clearInterval(cityRace.timer);cityRace={active:true,score:0,left:10,timer:null};
+ const sc=$('raceScore'),tm=$('raceTime');if(sc)sc.textContent='۰';if(tm)tm.textContent='۱۰ ثانیه';
+ cityRace.timer=setInterval(()=>{cityRace.left--;const e=$('raceTime');if(e)e.textContent=cityRace.left+' ثانیه';if(cityRace.left<=0){clearInterval(cityRace.timer);cityRace.active=false;const w=WD();w.pass=w.pass||{};w.pass.raceBest=Math.max(w.pass.raceBest||0,cityRace.score);const prize=cityRace.score*2;S.coins+=prize;wxp(Math.min(40,cityRace.score));hud();if(w.pass.tasks&&w.pass.taskDay===cityDayKey())w.pass.tasks.play=1;toast('مسابقه تمام شد؛ '+prize+' سکه جایزه');const b=$('raceTap');if(b)b.disabled=true;}}
+ ,1000);
+ const b=$('raceTap');if(b)b.disabled=false;
+}
+function raceTap(){if(!cityRace.active)return;cityRace.score++;const e=$('raceScore');if(e)e.textContent=cityRace.score;}
+function findDailyTreasure(){
+ const w=WD();w.pass=w.pass||{};const k=cityDayKey();if(w.pass.treasure===k)return toast('گنج امروز را پیدا کرده‌ای');
+ w.pass.treasure=k;const prize=60+Math.floor(Math.random()*91);S.coins+=prize;wxp(20);hud();
+ if(w.pass.tasks&&w.pass.taskDay===k)w.pass.tasks.explore=1;
+ modal('<h2>🗝️ گنج پیدا شد!</h2><p>در گوشه‌ای از شهر یک صندوق مخفی پیدا کردی.</p><h2 style="text-align:center">🪙 '+prize+' سکه + ۲۰ XP</h2><button class="btn p" onclick="openCityPass()">عالی!</button>');
+}
+function openCityClub(){
+ const w=WD();w.pass=w.pass||{};const club=w.pass.club||'';
+ modal('<h2>👥 کلن و دورهمی</h2><p>نام کلن: <b>'+(club||'هنوز عضو کلنی نیستی')+'</b></p>'+
+ '<input id="clubName" maxlength="18" placeholder="نام کلن یا گروه" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma">'+
+ '<button class="btn p" onclick="saveCityClub()">ساختن / پیوستن به گروه</button>'+
+ '<button class="btn" onclick="inviteCityParty()">📣 دعوت بازیکنان آنلاین به دورهمی</button>'+
+ '<small>نام کلن فعلاً روی همین دستگاه ذخیره می‌شود؛ عضویت سراسری هنوز به جدول و مجوزهای سرور نیاز دارد.</small>'+
+ '<button class="btn" onclick="openCityPass()">بازگشت</button>');
+}
+function saveCityClub(){const v=($('clubName')?.value||'').trim().slice(0,18);if(!v)return toast('نام گروه را وارد کن');WD().pass=WD().pass||{};WD().pass.club=v;Wsave();toast('گروه ذخیره شد');openCityClub();}
+async function inviteCityParty(){
+ if(!onlineReady||!onlineChannel)return toast('اول به سرور عمومی وصل شو');
+ try{const r=await onlineChannel.send({type:'broadcast',event:'city_party',payload:{name:onlineName||'بازیکن',club:WD().pass?.club||'',text:'برای دورهمی به میدان شهر بیا!'}});toast(r==='ok'?'دعوت دورهمی برای بازیکنان آنلاین فرستاده شد':'ارسال دعوت انجام نشد')}
+ catch(e){toast('ارسال دعوت ناموفق بود')}
+}
+function openCityRanks(){
+ const w=WD(),online=Object.keys(onlineRemote||{}).length;
+ modal('<h2>🏅 جدول افتخارات</h2><div class="row"><span>سطح تو</span><b>'+w.level+'</b></div><div class="row"><span>تجربه</span><b>'+w.xp+' XP</b></div><div class="row"><span>شهرت</span><b>'+w.rep+'</b></div><div class="row"><span>بهترین رکورد مسابقه</span><b>'+(w.pass?.raceBest||0)+'</b></div><div class="row"><span>بازیکنان آنلاین دیگر</span><b>'+online+'</b></div><small>این جدول فعلاً آمار همین بازیکن را نشان می‌دهد؛ رتبه‌بندی جهانی با ذخیره‌سازی امن سمت سرور در مرحله بعد اضافه می‌شود.</small><button class="btn" onclick="openCityPass()">بازگشت</button>');
+}
+function openCityWeather(){
+ const opts=['آفتابی','بارانی','ابری','مه‌آلود'];
+ modal('<h2>🌦️ آب‌وهوای شهر</h2><p>وضعیت فعلی: '+WD().weather+'</p>'+opts.map((v,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+v+'</button> ').join('')+'<button class="btn" onclick="openCityPass()">بازگشت</button>');
+}
+function setCityWeather(i){WD().weather=['آفتابی','بارانی','ابری','مه‌آلود'][i];Wsave();toast('آب‌وهوای شهر تغییر کرد');openCityWeather();}
+function openWeeklyEvent(){
+ const w=WD(),week=new Date(),key=week.getFullYear()+'-W'+Math.ceil((((week-new Date(week.getFullYear(),0,1))/86400000)+new Date(week.getFullYear(),0,1).getDay()+1)/7);
+ w.pass=w.pass||{};const done=w.pass.week===key;
+ modal('<h2>🎪 رویداد هفتگی شهر</h2><p>چالش این هفته: شرکت در جشن و مسابقه شهر.</p><p>وضعیت: '+(done?'جایزه این هفته دریافت شده':'آماده شرکت')+'</p><button class="btn p" '+(done?'disabled':'')+' onclick="claimWeeklyCity(\''+key+'\')">شرکت و دریافت ۲۰۰ سکه + ۸۰ XP</button><button class="btn" onclick="openCityPass()">بازگشت</button>');
+}
+function claimWeeklyCity(key){const w=WD();w.pass=w.pass||{};if(w.pass.week===key)return toast('جایزه این هفته را گرفتی');w.pass.week=key;S.coins+=200;wxp(80);w.rep+=5;hud();toast('رویداد هفتگی کامل شد!');openWeeklyEvent();}
+
 function openWorldSystems(){const w=WD();modal('<h2>🌍 زندگی در شهر</h2><div class="row"><b>سطح '+w.level+'</b><span>⭐ تجربه '+w.xp+'/'+(w.level*100)+'</span></div><div class="row"><span>شهرت شهر</span><b>'+w.rep+'</b></div><div class="row"><span>روز '+w.day+' – ساعت '+String(w.hour).padStart(2,'0')+':00</span><b>'+w.weather+'</b></div><div class="row"><span>همراه</span><b>'+(w.companion?'آراد':'هنوز نداری')+' · اعتماد '+w.compTrust+'</b></div><button class="btn p" onclick="openSideQuests()">📜 ماموریت‌های فرعی</button><button class="btn" onclick="openMarket()">🏪 بازار زنده</button><button class="btn" onclick="openCraft()">🧰 ساخت و ترکیب</button><button class="btn" onclick="openBase()">🏡 پایگاه من</button><button class="btn" onclick="openCompanion()">🤝 همراه و اعتماد</button><button class="btn" onclick="openExplore()">🧭 کشف و رازها</button><button class="btn" onclick="openFestival()">🎪 جشن شهر</button><button class="btn" onclick="openPuzzle()">🔐 معما</button><button class="btn" onclick="openStory()">📖 داستان و پایان‌ها</button><button class="btn" onclick="runRandomEvent()">🎲 اتفاق تصادفی</button><button class="btn" onclick="openWorldSystems()">🔄 به‌روزرسانی</button><button class="btn" onclick="closeM()">بستن</button>')}
 function openSideQuests(){const q=[['کمک به نانوایی','نان',4,90,'صاحب نانوایی دنبال کمک می‌گردد.'],['جمع‌آوری چوب','چوب',3,75,'برای تعمیر نیمکت‌های پارک چوب لازم است.'],['گل برای جشن','گل',3,80,'گل‌فروش برای جشن شهر سفارش دارد.'],['ماهی تازه','ماهی',2,100,'رستوران ماهی تازه می‌خواهد.']];let h='<h2>📜 ماموریت‌های فرعی</h2>';q.forEach((a,i)=>{const done=WD().quests[i];h+='<div class="row"><span><b>'+a[0]+'</b><br><small>'+a[4]+' · جایزه '+a[3]+' سکه</small></span><button class="btn p" '+(done?'disabled':'')+' onclick="finishQuest('+i+')">'+(done?'انجام شد':'قبول و انجام')+'</button></div>'});modal(h+'<button class="btn" onclick="openWorldSystems()">بازگشت</button>')}
 function finishQuest(i){const a=[['نان',4,90],['چوب',3,75],['گل',3,80],['ماهی',2,100]][i],w=WD();if(w.quests[i])return toast('این ماموریت انجام شده');if(w.stock[a[0]]<a[1])return toast('مواد کافی نداری؛ از بازار تهیه کن');w.stock[a[0]]-=a[1];w.quests[i]=1;S.coins+=a[2];w.rep+=3;w.story++;wxp(35);toast('ماموریت کامل شد؛ شهرت +۳');openSideQuests()}
