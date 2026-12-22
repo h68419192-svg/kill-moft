@@ -1461,6 +1461,93 @@ function addOuterDistricts(){
 }
 addOuterDistricts();
 
+/* PREMIUM CITY ART PASS — richer materials, storefronts and street detail */
+(function premiumCityArt(){
+ // Fine asphalt aggregate and subtle worn road variation.
+ const asphalt=tx(512,(g,n)=>{
+  g.fillStyle='#353b42';g.fillRect(0,0,n,n);
+  for(let i=0;i<11500;i++){
+   const v=65+Math.random()*75|0;
+   g.fillStyle='rgba('+v+','+v+','+(v+4)+','+(Math.random()*.24)+')';
+   const z=Math.random()*2.2+.35;g.fillRect(Math.random()*n,Math.random()*n,z,z);
+  }
+  for(let i=0;i<34;i++){g.strokeStyle='rgba(190,190,180,.035)';g.lineWidth=1;g.beginPath();g.moveTo(Math.random()*n,Math.random()*n);g.lineTo(Math.random()*n,Math.random()*n);g.stroke()}
+ },18,5);
+ roadMat.map=asphalt;roadMat.color.set('#ffffff');roadMat.roughness=.94;roadMat.needsUpdate=true;
+ // Awnings are striped fabric rather than flat colored blocks.
+ const awningTex=tx(256,(g,n)=>{
+  g.fillStyle='#f5eee1';g.fillRect(0,0,n,n);
+  const colors=['#e34f42','#f5eee1','#278bb8','#f5eee1'];
+  for(let i=0;i<8;i++){g.fillStyle=colors[i%4];g.fillRect(i*n/8,0,n/8+1,n)}
+  g.fillStyle='rgba(0,0,0,.13)';g.fillRect(0,n*.83,n,n*.17);
+ },8,1);
+ const awningMat=M('#ffffff',{map:awningTex,roughness:.78});
+ const glass=M('#8dd5ed',{metalness:.32,roughness:.16,emissive:0x173b4a,emissiveIntensity:.22});
+ const trim=M('#f0e5d1',{roughness:.7});
+ const roof=M('#48525b',{roughness:.86});
+ const signMat=M('#f5e6bd',{roughness:.7,emissive:0x30200c,emissiveIntensity:.16});
+ let shopNo=0;
+ B.forEach(b=>{
+  if(!b||b.id==='home'||String(b.id).startsWith('village'))return;
+  const g=new THREE.Group();townG.add(g);
+  const f=b.f||1,front=b.z+f*5.12,x=b.x;
+  // Upper-floor window framing and sill bands.
+  for(let k=-1;k<=1;k++){
+   bx(2.15,2.55,.22,'#253b4c',x+k*3.7,5.05,front+f*.12,g);
+   bx(1.86,2.22,.08,glass,x+k*3.7,5.08,front+f*.25,g);
+   bx(2.28,.13,.28,trim,x+k*3.7,3.72,front+f*.28,g);
+   bx(.12,2.55,.3,trim,x+k*3.7-1.12,5.05,front+f*.2,g);
+   bx(.12,2.55,.3,trim,x+k*3.7+1.12,5.05,front+f*.2,g);
+  }
+  // Colorful street-level shopfront, awning and columns.
+  bx(14.1,.28,2.05,'#39424a',x,3.55,front+f*.72,g);
+  const aw=new THREE.Mesh(new THREE.BoxGeometry(14.35,.24,2.15),awningMat);
+  add(aw,x,3.82,front+f*1.12,g);
+  for(const k of [-1,1]){
+   bx(.38,3.55,.48,'#eee4d2',x+k*6.35,1.9,front+f*.3,g);
+   bx(.55,.18,.6,'#a5a09a',x+k*6.35,.18,front+f*.32,g);
+   bx(2.5,2.45,.16,glass,x+k*3.35,1.9,front+f*.22,g);
+   bx(2.68,.12,.26,trim,x+k*3.35,3.18,front+f*.3,g);
+   bx(2.68,.12,.26,trim,x+k*3.35,.62,front+f*.3,g);
+  }
+  // Lit signboard with a distinct color for each storefront.
+  const palette=['#e85b49','#278cb5','#4f9b72','#b17ab5','#d59a3d'];
+  const signColor=palette[shopNo++%palette.length];
+  bx(8.5,.9,.28,signColor,x,4.85,front+f*.38,g);
+  bx(8.15,.58,.08,signMat,x,4.85,front+f*.55,g);
+  // Rooftop parapets and small HVAC units add a believable skyline.
+  bx(13.5,.48,.42,roof,x,10.15,b.z-4.8,g);
+  bx(.42,.55,9.5,roof,x-6.55,10.15,b.z,g);
+  bx(.42,.55,9.5,roof,x+6.55,10.15,b.z,g);
+  for(let q=-1;q<=1;q+=2){
+   bx(1.35,.85,1.15,'#737d83',x+q*3.7,10.72,b.z-.8,g);
+   bx(.82,.08,.72,'#3b454d',x+q*3.7,11.19,b.z-.8,g);
+  }
+  // Warm wall lights flanking the entrance.
+  for(const q of [-1,1]){
+   const light=new THREE.PointLight(0xffd18a,.22,8);light.position.set(x+q*5.25,3.05,front+f*.55);g.add(light);
+   sp(.16,'#ffe2a8',x+q*5.25,3.05,front+f*.58,g,{emissive:0xffc56c,emissiveIntensity:1.15});
+  }
+ });
+ // More varied planted pockets around the avenues, without crowding the roads.
+ const extraTrees=[[-132,-52],[-132,52],[132,-52],[132,52],[-96,-76],[-48,-76],[48,-76],[96,-76],[-96,76],[-48,76],[48,76],[96,76],[-145,0],[145,0]];
+ extraTrees.forEach((p,i)=>{
+  if(typeof mkTree==='function')mkTree(p);
+  if(i%2===0)flowerbed(p[0]+(p[0]>0?-5:5),p[1]+(p[1]>0?-5:5));
+ });
+ // Brighten existing park greens and make foliage slightly richer.
+ townG.traverse(o=>{
+  if(!o.isMesh||!o.material)return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  mats.forEach(m=>{
+   if(m.color&&m.color.getHex){
+    const c=m.color.getHex();
+    if(c===0x57834c||c===0x5b8748||c===0x6fb3c2){m.color.multiplyScalar(1.08);m.needsUpdate=true}
+   }
+  });
+ });
+})();
+
 
 requestAnimationFrame(loop);
 setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineCode)).catch(e=>{console.warn('Town identity:',e.message);onlineStatus('شناسه: نیازمند ورود آنلاین')}),700);
