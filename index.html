@@ -22,10 +22,42 @@ h2,h3{margin:6px 0 10px}.row{display:flex;gap:8px;align-items:center;justify-con
 .bar{height:14px;background:var(--ln);border-radius:8px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:var(--ac)}
 .cards{display:flex;gap:10px}.card{flex:1;text-align:center;border:3px solid var(--ln);border-radius:18px;padding:12px;cursor:pointer;font-size:20px;font-weight:700}
 small{opacity:.7}
+
+#mainMenu{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:linear-gradient(145deg,rgba(9,18,42,.94),rgba(22,39,73,.92));color:#fff;overflow:auto;touch-action:pan-y}
+.menu-shell{width:min(100%,760px);max-height:100%;display:flex;flex-direction:column;gap:12px}
+.menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu-title{font-size:clamp(26px,6vw,42px);font-weight:900;letter-spacing:-1px}
+.menu-sub{color:#c9d8f4;font-size:13px;margin-top:4px}
+.menu-wallet{display:flex;gap:8px;flex-wrap:wrap}
+.menu-wallet span{background:#ffffff18;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;font-weight:800}
+.menu-section{font-size:17px;font-weight:800;margin:2px 0}
+#skinGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:auto;min-height:0;padding:2px 2px 8px}
+.skin-card{border:2px solid #ffffff28;background:#ffffff12;border-radius:16px;padding:9px 6px;text-align:center;min-width:0;color:#fff}
+.skin-card.selected{border-color:#ffb35c;background:#ffb35c20;box-shadow:0 0 0 1px #ffb35c}
+.skin-preview{height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.skin-head{width:30px;height:30px;border-radius:50%;background:#e8b88f;border:4px solid var(--hair);box-shadow:0 2px 0 #0005}
+.skin-body{width:43px;height:31px;border-radius:12px 12px 6px 6px;background:var(--shirt);margin-top:2px}
+.skin-legs{display:flex;gap:5px}.skin-legs i{display:block;width:13px;height:22px;border-radius:3px;background:var(--pants)}
+.skin-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skin-cost{font-size:11px;color:#d9e6ff;margin:5px 0}
+.skin-action{width:100%;border:0;border-radius:10px;padding:8px 3px;background:#ff9b52;color:#28180e;font-weight:900;font-family:inherit}
+.menu-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.menu-footer .btn{flex:1;min-width:110px;padding:12px 8px}
+#enterTown{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:42;border:2px solid #ffe2a5;border-radius:18px;padding:15px 20px;background:linear-gradient(135deg,#ffb04e,#f06b39);color:#28180e;font:900 17px Tahoma,sans-serif;box-shadow:0 8px 24px #0006;display:none}
+#menuPlayerName{box-sizing:border-box;width:100%;padding:11px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff15;color:#fff;font:15px Tahoma}
+@media(max-width:520px){#skinGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-shell{gap:9px}.skin-preview{height:76px}}
+body:not(.playing) #hud,body:not(.playing) #joy,body:not(.playing) #act{display:none!important}
+body.playing #mainMenu,body.playing #enterTown{display:none!important}
 </style></head><body>
 <canvas id="c"></canvas>
+<div id="mainMenu"><div class="menu-shell">
+ <div class="menu-head"><div><div class="menu-title">🏙️ شهر خودت</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
+ <div class="menu-section">انتخاب شخصیت و اسکین</div><div id="skinGrid"></div>
+ <div><input id="menuPlayerName" maxlength="18" placeholder="نامی که دیگر بازیکنان می‌بینند"></div>
+ <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
+ <div class="menu-footer"><button class="btn" onclick="openATM()">🏧 عابر بانک</button><button class="btn" onclick="enterOnlineTown()">🌐 ورود به شهر آنلاین</button></div>
+</div></div><button id="enterTown" onclick="enterOnlineTown()">🏙️ ورود به شهر</button>
 <div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div><div class="chip" id="hp">❤️ 100</div></div>
-<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="openMis()">📋 ماموریت</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openOnline()">👥 آنلاین</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">آفلاین</div></div></div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="openMis()">📋 ماموریت</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">آفلاین</div></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn p" id="act"></button>
 <div id="toast"></div>
@@ -823,7 +855,7 @@ for(const k in FUR){const f=FUR[k];h+='<div class="row"><span style="font-size:2
 h+=chShop();modal(h+'<button class="btn" onclick="closeM()">بستن</button>')}
 const PK=[()=>S.coins+=500,()=>S.coins+=2000,()=>S.gems+=20,()=>S.gems+=100];
 function buyPack(i){PK[i]();hud();toast('خرید انجام شد ✅ (آزمایشی)')}
-function ex(){if(S.gems<1)return toast('جم کافی نیست');S.gems--;S.coins+=100;hud();openShop()}
+function ex(){if(S.gems<1)return toast('جم کافی نیست');S.gems--;S.coins+=100;hud();renderMainMenu()}
 function buy(k){const f=FUR[k];if(f[1]){if(S.coins<f[1])return toast('سکه کافی نیست')}else if(S.gems<f[2])return toast('جم کافی نیست');
 f[1]?S.coins-=f[1]:S.gems-=f[2];S.owned[k]=(S.owned[k]||0)+1;hud();openShop();toast('خریدی! به خانه ببر 🏠')}
 function openDecor(){if(scene!='house'||curH!='home')return toast('برای چیدمان وارد خانه‌ات شو 🏠');
@@ -832,7 +864,7 @@ for(const k in S.owned){const left=S.owned[k]-S.placed.filter(o=>o.k==k).length;
 modal(h+'<button class="btn" onclick="S.placed.pop();save();rebuild();closeM()">برداشتن آخری</button> <button class="btn" onclick="closeM()">بستن</button>')}
 function place(k){if(S.placed.filter(o=>o.k==k).length>=S.owned[k])return toast('تمام شد');S.placed.push({k,x:P.pos.x,z:P.pos.z-1});save();rebuild();closeM()}
 function chShop(){let h='<h3>👥 شخصیت‌ها</h3>';CH.forEach((c,i)=>{const o=S.oc.includes(i);h+='<div class="row"><span>'+(c.girl?'👧':'👦')+' '+c.n+'</span>'+(o?'<button class="btn'+(S.char==i?' p':'')+'" onclick="selCh('+i+')">'+(S.char==i?'در حال استفاده':'انتخاب')+'</button>':'<button class="btn" onclick="buyCh('+i+')">'+(c.g?'💎 '+c.g:'🪙 '+c.p)+'</button>')+'</div>'});h+=outShop();return h}
-function buyCh(i){const c=CH[i];if(c.g){if(S.gems<c.g)return toast('جم کافی نیست');S.gems-=c.g}else{if(S.coins<c.p)return toast('سکه کافی نیست');S.coins-=c.p}S.oc.push(i);hud();openShop();toast('شخصیت جدید خریدی! 🎉')}
+function buyCh(i){const c=CH[i];if(c.g){if(S.gems<c.g)return toast('جم کافی نیست');S.gems-=c.g}else{if(S.coins<c.p)return toast('سکه کافی نیست');S.coins-=c.p}S.oc.push(i);S.char=i;hud();renderMainMenu();toast('شخصیت جدید خریدی! 🎉')}
 function selCh(i){S.char=i;if(P){const x=P.pos.x,z=P.pos.z,ry=P.ry,par=P.g.parent;par.remove(P.g);const cy2=camYaw;spawn(i);camYaw=cy2;P.pos={x,z};P.ry=ry;par.add(P.g)}hud();openShop()}
 function say(w,t){const l=$('cl');if(!l)return null;const d=document.createElement('div');d.style.cssText='margin:4px 0';d.textContent=(w=='ربات'?'🤖 ':'🧑 ')+t;l.appendChild(d);l.scrollTop=l.scrollHeight;return d}
 let sm=null,CHM=[];
@@ -842,7 +874,37 @@ try{if(!sm&&window.claude)sm=await claude.use('sample');if(!sm)throw 0;const r=a
 catch(e){const f=['جالبه! بیشتر بگو 😊','من فقط یه ربات ساده‌ام ولی دوستت دارم 🤖','برو از فروشگاه یه شخصیت جدید بخر!','امروز هوا برای کار کردن عالیه ☀️','دنبال شغل می‌گردی؟ پلیس و آتش‌نشان حقوق بهتری دارن.'];if(d)d.textContent='🤖 '+f[Math.floor(Math.random()*f.length)]}}
 function pick(){document.title='شهر خودت';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ شهر خودت';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
 modal('<h3>شخصیت خودت را انتخاب کن (رایگان)</h3><div class="cards"><div class="card" onclick="choose(0)">👧 سارا</div><div class="card" onclick="choose(1)">👦 آرمان</div></div>',1)}
-function choose(i){const lg=$('logo');if(lg)lg.remove();S.char=i;pv.forEach(c=>townG.remove(c.g));pv=[];spawn(i);closeM();hud();toast('خوش آمدی '+CH[i].n+'!')}
+function choose(i){S.char=i;renderMainMenu();toast('شخصیت '+CH[i].n+' انتخاب شد')}
+
+
+/* MAIN MENU — online-only entry and character selection */
+function skinCard(i){
+ const c=CH[i],owned=S.oc.includes(i),selected=S.char===i;
+ const cost=c.g?'💎 '+c.g+' جم':(c.p?'🪙 '+c.p+' سکه':'رایگان');
+ const action=owned?'<button class="skin-action" onclick="selCh('+i+')">'+(selected?'انتخاب شده':'انتخاب')+'</button>':'<button class="skin-action" onclick="buyCh('+i+')">خرید</button>';
+ return '<div class="skin-card '+(selected?'selected':'')+'"><div class="skin-preview" style="--hair:'+c.hair+';--shirt:'+c.shirt+';--pants:'+c.pants+'"><div class="skin-head"></div><div class="skin-body"></div><div class="skin-legs"><i></i><i></i></div></div><div class="skin-name">'+c.n+'</div><div class="skin-cost">'+(owned?'باز شده':cost)+'</div>'+action+'</div>';
+}
+function renderMainMenu(){
+ const grid=$('skinGrid');if(!grid)return;
+ if(!Array.isArray(S.oc))S.oc=[0,1];
+ if(S.char<0||!S.oc.includes(S.char))S.char=S.oc.includes(0)?0:(S.oc[0]??-1);
+ grid.innerHTML=CH.map((c,i)=>skinCard(i)).join('');
+ $('menuCoins').textContent=S.coins;$('menuGems').textContent=S.gems;
+ const nm=$('menuPlayerName');if(nm&&!nm.value&&S.char>=0)nm.value=CH[S.char].n;
+}
+function showMainMenu(message){
+ document.body.classList.remove('playing');
+ $('mainMenu').style.display='flex';$('enterTown').style.display='none';
+ if(message)$('menuMessage').textContent=message;
+ renderMainMenu();
+}
+function enterOnlineTown(){
+ if(!S.oc.includes(S.char)||S.char<0){toast('اول یک شخصیت بازشده انتخاب کن');return}
+ if(!navigator.onLine){showMainMenu('برای ورود به شهر، اتصال اینترنت لازم است.');return}
+ if(!P)spawn(S.char);
+ $('menuMessage').textContent='در حال اتصال به سرور عمومی...';
+ connectOnline();
+}
 
 /* WORLD SYSTEMS v1 */
 S.world=S.world||{xp:0,level:1,rep:0,skills:{کار:0,کاوش:0,ساخت:0},stock:{نان:20,چوب:15,سنگ:12,ماهی:8,گل:10},market:{نان:12,چوب:18,سنگ:15,ماهی:25,گل:10},quests:{},found:[],crafted:[],base:1,companion:0,compTrust:50,story:0,ending:'',weather:'آفتابی',hour:9,day:1,festival:0,losses:0};
@@ -1087,26 +1149,13 @@ function remoteSync(){
 async function connectOnline(){
  if(!window.supabase||!window.supabase.createClient){toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
  const room='public';
- const name=String($('onlineNameInput')?.value||'').trim().slice(0,18);
+ const name=String($('menuPlayerName')?.value||CH[S.char>=0?S.char:0].n).trim().slice(0,18);
  if(name.length<2){toast('نام بازیکن حداقل ۲ حرف باشد');return}
  if(!P){toast('اول شخصیتت را انتخاب کن');return}
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
  try{
-  try{
-   await ensureTownIdentity();
-  }catch(identityError){
-   console.warn('Town identity unavailable; joining as guest:',identityError);
-   onlineCode='';
-   try{
-    onlineId=localStorage.getItem('townGuestOnlineId')||'guest-'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-    localStorage.setItem('townGuestOnlineId',onlineId);
-   }catch(storageError){
-    onlineId='guest-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
-   }
-   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
-   toast('با حالت مهمان وصل می‌شوی؛ شناسه بانکی پس از فعال‌سازی حساب در دسترس است');
-  }
+  await ensureTownIdentity();
   const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
@@ -1124,17 +1173,17 @@ async function connectOnline(){
     try{
      const tracked=await channel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false});
      if(tracked!=='ok')throw new Error('Presence track: '+tracked);
-     onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');
+     onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');document.body.classList.add('playing');$('mainMenu').style.display='none';hud();
      const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
      remoteSync();toast('به سرور عمومی شهر وصل شدی');
     }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e)}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-    onlineReady=false;clearTimeout(timeout);onlineStatus('قطع اتصال');toast('اتصال آنلاین برقرار نشد: '+status)
+    onlineReady=false;clearTimeout(timeout);onlineStatus('اتصال قطع شد');showMainMenu('اتصال قطع شد؛ برای ادامه دوباره وارد شهر آنلاین شو.');toast('اتصال آنلاین برقرار نشد: '+status)
    }
   });
   onlineStatus('در حال اتصال به سرور عمومی...');
- }catch(e){onlineReady=false;onlineStatus('آفلاین');toast('خطا در اتصال آنلاین');console.error(e);onlineChannel=null}
+ }catch(e){onlineReady=false;onlineStatus('اتصال برقرار نیست');showMainMenu('اتصال به سرور برقرار نشد؛ اینترنت را بررسی کن و دوباره بزن.');toast('خطا در اتصال آنلاین');console.error(e);onlineChannel=null}
 }
 async function closeOnline(){
  onlineReady=false;
@@ -1174,7 +1223,7 @@ if(scene=='house'){tg.set(P.pos.x+Math.sin(camYaw)*Math.cos(camP)*20,Math.sin(ca
 try{worldClock(dt);nightStep(dt);realStep(dt);if(scene=='town')traffic(dt);else interiorStep(dt);drawMap()}catch(e){console.error(e)}if(P)P.g.visible=!FP&&!DRV;if(FP&&P){const hy=2.35+(deck?48:0)+(P.jy||0)-(DRV?.4:0),fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),ld=(camP-.3)*1.2;cam.position.set(P.pos.x+fx*.35,hy,P.pos.z+fz*.35);cam.lookAt(P.pos.x+fx*10*Math.cos(ld),hy-Math.sin(ld)*10,P.pos.z+fz*10*Math.cos(ld))}else{cam.position.lerp(tg,Math.min(1,dt*5));cam.lookAt(lk)}
 const n=!busy&&P?near():null,a=$('act');a.style.display=n?'block':'none';if(n)a.textContent=n.l;
 R.render(sc,cam)}
-cam.position.set(-24,3.5,2);hud();if(S.char<0)pick();else spawn(S.char);
+cam.position.set(-24,3.5,2);hud();showMainMenu();
 
 /* CITY REPLACEMENT V2 — new original social 3D town */
 function replaceOldCityWithNew(){
@@ -1449,7 +1498,7 @@ addOuterDistricts();
 
 
 requestAnimationFrame(loop);
-setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineCode)).catch(e=>{console.warn('Town identity:',e.message);onlineStatus('شناسه: نیازمند ورود آنلاین')}),700);
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script>
