@@ -900,15 +900,9 @@ function showMainMenu(message){
 }
 function enterOnlineTown(){
  if(!Array.isArray(S.oc))S.oc=[0,1];
- if(S.char<0||!S.oc.includes(S.char))S.char=S.oc.includes(0)?0:0;
+ if(S.char<0||!S.oc.includes(S.char))S.char=0;
  if(!P)spawn(S.char);
- onlineReady=false;
- onlineStatus('ورود آزاد · بدون حساب');
- document.body.classList.add('playing');
- $('mainMenu').style.display='none';
- $('enterTown').style.display='none';
- hud();
- toast('وارد شهر شدی؛ نیازی به حساب یا اتصال سرور نیست');
+ connectOnline();
 }
 
 /* WORLD SYSTEMS v1 */
@@ -1160,7 +1154,10 @@ async function connectOnline(){
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
  try{
-  await ensureTownIdentity();
+  // Public guest multiplayer: no sign-up, anonymous auth, or permanent identity required.
+  if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+  onlineId='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  onlineCode='';
   const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
