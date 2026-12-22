@@ -1250,6 +1250,7 @@ function openWeeklyEvent(){const w=ensureCityWeek(),ok=w.work>=2&&w.visit>=3&&w.
 function claimCityWeek(){const w=ensureCityWeek();if(w.work<2||w.visit<3||w.emote<2)return toast('چالش هنوز کامل نشده');if(w.claimed)return toast('جایزه را قبلاً گرفتی');w.claimed=true;S.coins+=250;WD().rep+=8;wxp(100);hud();openWeeklyEvent()}
 const oldNearCity=near;near=function(){const n=oldNearCity();if(n)return n;if(P&&scene==='town'&&Math.hypot(P.pos.x,P.pos.z)<8)return{l:'🎭 حرکات شخصیت',f:openEmotes};return null};
 if(typeof onlineChannel!=='undefined'&&onlineChannel)onlineChannel.on('broadcast',{event:'emote'},({payload})=>{const q=onlineRemote[payload?.id];if(q&&q.g)showPlayerBubble(q.g,(payload.icon||'👋')+' '+(payload.name||''))});
+function weekNow(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+4-(d.getDay()||7));const y=d.getFullYear();const y0=new Date(y,0,1);const w=Math.ceil((((d-y0)/86400000)+1)/7);return y+'-'+w}
 function ensureCityWeek(){const k=weekNow();if(!S.weekly||S.weekly.key!==k)S.weekly={key:k,work:0,visit:0,emote:0,claimed:false};return S.weekly}
 
 const emoteBase=playCityEmote;playCityEmote=function(icon,name){const w=ensureCityWeek();w.emote++;emoteBase(icon,name);save()};
