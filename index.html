@@ -1057,8 +1057,7 @@ function onlineStep(){
 
 /* loop */
 let last=0;const tg=new THREE.Vector3(),lk=new THREE.Vector3();
-function loop(ts){requestAnimationFrame(loop);
-setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineCode)).catch(e=>{console.warn('Town identity:',e.message);onlineStatus('شناسه: نیازمند ورود آنلاین')}),700);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
@@ -1347,6 +1346,7 @@ addOuterDistricts();
 
 
 requestAnimationFrame(loop);
+setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineCode)).catch(e=>{console.warn('Town identity:',e.message);onlineStatus('شناسه: نیازمند ورود آنلاین')}),700);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script>
