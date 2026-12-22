@@ -1555,7 +1555,7 @@ setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineC
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script>
 (function(){
-var urls=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],i=0,started=false;
+var urls=['three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],i=0,started=false;
 function msg(t,btn){var m=document.getElementById('ldm');if(m){m.textContent=t;m.style.color='#8a1020';m.style.fontWeight='700'}if(btn){var b=document.createElement('button');b.textContent='تلاش دوباره';b.style.cssText='padding:10px 18px;border-radius:14px;border:0;background:#ff7a45;color:#fff;font:700 16px Tahoma';b.onclick=function(){location.reload()};document.getElementById('ldr').appendChild(b)}}
 window.addEventListener('error',function(e){if(!started)return;var d=document.createElement('div');d.style.cssText='position:fixed;top:140px;left:8px;right:8px;background:#b00020;color:#fff;padding:10px;border-radius:10px;z-index:99;font:12px monospace;direction:ltr;white-space:pre-wrap';d.textContent='ERROR: '+e.message+' (line '+e.lineno+')';document.body.appendChild(d)});
 function go(){if(started)return;started=true;try{var s=document.createElement('script');s.textContent=document.getElementById('gs').textContent;document.body.appendChild(s);requestAnimationFrame(function(){requestAnimationFrame(function(){var l=document.getElementById('ldr');if(l)l.remove()})})}catch(e){msg('خطا: '+e.message,1)}}
