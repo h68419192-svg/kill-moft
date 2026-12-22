@@ -801,7 +801,7 @@ if(Math.hypot(p.x-TWR.x,p.z-TWR.z)<8.5)return{l:'🗼 ورود به برج می�
 if(Math.hypot(p.x-BATH.x,p.z-BATH.dz)<3.2)return{l:'\ud83d\udec1 \u0648\u0631\u0648\u062f \u0628\u0647 \u062d\u0645\u0627\u0645 (\u06f3\u06f0\u06f0 \u0633\u06a9\u0647)',f:payBath};
 if(!poolPaid&&Math.hypot(p.x+100,p.z-6.5)<3.5)return{l:'🏊 ورود به استخر (۱۰ 💎)',f:payPool};
 if(!fbPaid&&Math.hypot(p.x-46,p.z-75)<4)return{l:'🎟️ ورود به زمین فوتبال (۳۰ سکه)',f:payFB};
-for(const a of ATMS)if(Math.hypot(p.x-a.x,p.z-a.z)<2.8)return{l:'🏧 عابر بانک',f:openBank};
+for(const a of ATMS)if(Math.hypot(p.x-a.x,p.z-a.z)<2.8)return{l:'🏧 عابر بانک',f:openATM};
 for(const b of B)if(Math.hypot(p.x-b.dx,p.z-b.dz)<2.6){
 if(b.id=='home')return{l:'🏠 ورود به خانه',f:()=>setScene('house','home')};
 if(b.id[0]=='v')continue;if(0)return{l:'🚪 ورود به خانه',f:()=>setScene('house',b.id)};if(b.id=='school'||b.id=='gym'||JOBS[b.id])return{l:'🚪 ورود به '+b.l.slice(b.l.indexOf(' ')+1),f:()=>setScene('house',b.id)};if(b.id=='bank')return{l:'🏦 ورود به بانک',f:openBank};if(b.id=='shop')return{l:'🛍️ باز کردن فروشگاه',f:openShop};
@@ -874,12 +874,73 @@ function worldClock(dt){const w=WD();w._t=(w._t||0)+dt;if(w._t>75){w._t=0;w.hour
 /* SHahrOnlineV1: shared multiplayer room */
 const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
-let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[];
+let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set();
 function openOnline(){
  if(onlineChannel){modal('<h3>🌐 سرور عمومی شهر</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>بازیکنان دیگر آنلاین: '+Object.keys(onlineRemote).length+'</p><p>همه بازیکنان وارد همین شهر عمومی می‌شوند.</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
  modal('<h3>🌐 ورود به سرور عمومی</h3><p>این سرور برای همه بازیکنان مشترک است؛ نیازی به کد اتاق یا دعوت‌نامه نیست.</p><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به سرور عمومی</button><button class="btn" onclick="closeM()">انصراف</button>',1)
 }
 function onlineStatus(t){const e=$('onStatus');if(e)e.textContent=t}
+async function ensureTownIdentity(){
+ if(!window.supabase||!window.supabase.createClient)throw new Error('سرویس هویت بارگذاری نشد');
+ if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+ let {data:{session}}=await onlineClient.auth.getSession();
+ if(!session){const signed=await onlineClient.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session}
+ if(!session||!session.user)throw new Error('حساب بازیکن ساخته نشد');
+ onlineId=session.user.id;
+ const {data:profile,error}=await onlineClient.from('town_player_profiles').select('player_code').eq('user_id',onlineId).single();
+ if(error)throw error;
+ onlineCode=profile.player_code;
+ return {id:onlineId,code:onlineCode};
+}
+function copyTownCode(){if(!onlineCode)return toast('اول وارد سرور آنلاین شو');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(onlineCode).then(()=>toast('شناسه کپی شد')).catch(()=>toast('شناسه: '+onlineCode))}else toast('شناسه: '+onlineCode)}
+function openATM(){
+ if(!onlineReady||!onlineChannel){modal('<h2>🏧 عابر بانک</h2><p>برای استفاده از انتقال بین بازیکنان، اول وارد سرور عمومی شو.</p><p>شناسه دائمی فقط پس از ساخت حساب آنلاین نمایش داده می‌شود.</p><button class="btn p" onclick="closeM();openOnline()">ورود به سرور عمومی</button> <button class="btn" onclick="closeM()">بستن</button>');return}
+ let h='<h2>🏧 عابر بانک شهر</h2><div class="row"><span>شناسه دائمی تو</span><b dir="ltr">'+onlineCode+'</b><button class="btn" onclick="copyTownCode()">کپی</button></div><div class="row"><span>کیف پول</span><b>🪙 '+S.coins+' · 💎 '+S.gems+'</b></div><div class="row"><span>بازیکنان آنلاین</span><b>'+Object.keys(onlineRemote).length+'</b></div><button class="btn p" onclick="openTransferAtm()">💸 انتقال سکه یا جم</button><button class="btn" onclick="openBank()">🏦 مدیریت حساب بانکی</button><button class="btn" onclick="closeM()">بستن</button>';
+ modal(h);
+}
+function openTransferAtm(){
+ if(!onlineReady||!onlineChannel)return toast('اول وارد سرور عمومی شو');
+ const players=Object.entries(onlineRemote).map(([id,p])=>({id,code:p.code||'',name:p.name||'بازیکن'})).filter(p=>p.code);
+ let h='<h2>💸 انتقال دارایی</h2><p>گیرنده را با شناسه دائمی انتخاب کن؛ نام‌های تکراری مشکلی ایجاد نمی‌کنند.</p><label>شناسه گیرنده</label><input id="transferCode" dir="ltr" maxlength="12" placeholder="SH-10001" style="box-sizing:border-box;width:100%;padding:11px;border:2px solid var(--ln);border-radius:12px;font:16px monospace;margin:6px 0">';
+ if(players.length)h+='<div class="row"><span>بازیکنان آنلاین</span><small>'+players.length+' نفر</small></div>'+players.map(p=>'<button class="btn" style="margin:3px" onclick="pickTransferPlayer(\''+p.code+'\')">'+p.name+' · <span dir="ltr">'+p.code+'</span></button>').join('');
+ h+='<label style="display:block;margin-top:10px">نوع دارایی</label><select id="transferCurrency" style="width:100%;padding:10px;border-radius:10px;margin:6px 0"><option value="coins">سکه 🪙</option><option value="gems">جم 💎</option></select><label>مقدار</label><input id="transferAmount" type="number" min="1" max="100000" value="10" style="box-sizing:border-box;width:100%;padding:11px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0"><button class="btn p" onclick="reviewTownTransfer()">بررسی گیرنده و ادامه</button> <button class="btn" onclick="openATM()">بازگشت</button>';
+ modal(h);
+}
+function pickTransferPlayer(code){const e=$('transferCode');if(e)e.value=code}
+function reviewTownTransfer(){
+ const code=String($('transferCode')?.value||'').trim().toUpperCase(),amount=Number($('transferAmount')?.value),currency=$('transferCurrency')?.value;
+ if(!/^SH-\\d{5,}$/.test(code))return toast('شناسه را درست وارد کن');
+ const target=Object.entries(onlineRemote).find(([id,p])=>p.code===code);
+ if(!target)return toast('بازیکنی با این شناسه در سرور آنلاین پیدا نشد');
+ if(target[0]===onlineId)return toast('نمی‌توانی به خودت انتقال بدهی');
+ if(!Number.isSafeInteger(amount)||amount<1||amount>100000)return toast('مقدار انتقال معتبر نیست');
+ const balance=currency==='gems'?S.gems:S.coins;
+ if(amount>balance)return toast('موجودی کافی نیست');
+ const p=target[1],label=currency==='gems'?'جم 💎':'سکه 🪙';
+ modal('<h2>تأیید انتقال</h2><div class="row"><span>گیرنده</span><b>'+String(p.name).replace(/[<>]/g,'')+'</b></div><div class="row"><span>شناسه</span><b dir="ltr">'+code+'</b></div><div class="row"><span>مقدار</span><b>'+amount+' '+label+'</b></div><p>قبل از تأیید، شناسه را با گیرنده تطبیق بده.</p><button class="btn p" onclick="sendTownTransfer(\''+target[0]+'\',\''+code+'\','+amount+',\''+currency+'\')">تأیید و انتقال</button> <button class="btn" onclick="openTransferAtm()">لغو</button>');
+}
+async function sendTownTransfer(targetId,code,amount,currency){
+ if(!onlineReady||!onlineChannel)return toast('اتصال سرور قطع شده');
+ const field=currency==='gems'?'gems':'coins';
+ if(!Number.isSafeInteger(amount)||amount<1||amount>S[field])return toast('موجودی کافی نیست');
+ const tx=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'tx-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+ S[field]-=amount;hud();
+ try{
+  const result=await onlineChannel.send({type:'broadcast',event:'transfer',payload:{tx,targetId,fromId:onlineId,fromName:onlineName,fromCode:onlineCode,toCode:code,amount,currency}});
+  if(result!=='ok')throw new Error('broadcast failed');
+  toast('درخواست انتقال ارسال شد؛ گیرنده باید آنلاین باشد');
+  modal('<h2>📨 انتقال ارسال شد</h2><p>'+amount+' '+(currency==='gems'?'جم':'سکه')+' برای '+code+' ارسال شد.</p><p>گیرنده باید آنلاین باشد تا دارایی به کیف پولش اضافه شود.</p><button class="btn" onclick="closeM()">بستن</button>');
+ }catch(e){S[field]+=amount;hud();toast('ارسال ناموفق بود؛ موجودی برگشت داده شد');}
+}
+function receiveTownTransfer(d){
+ if(!d||d.targetId!==onlineId||!d.tx||receivedTransferIds.has(d.tx))return;
+ if(!Number.isSafeInteger(d.amount)||d.amount<1||d.amount>100000||!['coins','gems'].includes(d.currency)||d.toCode!==onlineCode)return;
+ receivedTransferIds.add(d.tx);
+ try{localStorage.setItem('townReceivedTransfers',JSON.stringify(Array.from(receivedTransferIds).slice(-200)))}catch(e){}
+ S[d.currency]=(Number(S[d.currency])||0)+d.amount;hud();
+ toast(d.amount+' '+(d.currency==='gems'?'جم':'سکه')+' از '+String(d.fromName||'بازیکن')+' دریافت کردی');
+}
+try{receivedTransferIds=new Set(JSON.parse(localStorage.getItem('townReceivedTransfers')||'[]'))}catch(e){}
 function showPlayerBubble(group,text){
  if(!group||!text)return;
  const short=String(text).replace(/[\\r\\n]+/g,' ').slice(0,96);
@@ -925,7 +986,7 @@ function remoteUpsert(d){
  let r=onlineRemote[d.id];
  if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv},last:Date.now(),phase:Math.random()*6.28};}
  if(pendingPlayerBubbles[d.id]){showPlayerBubble(r.g,pendingPlayerBubbles[d.id]);delete pendingPlayerBubbles[d.id]}
- r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv};r.last=Date.now();
+ r.code=String(d.code||r.code||'');r.name=String(d.name||r.name||'بازیکن');r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv};r.last=Date.now();
 }
 function remoteSync(){
  if(!onlineChannel)return;
@@ -942,7 +1003,7 @@ async function connectOnline(){
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
  try{
-  onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+  await ensureTownIdentity();
   const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
@@ -950,6 +1011,7 @@ async function connectOnline(){
   channel.on('presence',{event:'leave'},remoteSync);
   channel.on('broadcast',{event:'move'},({payload})=>remoteUpsert(payload));
   channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));
+  channel.on('broadcast',{event:'transfer'},({payload})=>receiveTownTransfer(payload));
   const timeout=setTimeout(()=>{
    if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور عمومی پاسخ نداد؛ دوباره تلاش کن')}
   },12000);
@@ -957,10 +1019,10 @@ async function connectOnline(){
    if(onlineChannel!==channel)return;
    if(status==='SUBSCRIBED'){
     try{
-     const tracked=await channel.track({id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false});
+     const tracked=await channel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false});
      if(tracked!=='ok')throw new Error('Presence track: '+tracked);
      onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');
-     const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false}});
+     const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
      remoteSync();toast('به سرور عمومی شهر وصل شدی');
     }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e)}
@@ -981,7 +1043,7 @@ window.addEventListener('beforeunload',()=>{if(onlineChannel)onlineChannel.untra
 function onlineStep(){
  if(onlineReady&&onlineChannel&&P&&scene==='town'&&Date.now()-onlineLast>220){
   onlineLast=Date.now();
-  onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}});
+  onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}});
  }
  Object.values(onlineRemote).forEach(r=>{
   updatePlayerBubble(r.g);
@@ -995,7 +1057,8 @@ function onlineStep(){
 
 /* loop */
 let last=0;const tg=new THREE.Vector3(),lk=new THREE.Vector3();
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
+function loop(ts){requestAnimationFrame(loop);
+setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineCode)).catch(e=>{console.warn('Town identity:',e.message);onlineStatus('شناسه: نیازمند ورود آنلاین')}),700);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
