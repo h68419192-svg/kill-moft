@@ -864,7 +864,7 @@ for(const k in S.owned){const left=S.owned[k]-S.placed.filter(o=>o.k==k).length;
 modal(h+'<button class="btn" onclick="S.placed.pop();save();rebuild();closeM()">برداشتن آخری</button> <button class="btn" onclick="closeM()">بستن</button>')}
 function place(k){if(S.placed.filter(o=>o.k==k).length>=S.owned[k])return toast('تمام شد');S.placed.push({k,x:P.pos.x,z:P.pos.z-1});save();rebuild();closeM()}
 function chShop(){let h='<h3>👥 شخصیت‌ها</h3>';CH.forEach((c,i)=>{const o=S.oc.includes(i);h+='<div class="row"><span>'+(c.girl?'👧':'👦')+' '+c.n+'</span>'+(o?'<button class="btn'+(S.char==i?' p':'')+'" onclick="selCh('+i+')">'+(S.char==i?'در حال استفاده':'انتخاب')+'</button>':'<button class="btn" onclick="buyCh('+i+')">'+(c.g?'💎 '+c.g:'🪙 '+c.p)+'</button>')+'</div>'});h+=outShop();return h}
-function buyCh(i){const c=CH[i];if(c.g){if(S.gems<c.g)return toast('جم کافی نیست');S.gems-=c.g}else{if(S.coins<c.p)return toast('سکه کافی نیست');S.coins-=c.p}S.oc.push(i);S.char=i;hud();renderMainMenu();toast('شخصیت جدید خریدی! 🎉')}
+function buyCh(i){const c=CH[i];if(c.g){if(S.gems<c.g)return toast('جم کافی نیست');S.gems-=c.g}else{if(S.coins<c.p)return toast('سکه کافی نیست');S.coins-=c.p}S.oc.push(i);if(P)selCh(i);else{S.char=i;hud();renderMainMenu()}toast('شخصیت جدید خریدی! 🎉')}
 function selCh(i){S.char=i;if(P){const x=P.pos.x,z=P.pos.z,ry=P.ry,par=P.g.parent;par.remove(P.g);const cy2=camYaw;spawn(i);camYaw=cy2;P.pos={x,z};P.ry=ry;par.add(P.g)}hud();renderMainMenu()}
 function say(w,t){const l=$('cl');if(!l)return null;const d=document.createElement('div');d.style.cssText='margin:4px 0';d.textContent=(w=='ربات'?'🤖 ':'🧑 ')+t;l.appendChild(d);l.scrollTop=l.scrollHeight;return d}
 let sm=null,CHM=[];
