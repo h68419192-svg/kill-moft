@@ -1549,6 +1549,87 @@ addOuterDistricts();
 })();
 
 
+/* EXTRA DETAIL PASS — architecture, sidewalks and vegetation */
+(function addPremiumStreetDetails(){
+ const steel=M('#34434b',{metalness:.72,roughness:.3});
+ const concrete=M('#b8b5aa',{roughness:.94});
+ const glassBlue=M('#75b9d1',{metalness:.25,roughness:.18,emissive:0x102d3b,emissiveIntensity:.18});
+ const leafColors=['#397c42','#4d914a','#6aa653','#2f7040'];
+ // Architectural balconies, AC units, rooftop tanks and solar panels.
+ B.forEach((b,bi)=>{
+  if(!b||b.id==='home'||String(b.id).startsWith('village'))return;
+  const g=new THREE.Group();townG.add(g);const f=b.f||1,x=b.x,z=b.z+f*5.25;
+  [-1,1].forEach(side=>{
+   const xx=x+side*3.7;
+   bx(2.35,.13,.85,concrete,xx,6.65,z+f*.42,g);
+   bx(2.35,.12,.1,steel,xx,7.35,z+f*.82,g);
+   [-1,0,1].forEach(q=>cy(.035,.035,.68,steel,xx+q*.72,7.0,z+f*.82,g));
+   bx(.95,.75,.72,'#e1e3df',x+side*5.5,8.35,b.z-1,g);
+   for(let q=-1;q<=1;q++)bx(.08,.5,.5,'#737d80',x+side*5.5+q*.27,8.35,b.z-1.38,g);
+  });
+  // A small rooftop solar array with metallic frames.
+  const solar=new THREE.Group();solar.position.set(x-2,10.48,b.z-1.4);solar.rotation.x=-.22;g.add(solar);
+  for(let q=0;q<3;q++){
+   bx(1.05,.08,1.55,'#183b59',q*1.12,0,0,solar,{metalness:.68,roughness:.22});
+   for(let k=1;k<3;k++)bx(.025,.012,1.48,'#9cc8dc',q*1.12-.5+k*.34,.05,0,solar);
+   bx(1.02,.025,.025,'#b7d4df',q*1.12,.055,0,solar);
+  }
+  // Store entrance handles and small wall-mounted menu boards.
+  bx(.09,1.15,.12,'#d7c18b',x-.15,1.75,z+f*.18,g,{metalness:.75,roughness:.24});
+  bx(1.15,1.45,.12,'#253c4a',x+5.25,1.95,z+f*.3,g);
+  bx(.9,1.2,.06,'#f1e7cf',x+5.25,1.95,z+f*.39,g);
+ });
+ // Street bollards and tactile paving at selected crossings.
+ [-60,0,60].forEach(x=>{
+  [-1,1].forEach(side=>{
+   for(let k=-2;k<=2;k++){
+    const z=side*7.8+k*1.55;
+    cy(.12,.16,.72,'#e2b34e',x+side*6.6,.38,z,townG);
+    cy(.105,.13,.12,'#f4e4b7',x+side*6.6,.73,z,townG);
+   }
+  });
+ });
+ // Decorative tree pits, trunks, layered canopies and flower pots.
+ const makeTree=(x,z,seed)=>{
+  const g=new THREE.Group();g.position.set(x,0,z);townG.add(g);
+  cy(.24,.34,2.4,'#76513a',0,1.2,0,g);
+  for(let k=0;k<5;k++){
+   const a=k*Math.PI*2/5;
+   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+(k%2)*.18,1),M(leafColors[(seed+k)%leafColors.length],{roughness:1}));
+   crown.position.set(Math.cos(a)*.58,2.7+(k%3)*.35,Math.sin(a)*.58);crown.castShadow=true;crown.receiveShadow=true;g.add(crown);
+  }
+  const planter=new THREE.Mesh(new THREE.CylinderGeometry(.8,.92,.28,12),M('#9d9586'));
+  planter.position.y=.14;planter.castShadow=true;g.add(planter);
+ };
+ [[-145,-72],[-145,72],[145,-72],[145,72],[-105,-82],[105,-82],[-105,82],[105,82],[-30,-82],[30,-82],[-30,82],[30,82]].forEach((p,i)=>makeTree(p[0],p[1],i));
+ // Street furniture clusters: bins, benches and flower planters.
+ const bench=(x,z,rot)=>{
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;townG.add(g);
+  bx(2.2,.16,.62,'#9b633d',0,.66,0,g);
+  for(let y=0;y<3;y++)bx(2.2,.12,.12,'#a96e43',0,.88+y*.18,-.22,g);
+  [-.82,.82].forEach(q=>{bx(.12,.7,.12,steel,q,.35,0,g);bx(.12,.7,.12,steel,q,.35,-.32,g)});
+ };
+ const bin=(x,z)=>{
+  cy(.34,.38,.9,'#49616a',x,.48,z,townG);
+  cy(.29,.31,.08,'#273b44',x,.96,z,townG);
+  bx(.35,.07,.08,'#d4d8d5',x,.99,z+.3,townG);
+ };
+ [[-84,-50],[-24,-50],[36,-50],[96,-50],[-84,50],[-24,50],[36,50],[96,50]].forEach((p,i)=>{
+  bench(p[0],p[1],i%2?Math.PI/2:0);bin(p[0]+4,p[1]+1.5);
+ });
+ // Crosswalk edge lights and warm shopfront illumination.
+ [-60,0,60].forEach(x=>[-35,35].forEach(z=>{
+  const pole=new THREE.Group();pole.position.set(x+8,0,z+8);townG.add(pole);
+  cy(.07,.1,3.8,'#39434a',0,1.9,0,pole);
+  bx(.8,.12,.38,'#39434a',.28,3.75,0,pole);
+  sp(.18,'#ffe7a7',.58,3.72,0,pole,{emissive:0xffd17a,emissiveIntensity:1.2});
+ }));
+ // Improve the scene's physically-based response without overloading mobile GPUs.
+ R.toneMappingExposure=1.22;
+ R.shadowMap.enabled=true;
+ sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.camera.updateProjectionMatrix();
+})();
 requestAnimationFrame(loop);
 setTimeout(()=>ensureTownIdentity().then(()=>onlineStatus('شناسه: '+onlineCode)).catch(e=>{console.warn('Town identity:',e.message);onlineStatus('شناسه: نیازمند ورود آنلاین')}),700);
 </script>
