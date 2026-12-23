@@ -1239,9 +1239,9 @@ async function connectOnline(){
   if(loaded.error)throw loaded.error;
   const cloud=loaded.data||{};
   if(cloud.game_state&&typeof cloud.game_state==='object'){
-   const local=S;
-   S=Object.assign({},local,cloud.game_state);
-   S.coins=Number(cloud.coins)||0;S.gems=Number(cloud.gems)||0;
+   const local=S,hasCloudState=Object.keys(cloud.game_state).length>0;
+   if(hasCloudState){S=Object.assign({},local,cloud.game_state);S.coins=Number(cloud.coins)||0;S.gems=Number(cloud.gems)||0;}
+   else{S=local;S.coins=Math.max(Number(local.coins)||0,Number(cloud.coins)||0);S.gems=Math.max(Number(local.gems)||0,Number(cloud.gems)||0);}
    S.oc=Array.isArray(S.oc)?S.oc:[0,1];
    if(S.char<0||!S.oc.includes(S.char))S.char=0;
    if(P&&S.char!==local.char){const pos={x:P.pos.x,z:P.pos.z,ry:P.ry};if(P.g.parent)P.g.parent.remove(P.g);spawn(S.char);P.pos={x:pos.x,z:pos.z};P.ry=pos.ry}
