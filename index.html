@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LAND_gim</title>
+<title>LAND GAME</title>
 <style>
 :root{--ui:#fffaf0;--tx:#2b2230;--ac:#ff7a45;--ac2:#7b5cff;--ln:#e5d9c3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ui:#2a2535;--tx:#f5eefc;--ln:#463f58}}
@@ -65,7 +65,7 @@ body.playing #mainMenu,body.playing #enterTown{display:none!important}
 @media(max-width:600px){.ss-shell{grid-template-columns:105px minmax(0,1fr);gap:6px}.ss-preview{padding:4px;min-height:250px}.ss-avatar{transform:scale(.75)}#ssGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:60vh}.ss-panel{padding:7px}}</style></head><body>
 <canvas id="c"></canvas>
 <div id="mainMenu"><div class="menu-shell">
- <div class="menu-head"><div><div class="menu-title">🏙️ LAND_gim</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
+ <div class="menu-head"><div><div class="menu-title">🏙️ LAND GAME</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
  <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
  
  <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
@@ -832,7 +832,7 @@ addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.
 function setScene(s,id){scene=s;if(id)curH=id;const h=s=='house';townG.visible=!h;houseG.visible=h;hl.visible=h;sc.background=h?new THREE.Color(0x3a2f45):SKY;sc.fog=h?null:new THREE.Fog(0xcfe6f5,220,560);
 sun.intensity=h?.6:1.1;if(h){rebuild();houseG.add(P.g);P.pos={x:0,z:7.5}}else{townG.add(P.g);if(curH=='bath')P.pos={x:BATH.x,z:BATH.dz-1.5};else{const b=B.find(q=>q.id==curH)||B[0];P.pos={x:b.dx,z:b.dz}}}}
 
-/* LAND_gim: physical treasure digging */
+/* LAND GAME: physical treasure digging */
 const landDigSites=[{x:0,z:82,name:'پارک قدیمی'},{x:42,z:34,name:'کنار میدان'},{x:-48,z:18,name:'باغ متروکه'}];
 const landDigState={site:-1,hits:0,done:{}};
 function landDigInit(){
@@ -924,7 +924,7 @@ function chat(n){if(WD().rep< -5)return toast('اهالی این محله فعل
 async function sendC(){const i=$('ci');if(!i)return;const t=i.value.trim();if(!t)return;i.value='';say('تو',t);CHM.push('کاربر: '+t);const d=say('ربات','...');
 try{if(!sm&&window.claude)sm=await claude.use('sample');if(!sm)throw 0;const r=await sm('تو یک ربات مهربان و بامزه به نام '+curR+' در یک بازی شهری سه‌بعدی هستی. فقط فارسی و حداکثر دو جمله کوتاه جواب بده. گفتگو تا اینجا: '+CHM.slice(-10).join(' | ')+' | جواب ربات:',{cache:false});if(d)d.textContent='🤖 '+r.text;CHM.push('ربات: '+r.text)}
 catch(e){const f=['جالبه! بیشتر بگو 😊','من فقط یه ربات ساده‌ام ولی دوستت دارم 🤖','برو از فروشگاه یه شخصیت جدید بخر!','امروز هوا برای کار کردن عالیه ☀️','دنبال شغل می‌گردی؟ پلیس و آتش‌نشان حقوق بهتری دارن.'];if(d)d.textContent='🤖 '+f[Math.floor(Math.random()*f.length)]}}
-function pick(){document.title='LAND_gim';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ LAND_gim';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
+function pick(){document.title='LAND GAME';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ LAND GAME';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
 modal('<h3>شخصیت خودت را انتخاب کن (رایگان)</h3><div class="cards"><div class="card" onclick="choose(0)">👧 سارا</div><div class="card" onclick="choose(1)">👦 آرمان</div></div>',1)}
 function choose(i){S.char=i;renderMainMenu();toast('شخصیت '+CH[i].n+' انتخاب شد')}
 
