@@ -1311,7 +1311,7 @@ function poseBodyEmote(o,now){
 }
 function receiveBodyEmote(payload){if(!payload||!payload.id)return;const r=onlineRemote[payload.id];if(!r||!r.o)return;startBodyEmote(r.o,payload.name||'سلام');showPlayerBubble(r.g,(payload.icon||'👋')+' '+(payload.name||'حرکت'));}
 
-const emoteBase=playCityEmote;playCityEmote=function(icon,name){const w=ensureCityWeek();w.emote++;if(P)startBodyEmote(P,name);emoteBase(icon,name);save();if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}})};
+const emoteBase=playCityEmote;playCityEmote=function(icon,name){const w=ensureCityWeek();w.emote++;if(P)startBodyEmote(P,name);emoteBase(icon,name);save()};
 const sceneBase2=setScene;setScene=function(v){if(v==='house'){const w=ensureCityWeek();w.visit++;save()}sceneBase2(v)};
 const jobProgressBase=updateWeeklyJobs;updateWeeklyJobs=function(j){ensureCityWeek();jobProgressBase(j)};
 function openBase(){const h=S.houses||(S.houses={owned:['home'],active:'home'}),owned=h.owned||['home'];const props=[['garden','خانه باغ',900],['modern','آپارتمان مدرن',1600],['villa','ویلای بزرگ',2800]];let out='<h2>🏡 خانه و املاک</h2><div class="row"><b>خانه اصلی</b><span>سطح '+WD().base+'</span><button class="btn" onclick="upgradeBase()">ارتقا · '+(WD().base*180)+' سکه</button></div>';props.forEach(p=>{out+='<div class="row"><span>🏠 '+p[1]+'</span><b>'+(owned.includes(p[0])?'خریداری‌شده':'🪙 '+p[2])+'</b><button class="btn" '+(owned.includes(p[0])?'disabled':'')+' onclick="buyCityProperty(\''+p[0]+'\','+p[2]+')">'+(owned.includes(p[0])?'مالک هستی':'خرید')+'</button></div>'});out+='<button class="btn p" onclick="openDecor()">🛋️ چیدمان و دکور خانه</button><button class="btn" onclick="closeM()">بستن</button>';modal(out)}
