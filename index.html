@@ -890,7 +890,7 @@ for(const b of B)if(Math.hypot(p.x-b.dx,p.z-b.dz)<2.6){
 if(b.id=='home')return{l:'🏠 ورود به خانه',f:()=>setScene('house','home')};
 if(b.id[0]=='v')continue;if(0)return{l:'🚪 ورود به خانه',f:()=>setScene('house',b.id)};if(b.id=='school'||b.id=='gym'||JOBS[b.id])return{l:'🚪 ورود به '+b.l.slice(b.l.indexOf(' ')+1),f:()=>setScene('house',b.id)};if(b.id=='bank')return{l:'🏦 ورود به بانک',f:openBank};if(b.id=='shop')return{l:'🛍️ باز کردن فروشگاه',f:openShop};
 return{l:JOBS[b.id].ic+' کار: '+b.id,f:()=>work(b.id)}}return null}
-function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-145||z>145)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-145||z>145)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
+function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(Math.abs(x)>280||Math.abs(z)>280)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-145||z>145)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
 for(const b of B)if(Math.abs(x-b.x)<5.9&&Math.abs(z-b.z)<4.9)return true;return false}
 function work(j){const o=JOBS[j];S.job=j;hud();modal('<h2>'+o.ic+' '+j+'</h2><p>'+o.tx+' — پاداش هر شیفت: 🪙 '+o.pay+'</p><div class="bar"><i id="pb"></i></div><button class="btn p" id="go" onclick="shift(\''+j+'\')">شروع شیفت</button> <button class="btn" onclick="closeM()">بستن</button>')}
 const TG={'پلیس':'🦹','دکتر':'🤒','آشپز':'🍳','کارمند':'📄','معلم':'✏️','آتش‌نشان':'🔥'};
@@ -1320,7 +1320,178 @@ function openCityPass(){const w=WD(),pct=Math.min(100,Math.round(w.xp/(w.level*1
 function openFriends(){const entries=Object.entries(onlineRemote||{}),friends=S.friends||[];let h='<h2>👥 دوستان شهر</h2><p>بازیکنان آنلاین:</p>';if(!entries.length)h+='<div class="row">فعلاً بازیکن دیگری آنلاین نیست.</div>';entries.forEach(([id,p])=>{h+='<div class="row"><span>🧍 '+(p.name||'بازیکن')+'</span><button class="btn" onclick="toggleFriend(\''+id+'\')">'+(friends.includes(id)?'حذف دوست':'افزودن دوست')+'</button></div>'});h+='<small>دوستان روی همین دستگاه ذخیره می‌شوند؛ برای دعوت باید هر دو نفر آنلاین باشند.</small><button class="btn" onclick="closeM()">بستن</button>';modal(h)}
 const menuLifeOld=openCityLife;openCityLife=function(){modal('<h2>🏙️ زندگی در شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 کمد اسکین</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه و مبلمان</button><button class="btn" onclick="closeM()">بستن</button>')}
 
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
+function loop(ts){
+/* LAND GAME -> GAME LAND + expanded careers */
+document.title='GAME LAND';
+const gameLandLogo=document.getElementById('logo');if(gameLandLogo)gameLandLogo.textContent='🏙️ GAME LAND';
+document.querySelectorAll('h1,.menu-title').forEach(e=>{if(/LAND GAME/i.test(e.textContent))e.textContent=e.textContent.replace(/LAND GAME/ig,'GAME LAND')});
+S.jobSkins=S.jobSkins||{};
+S.jobSkin=S.jobSkin||'';
+S.bank=Number(S.bank)||0;
+const JOB_UNIFORMS={
+ 'پلیس':{price:950,color:'#254a80',accent:'#f1c40f',icon:'🚓',name:'لباس رسمی پلیس'},
+ 'دکتر':{price:2600,color:'#f7fbff',accent:'#e63946',icon:'🩺',name:'لباس تخصصی پزشک'},
+ 'آشپز':{price:1150,color:'#fffaf0',accent:'#d62828',icon:'👨‍🍳',name:'لباس سرآشپز'},
+ 'کارمند':{price:800,color:'#29364d',accent:'#d4af37',icon:'💼',name:'لباس اداری'},
+ 'معلم':{price:900,color:'#5b4388',accent:'#f5d76e',icon:'📚',name:'لباس معلم'},
+ 'آتش‌نشان':{price:1450,color:'#c62828',accent:'#ffcf33',icon:'🚒',name:'لباس آتش‌نشان'}
+};
+function hasJobUniform(j){return !!S.jobSkins[j]}
+function jobUniformShop(){
+ let h='<h2>👔 لباس‌های شغلی</h2><p>برای شروع هر شغل، لباس مخصوص همان شغل را بخر و بپوش.</p>';
+ for(const [j,u] of Object.entries(JOB_UNIFORMS)){
+  const own=hasJobUniform(j),on=S.jobSkin===j;
+  h+='<div class="row"><span>'+u.icon+' <b>'+j+'</b><br><small>'+u.name+'</small></span><span>'+(own?(on?'پوشیده شده':'خریداری شده'):'🪙 '+u.price)+'</span><button class="btn '+(!own?'p':'')+'" onclick="'+(own?'equipJobUniform(\\''+j+'\\')':'buyJobUniform(\\''+j+'\\')')+'">'+(own?(on?'فعال':'پوشیدن'):'خرید')+'</button></div>';
+ }
+ h+='<button class="btn" onclick="closeM()">بستن</button>';modal(h);
+}
+function buyJobUniform(j){
+ const u=JOB_UNIFORMS[j];if(!u)return;
+ if(hasJobUniform(j))return equipJobUniform(j);
+ if(S.coins<u.price)return toast('سکه کافی نیست');
+ S.coins-=u.price;S.jobSkins[j]=true;S.jobSkin=j;S.job=j;
+ if(P)look(P,j);hud();save();toast('لباس شغلی '+j+' خریداری شد');jobUniformShop();
+}
+function equipJobUniform(j){
+ if(!hasJobUniform(j))return buyJobUniform(j);
+ S.jobSkin=j;S.job=j;if(P)look(P,j);hud();save();toast('لباس '+j+' پوشیده شد');jobUniformShop();
+}
+const oldLookGameLand=look;
+look=function(o,j){
+ oldLookGameLand(o,j);
+ if(!o||!o.hat)return;
+ const u=JOB_UNIFORMS[j];if(!u||!hasJobUniform(j)||S.jobSkin!==j)return;
+ const h=o.hat;
+ if(j==='دکتر'){
+  bx(.34,.1,.05,u.accent,.18,1.52,.27,h);bx(.1,.34,.05,u.accent,.18,1.52,.27,h);
+  cy(.24,.25,.08,'#dbe8f0',0,2.7,0,h);
+ }else if(j==='آشپز'){
+  cy(.39,.42,.55,'#fff',0,2.93,0,h);sp(.32,'#fff',0,3.2,0,h);
+ }else if(j==='پلیس'){
+  bx(.58,.12,.42,'#172a49',0,2.62,0,h);bx(.2,.08,.04,u.accent,0,2.63,.24,h);
+ }else if(j==='آتش‌نشان'){
+  cy(.46,.5,.28,'#f3c64e',0,2.65,0,h);bx(.5,.08,.38,'#f3c64e',0,2.45,.3,h);
+ }else if(j==='معلم'){
+  bx(.42,.12,.06,u.accent,0,2.55,.25,h);
+ }else if(j==='کارمند'){
+  bx(.12,.58,.06,u.accent,0,1.45,.28,h);
+ }
+};
+const oldWorkGameLand=work;
+work=function(j){
+ if(!JOB_UNIFORMS[j])return oldWorkGameLand(j);
+ if(!hasJobUniform(j)){modal('<h2>'+JOB_UNIFORMS[j].icon+' شغل '+j+'</h2><p>برای انجام واقعی این شغل، اول لباس مخصوص آن را از فروشگاه شغل‌ها بخر.</p><div class="row"><b>'+JOB_UNIFORMS[j].name+'</b><strong>🪙 '+JOB_UNIFORMS[j].price+'</strong></div><button class="btn p" onclick="buyJobUniform(\\''+j+'\\')">خرید لباس و شروع شغل</button><button class="btn" onclick="jobUniformShop()">دیدن همه لباس‌ها</button><button class="btn" onclick="closeM()">بستن</button>');return}
+ S.job=j;S.jobSkin=j;if(P)look(P,j);hud();
+ if(j==='پلیس')return modal('<h2>🚓 شیفت پلیس</h2><p>مأموریت: تعقیب ربات متخلف و دستگیری آن.</p><button class="btn p" onclick="chase()">شروع گشت و تعقیب</button><button class="btn" onclick="closeM()">بستن</button>');
+ if(j==='دکتر')return openDoctorShift();
+ if(j==='آشپز')return openChefShift();
+ if(j==='آتش‌نشان')return openFireShift();
+ if(j==='کارمند')return openClerkShift();
+ if(j==='معلم')return teach();
+};
+function finishPaidShift(j,coins,msg){
+ S.bank=(Number(S.bank)||0)+coins;
+ S.career=S.career||{};const c=S.career[j]||(S.career[j]={level:1,xp:0,shifts:0});
+ c.shifts++;c.xp+=20;while(c.xp>=c.level*60){c.xp-=c.level*60;c.level++;toast('رتبه شغلی '+j+' به سطح '+c.level+' رسید')}
+ applyWorkFatigue();updateWeeklyJobs(j);hud();save();
+ modal('<h2>✅ شیفت تمام شد</h2><p>'+msg+'</p><div class="row"><span>درآمد این شیفت</span><b>🪙 '+coins+' به حساب بانک</b></div><p>برای اضافه شدن به کیف پول، از بانک برداشت کن.</p><button class="btn p" onclick="openBank()">رفتن به بانک</button><button class="btn" onclick="closeM()">بستن</button>');
+}
+function openDoctorShift(){
+ const nearby=Object.entries(onlineRemote||{}).filter(([id,p])=>Math.hypot((p.x||0)-P.pos.x,(p.z||0)-P.pos.z)<18);
+ let h='<h2>🩺 درمانگاه بیمارستان</h2><p>بیمار را انتخاب کن؛ با درمان، ۳۰ واحد سلامتی به او اضافه می‌شود.</p>';
+ if(!nearby.length)h+='<div class="row">فعلاً بازیکن بیماری در نزدیکی تو نیست. وقتی بازیکنی نزدیک بیمارستان باشد، اینجا نمایش داده می‌شود.</div>';
+ nearby.forEach(([id,p])=>{h+='<div class="row"><span>🧑 '+String(p.name||'بازیکن').slice(0,18)+'</span><button class="btn p" onclick="healOnlinePatient(\\''+id+'\\')">درمان +۳۰ ❤️</button></div>'});
+ h+='<button class="btn" onclick="closeM()">بستن</button>';modal(h);
+}
+function healOnlinePatient(id){
+ const p=onlineRemote&&onlineRemote[id];if(!p||!onlineChannel)return toast('بازیکن دیگر در دسترس نیست');
+ onlineChannel.send({type:'broadcast',event:'gameland_heal',payload:{target:id,doctor:onlineId,amount:30}});
+ finishPaidShift('دکتر',55,'بیمار '+String(p.name||'بازیکن')+' را درمان کردی و ۳۰ سلامتی برایش فرستادی.');
+}
+if(typeof onlineChannel!=='undefined'&&onlineChannel)onlineChannel.on('broadcast',{event:'gameland_heal'},({payload})=>{
+ if(payload&&payload.target===onlineId){S.health=Math.min(100,(Number(S.health)||100)+(Number(payload.amount)||30));hud();toast('🩺 پزشک '+(payload.doctor?'بازیکن دیگری':'')+' سلامتی‌ات را افزایش داد!')}
+});
+function openChefShift(){
+ modal('<h2>🍳 آشپزخانه رستوران</h2><p>سفارش مشتری: ساندویچ ویژه. مواد را به ترتیب آماده کن.</p><div id="chefSteps" class="row">۱) نان ← ۲) سبزیجات ← ۳) پنیر ← ۴) پخت و سرو</div><div id="chefArea" class="cards">'+[['🥖','نان'],['🥬','سبزی'],['🧀','پنیر'],['🔥','پخت و سرو']].map((x,i)=>'<button class="card" onclick="chefStep('+i+')">'+x[0]+'<small>'+x[1]+'</small></button>').join('')+'</div><p id="chefStatus">مرحله ۱ از ۴</p><button class="btn" onclick="closeM()">انصراف</button>');
+ window.__chefStep=0;
+}
+function chefStep(i){
+ const n=window.__chefStep||0;if(i!==n){toast('ترتیب سفارش را رعایت کن!');return}
+ window.__chefStep=n+1;
+ const e=$('chefStatus');if(e)e.textContent='مرحله '+(n+2)+' از ۴';
+ if(window.__chefStep>=4)finishPaidShift('آشپز',42,'سفارش مشتری را از آماده‌سازی مواد تا پخت و سرو کامل کردی.');
+}
+function openFireShift(){
+ let n=0;modal('<h2>🚒 عملیات آتش‌نشانی</h2><p>با دکمهٔ آب‌پاش، شعله‌ها را خاموش کن.</p><div id="fireIcon" style="font-size:64px;text-align:center">🔥🔥🔥</div><div class="bar"><i id="fireBar"></i></div><button class="btn p" id="fireBtn" onclick="fireSpray()">💦 آب‌پاش</button><button class="btn" onclick="closeM()">انصراف</button>');
+ window.__fireHits=0;
+}
+function fireSpray(){
+ window.__fireHits=(window.__fireHits||0)+1;
+ const n=window.__fireHits,e=$('fireIcon'),b=$('fireBar');if(e)e.textContent='🔥'.repeat(Math.max(0,3-Math.floor(n/3)))+'💧'.repeat(Math.min(3,Math.floor(n/3)));
+ if(b)b.style.width=Math.min(100,n*10)+'%';
+ if(n>=10)finishPaidShift('آتش‌نشان',48,'شعله‌های ساختمان را با عملیات آب‌پاشی خاموش کردی.');
+}
+function openClerkShift(){
+ const nums=[2,3,4,5,6,7,8,9],target=nums[Math.floor(Math.random()*nums.length)];
+ modal('<h2>💼 صندوق‌داری شرکت</h2><p>مشتری '+target+' کالا خریده است. تعداد درست را انتخاب کن و سفارش را ثبت کن.</p>'+nums.map(n=>'<button class="btn" style="margin:4px" onclick="clerkAnswer('+n+','+target+')">'+n+' عدد</button>').join('')+'<button class="btn" onclick="closeM()">انصراف</button>');
+}
+function clerkAnswer(n,target){
+ if(n!==target){toast('تعداد کالاها درست نیست؛ دوباره حساب کن');return}
+ finishPaidShift('کارمند',32,'تعداد کالاها را درست ثبت کردی و فروش را در صندوق بستی.');
+}
+function jobLottery(){
+ const key=cityDayKey();S.jobWheel=S.jobWheel||'';
+ const used=S.jobWheel===key;
+ const rewards=[5,8,10,12,15,18,20,25],reward=rewards[Math.floor(Math.random()*rewards.length)];
+ modal('<h2>🎡 گردونه شانس روزانه</h2><p>هر بازیکن روزی یک بار می‌تواند بچرخاند.</p><div id="jobWheelFace" style="font-size:54px;text-align:center;padding:16px">🎡</div><p id="jobWheelResult">'+(used?'امروز چرخاندی؛ فردا دوباره بیا.':'جایزه‌ها کم و متعادل هستند.')+'</p><button class="btn p" '+(used?'disabled':'')+' onclick="spinJobLottery('+reward+')">چرخاندن گردونه</button><button class="btn" onclick="closeM()">بستن</button>');
+}
+function spinJobLottery(reward){
+ const key=cityDayKey();if(S.jobWheel===key)return toast('امروز قبلاً چرخاندی');
+ S.jobWheel=key;S.coins+=reward;hud();save();
+ const e=$('jobWheelFace'),r=$('jobWheelResult');if(e)e.textContent='🎉';if(r)r.textContent='برنده شدی: 🪙 '+reward+' سکه';
+ const b=$('mb').querySelector('.btn.p');if(b)b.disabled=true;
+}
+const oldOpenShopGameLand=openShop;
+openShop=function(){
+ oldOpenShopGameLand();
+ const host=$('mb');if(!host)return;
+ const section=document.createElement('section');section.style.cssText='margin-top:14px;padding-top:10px;border-top:2px solid var(--ln)';
+ section.innerHTML='<h3>👔 مشاغل و لباس‌های تخصصی</h3><button class="btn p" onclick="jobUniformShop()">فروشگاه لباس‌های شغلی</button><button class="btn" onclick="jobLottery()">🎡 گردونه شانس روزانه</button>';
+ host.insertBefore(section,host.lastElementChild);
+};
+const oldOpenBankGameLand=openBank;
+openBank=function(){
+ oldOpenBankGameLand();
+ const host=$('mb');if(!host)return;
+ const info=document.createElement('div');info.className='row';info.innerHTML='<span>درآمد شغلی ذخیره‌شده</span><b>🪙 '+(S.bank||0)+'</b>';
+ host.insertBefore(info,host.firstChild.nextSibling);
+};
+const oldNearGameLand=near;
+near=function(){
+ if(P&&scene==='town'){
+  for(const a of ATMS)if(Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<2.8)return{l:'🏧 بانک و برداشت درآمد',f:openBank};
+ }
+ return oldNearGameLand();
+};
+/* wider walkable city: remove the invisible old edge and extend the street grid */
+(function buildWiderGameLand(){
+ const asphalt='#45494d';
+ for(const z of [-220,-180,180,220])road(0,z,440,9);
+ for(const x of [-220,-180,180,220])road(x,0,9,440);
+ for(const z of [-200,200])for(const x of [-150,-75,0,75,150]){
+  const g=new THREE.Group();townG.add(g);
+  const c=['#b98568','#879eae','#b5a477','#8a9b80','#a18bb0'][(Math.abs(x/75)+Math.abs(z/200))%5|0];
+  bx(18,13,15,c,x,6.5,z,g);bx(18.8,.7,15.8,'#505967',x,13.3,z,g);
+  bx(2.4,3,.2,'#674832',x,1.5,z+(z<0?7.6:-7.6),g);
+  for(let k=-1;k<=1;k++)bx(2.2,2.4,.15,'#a8d7e8',x+k*5,7,z+(z<0?7.65:-7.65),g);
+  const l=lbl('محله جدید',9);l.position.set(x,15,z);g.add(l);
+ }
+ // Extend the street grid into the new districts; no enclosing perimeter wall is created.
+ for(const x of [-150,-75,75,150])road(x,0,7,430);
+ for(const z of [-150,-75,75,150])road(0,z,430,7);
+})();
+
+requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
