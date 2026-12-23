@@ -1079,23 +1079,38 @@ function worldClock(dt){const w=WD();w._t=(w._t||0)+dt;if(w._t>75){w._t=0;w.hour
 /* SHahrOnlineV1: shared multiplayer room */
 const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
-let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set();
+let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),selectedLandServer=1,onlineHeartbeat=null,cityEmoteUntil=0,cityEmoteType='';
 function openOnline(){
- if(onlineChannel){modal('<h3>🌐 سرور عمومی شهر</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>بازیکنان دیگر آنلاین: '+Object.keys(onlineRemote).length+'</p><p>همه بازیکنان وارد همین شهر عمومی می‌شوند.</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
- modal('<h3>🌐 ورود به سرور عمومی</h3><p>این سرور برای همه بازیکنان مشترک است؛ نیازی به کد اتاق یا دعوت‌نامه نیست.</p><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به سرور عمومی</button><button class="btn" onclick="closeM()">انصراف</button>',1)
+ if(onlineChannel){modal('<h3>🌐 سرورهای LAND GAME</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>سرور فعلی: لند گیم '+selectedLandServer+'</p><p>بازیکنان این سرور: '+Object.keys(onlineRemote).length+'</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
+ modal('<h3>🌐 انتخاب سرور LAND GAME</h3><p>هر سرور حداکثر ۴۵ بازیکن دارد. ظرفیت از سرور بررسی می‌شود.</p><div id="landServerList"><p>در حال دریافت ظرفیت سرورها...</p></div><button class="btn" onclick="closeM()">انصراف</button>',1);
+ refreshLandServerList();
+}
+async function refreshLandServerList(){
+ const host=$('landServerList');if(!host)return;
+ const names=['لند گیم 1','لند گیم 2','لند گیم 3','لند گیم 4'];
+ try{
+  if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+  const {data,error}=await onlineClient.rpc('land_game_server_counts');
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  host.innerHTML=rows.map(r=>'<button class="btn p" style="display:block;width:100%;margin:7px 0;text-align:right" onclick="connectOnline('+Number(r.server_id)+')">🌐 '+names[Number(r.server_id)-1]+' <span style="float:left">'+Number(r.players)+' / 45</span></button>').join('');
+  if(!rows.length)host.textContent='ظرفیت سرورها دریافت نشد؛ دوباره تلاش کن.';
+ }catch(e){host.textContent='اتصال به فهرست سرورها ناموفق بود. اینترنت را بررسی کن.';console.error(e)}
 }
 function onlineStatus(t){const e=$('onStatus');if(e)e.textContent=t}
-async function ensureTownIdentity(){
+async function ensureTownIdentity(name){
  if(!window.supabase||!window.supabase.createClient)throw new Error('سرویس هویت بارگذاری نشد');
  if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
  let {data:{session}}=await onlineClient.auth.getSession();
  if(!session){const signed=await onlineClient.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session}
  if(!session||!session.user)throw new Error('حساب بازیکن ساخته نشد');
  onlineId=session.user.id;
- const {data:profile,error}=await onlineClient.from('town_player_profiles').select('player_code').eq('user_id',onlineId).single();
+ const {data,error}=await onlineClient.rpc('create_game_profile',{p_username:name});
  if(error)throw error;
- onlineCode=profile.player_code;
- return {id:onlineId,code:onlineCode};
+ const profile=Array.isArray(data)?data[0]:data;
+ if(!profile||!profile.game_uid)throw new Error('شناسه دائمی بازیکن ساخته نشد');
+ onlineCode=profile.game_uid;
+ return {id:onlineId,code:onlineCode,profile};
 }
 function copyTownCode(){if(!onlineCode)return toast('اول وارد سرور آنلاین شو');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(onlineCode).then(()=>toast('شناسه کپی شد')).catch(()=>toast('شناسه: '+onlineCode))}else toast('شناسه: '+onlineCode)}
 function openATM(){
@@ -1199,51 +1214,66 @@ function remoteSync(){
  Object.values(state).forEach(arr=>(arr||[]).forEach(d=>{if(d&&d.id&&d.id!==onlineId){alive[d.id]=true;remoteUpsert(d)}}));
  Object.keys(onlineRemote).forEach(id=>{if(!alive[id]){townG.remove(onlineRemote[id].g);delete onlineRemote[id]}});
 }
-async function connectOnline(){
+async function connectOnline(serverId){
+ serverId=Number(serverId||selectedLandServer||1);
+ if(!Number.isInteger(serverId)||serverId<1||serverId>4)return toast('سرور انتخاب‌شده معتبر نیست');
  if(!window.supabase||!window.supabase.createClient){toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
- const room='public';
  const name=String(S.playerName||CH[S.char>=0?S.char:0].n).trim().slice(0,18);
  if(name.length<2){toast('نام بازیکن حداقل ۲ حرف باشد');return}
  if(!P){toast('اول شخصیتت را انتخاب کن');return}
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
- onlineReady=false;onlineRoom=room;onlineName=name;closeM();
+ if(onlineHeartbeat){clearInterval(onlineHeartbeat);onlineHeartbeat=null}
+ onlineReady=false;selectedLandServer=serverId;onlineRoom='server'+serverId;onlineName=name;closeM();
  try{
-  // Public guest multiplayer: no sign-up, anonymous auth, or permanent identity required.
-  if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
-  onlineId='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
-  onlineCode='';
-  const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
+  await ensureTownIdentity(name);
+  const {data:reservation,error:reserveError}=await onlineClient.rpc('join_land_game_server',{p_server_id:serverId});
+  if(reserveError)throw reserveError;
+  const slot=Array.isArray(reservation)?reservation[0]:reservation;
+  if(!slot||!slot.joined)throw new Error('این سرور پر است؛ یکی از سرورهای دیگر را انتخاب کن.');
+  const channel=onlineClient.channel('land-game-server-'+serverId,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
   channel.on('presence',{event:'join'},remoteSync);
   channel.on('presence',{event:'leave'},remoteSync);
   channel.on('broadcast',{event:'move'},({payload})=>remoteUpsert(payload));
-  channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));channel.on('broadcast',{event:'emote'},({payload})=>{const q=onlineRemote[payload?.id];if(q&&q.g)showPlayerBubble(q.g,(payload.icon||'👋')+' '+(payload.name||''))});
+  channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));
+  channel.on('broadcast',{event:'emote'},({payload})=>{
+   const q=onlineRemote[payload?.id];
+   if(q){q.emoteType=payload?.action==='dance'?'dance':'';q.emoteUntil=Date.now()+Math.min(5000,Math.max(0,Number(payload?.duration)||5000));if(q.g)showPlayerBubble(q.g,(payload.icon||'👋')+' '+(payload.name||''))}
+  });
   channel.on('broadcast',{event:'transfer'},({payload})=>receiveTownTransfer(payload));
   const timeout=setTimeout(()=>{
-   if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور عمومی پاسخ نداد؛ دوباره تلاش کن')}
+   if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور پاسخ نداد؛ دوباره تلاش کن');onlineClient.rpc('leave_land_game_server')}
   },12000);
   channel.subscribe(async status=>{
    if(onlineChannel!==channel)return;
    if(status==='SUBSCRIBED'){
     try{
-     const tracked=await channel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false});
+     const tracked=await channel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false,server:serverId});
      if(tracked!=='ok')throw new Error('Presence track: '+tracked);
-     onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');document.body.classList.add('playing');$('mainMenu').style.display='none';hud();
+     onlineReady=true;clearTimeout(timeout);onlineStatus('لند گیم '+serverId+' · آنلاین');document.body.classList.add('playing');$('mainMenu').style.display='none';hud();
      const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
-     remoteSync();toast('به سرور عمومی شهر وصل شدی');
-    }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e)}
+     onlineHeartbeat=setInterval(()=>{if(onlineReady&&onlineClient)onlineClient.rpc('heartbeat_land_game_server').then(({error})=>{if(error)console.warn('Server heartbeat:',error)})},15000);
+     remoteSync();toast('به لند گیم '+serverId+' وصل شدی');
+    }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');await onlineClient.rpc('leave_land_game_server');toast('ثبت حضور بازیکن ناموفق بود: '+(e.message||''));console.error(e)}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-    onlineReady=false;clearTimeout(timeout);onlineStatus('اتصال قطع شد');showMainMenu('اتصال قطع شد؛ برای ادامه دوباره وارد شهر آنلاین شو.');toast('اتصال آنلاین برقرار نشد: '+status)
+    onlineReady=false;clearTimeout(timeout);if(onlineHeartbeat){clearInterval(onlineHeartbeat);onlineHeartbeat=null}onlineStatus('اتصال قطع شد');onlineClient.rpc('leave_land_game_server');showMainMenu('اتصال قطع شد؛ برای ادامه دوباره وارد شهر آنلاین شو.');toast('اتصال آنلاین برقرار نشد: '+status)
    }
   });
-  onlineStatus('در حال اتصال به سرور عمومی...');
- }catch(e){onlineReady=false;onlineStatus('اتصال برقرار نیست');showMainMenu('اتصال به سرور برقرار نشد؛ اینترنت را بررسی کن و دوباره بزن.');toast('خطا در اتصال آنلاین');console.error(e);onlineChannel=null}
+  onlineStatus('در حال اتصال به لند گیم '+serverId+'...');
+ }catch(e){
+  onlineReady=false;onlineStatus('اتصال برقرار نیست');
+  if(onlineClient)await onlineClient.rpc('leave_land_game_server');
+  showMainMenu('اتصال به سرور برقرار نشد؛ '+(e.message||'اینترنت را بررسی کن.'));
+  toast(e.message||'خطا در اتصال آنلاین');console.error(e);onlineChannel=null;
+ }
 }
 async function closeOnline(){
  onlineReady=false;
+ if(onlineHeartbeat){clearInterval(onlineHeartbeat);onlineHeartbeat=null}
  if(onlineChannel){try{await onlineChannel.untrack();await onlineClient.removeChannel(onlineChannel)}catch(e){}}
+ if(onlineClient)await onlineClient.rpc('leave_land_game_server');
  onlineChannel=null;onlineRoom='';onlineStatus('آفلاین');
  Object.keys(onlineRemote).forEach(id=>townG.remove(onlineRemote[id].g));onlineRemote={};closeM();toast('از شهر آنلاین خارج شدی')
 }
@@ -1258,7 +1288,7 @@ function onlineStep(){
   const t=r.target,k=.22;r.g.position.x+=(t.x-r.g.position.x)*k;r.g.position.z+=(t.z-r.g.position.z)*k;
   const a=Math.atan2(Math.sin(t.ry-r.g.rotation.y),Math.cos(t.ry-r.g.rotation.y));r.g.rotation.y+=a*k;
   const walking=!!t.mv,phase=t0*11+r.phase,swing=walking?Math.sin(phase)*.72:0;
-  if(r.o){r.o.lL.rotation.x=swing;r.o.lR.rotation.x=-swing;r.o.aL.rotation.x=-swing;r.o.aR.rotation.x=swing;}
+  if(r.o){r.o.lL.rotation.x=swing;r.o.lR.rotation.x=-swing;r.o.aL.rotation.x=-swing;r.o.aR.rotation.x=swing;if(r.emoteUntil>Date.now()&&r.emoteType==='dance'){const d=Date.now()*.013+(r.phase||0);r.o.aL.rotation.x=-1.8+Math.sin(d)*.55;r.o.aR.rotation.x=-1.8-Math.sin(d)*.55;r.o.aL.rotation.z=.45+Math.sin(d*.5)*.35;r.o.aR.rotation.z=-.45-Math.sin(d*.5)*.35;r.o.lL.rotation.x=Math.sin(d*1.7)*.8;r.o.lR.rotation.x=-Math.sin(d*1.7)*.8;r.g.rotation.z=Math.sin(d*2)*.12}else{r.o.aL.rotation.z=0;r.o.aR.rotation.z=0;r.g.rotation.z=0}}
   r.g.position.y=walking?Math.abs(Math.sin(phase*2))*.09:0;
  });
 }
@@ -1277,7 +1307,7 @@ function openFriends(){const online=Object.values(onlineRemote||{}),f=S.friends|
 function toggleFriend(id){if(!id)return;S.friends=S.friends||[];S.friends=S.friends.includes(id)?S.friends.filter(x=>x!==id):[...S.friends,id];save();openFriends()}
 function openLeaderboard(){const a=[{name:'تو',level:WD().level,xp:WD().xp},...Object.values(onlineRemote||{}).map(p=>({name:p.name||'بازیکن',level:+p.level||1,xp:+p.xp||0}))];a.sort((x,y)=>y.level-x.level||y.xp-x.xp);modal('<h2>🏆 برترین‌های آنلاین</h2>'+a.map((p,i)=>'<div class="row"><b>#'+(i+1)+' '+p.name+'</b><span>سطح '+p.level+' · '+p.xp+' XP</span></div>').join('')+'<small>این رتبه‌بندی بازیکنان حاضر در سرور است؛ رتبه دائمی جهانی به ذخیره‌سازی سرور نیاز دارد.</small><button class="btn" onclick="closeM()">بستن</button>')}
 function openEmotes(){const a=[['👋','سلام'],['💃','رقص'],['🙌','هورا'],['👏','دست زدن'],['🧘','نشستن'],['😂','خنده']];modal('<h2>🎭 حرکات شخصیت</h2><div class="cards">'+a.map(x=>'<button class="card" onclick="playCityEmote(\''+x[0]+'\',\''+x[1]+'\')">'+x[0]+'<small>'+x[1]+'</small></button>').join('')+'</div><button class="btn" onclick="closeM()">بستن</button>')}
-function playCityEmote(icon,name){if(!P)return;showPlayerBubble(P.g,icon+' '+name);if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}});closeM()}
+function playCityEmote(icon,name){if(!P)return;showPlayerBubble(P.g,icon+' '+name);if(name==='رقص'){cityEmoteType='dance';cityEmoteUntil=Date.now()+5000}if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name,action:name==='رقص'?'dance':'',duration:5000}});closeM()}
 function openCityWeather(){modal('<h2>🌦️ آب‌وهوای شهر</h2>'+['آفتابی','بارانی','ابری','مه‌آلود'].map((x,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+x+'</button>').join(' ')+'<button class="btn" onclick="closeM()">بستن</button>')}
 function setCityWeather(i){const v=['آفتابی','بارانی','ابری','مه‌آلود'][i];WD().weather=v;if(sc.fog){sc.fog.near=v==='مه‌آلود'?35:v==='بارانی'?90:170;sc.fog.far=v==='مه‌آلود'?180:v==='بارانی'?380:650}if(sun)sun.intensity=v==='ابری'||v==='بارانی'?.55:1.15;let fx=$('weatherFx');if(fx)fx.remove();if(v==='بارانی'){fx=document.createElement('div');fx.id='weatherFx';fx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.25;background:repeating-linear-gradient(105deg,transparent 0 18px,#fff 19px,#fff 20px,transparent 21px 34px)';document.body.appendChild(fx)}save();openCityWeather()}
 function openCityLife(){modal('<h2>🏙️ زندگی اجتماعی شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 اسکین‌ها</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات شخصیت</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="closeM()">بستن</button>')}
@@ -1305,7 +1335,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
-const s=mv?Math.sin(t0*13)*.75:0;P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;jumpPose(dt);
+const s=mv?Math.sin(t0*13)*.75:0;P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;if(cityEmoteUntil>Date.now()&&cityEmoteType==='dance'){const d=t0*13;P.aL.rotation.x=-1.8+Math.sin(d)*.55;P.aR.rotation.x=-1.8-Math.sin(d)*.55;P.aL.rotation.z=.45+Math.sin(d*.5)*.35;P.aR.rotation.z=-.45-Math.sin(d*.5)*.35;P.lL.rotation.x=Math.sin(d*1.7)*.8;P.lR.rotation.x=-Math.sin(d*1.7)*.8;P.g.rotation.z=Math.sin(d*2)*.12}else{P.g.rotation.z=0}jumpPose(dt);
 P.g.position.set(P.pos.x,(deck?48:0)+(P.jy||0)+(mv&&!P.jmp?Math.abs(Math.sin(t0*13))*.12:0),P.pos.z);P.g.rotation.y=P.ry;
 onlineStep();updatePlayerBubble(P.g);
 sun.position.set(P.pos.x+18,30,P.pos.z+14);
