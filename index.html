@@ -1095,7 +1095,11 @@ async function refreshLandServerList(){
   const rows=(Array.isArray(data)?data:[]).map(r=>({server_id:Number(r.server_id),players:Number(r.players)||0})).filter(r=>r.server_id>=1&&r.server_id<=4).sort((a,b)=>a.server_id-b.server_id);
   host.innerHTML=rows.map(r=>'<button class="btn p" style="display:block;width:100%;margin:7px 0;text-align:right" '+(r.players>=45?'disabled':'')+' onclick="connectOnline('+r.server_id+')">🌐 '+names[r.server_id-1]+' <span style="float:left">'+r.players+' / 45 '+(r.players>=45?'🔒 پر':'')+'</span></button>').join('');
   if(!rows.length)host.textContent='فهرست سرورها دریافت نشد؛ دوباره تلاش کن.';
- }catch(e){host.textContent='دریافت فهرست سرورها ناموفق بود: '+(e.message||'اتصال را بررسی کن');console.error(e)}
+ }catch(e){
+  console.error('land_game_server_counts failed:',e);
+  host.innerHTML='<p style="color:#b7791f">تعداد بازیکنان فعلاً دریافت نشد؛ می‌توانی سرور را انتخاب کنی و ظرفیت هنگام ورود بررسی می‌شود.</p>'+
+   names.map((name,i)=>'<button class="btn p" style="display:block;width:100%;margin:7px 0;text-align:right" onclick="connectOnline('+(i+1)+')">🌐 '+name+' <span style="float:left">ظرفیت: ۴۵ نفر · تعداد نامشخص</span></button>').join('');
+ }
 }
 function onlineStatus(t){const e=$('onStatus');if(e)e.textContent=t}
 async function ensureTownIdentity(name){
