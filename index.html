@@ -956,6 +956,11 @@ function enterOnlineTown(){
  if(!Array.isArray(S.oc))S.oc=[0,1];
  if(S.char<0||!S.oc.includes(S.char))S.char=0;
  if(!P)spawn(S.char);
+ document.body.classList.add('playing');
+ const menu=$('mainMenu'),entry=$('enterTown');
+ if(menu)menu.style.display='none';
+ if(entry)entry.style.display='none';
+ toast('در حال ورود به شهر...');
  connectOnline();
 }
 
@@ -1200,11 +1205,11 @@ function remoteSync(){
  Object.keys(onlineRemote).forEach(id=>{if(!alive[id]){townG.remove(onlineRemote[id].g);delete onlineRemote[id]}});
 }
 async function connectOnline(){
- if(!window.supabase||!window.supabase.createClient){toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
+ if(!window.supabase||!window.supabase.createClient){showMainMenu('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن.');toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
  const room='public';
  const name=String(S.playerName||CH[S.char>=0?S.char:0].n).trim().slice(0,18);
- if(name.length<2){toast('نام بازیکن حداقل ۲ حرف باشد');return}
- if(!P){toast('اول شخصیتت را انتخاب کن');return}
+ if(name.length<2){showMainMenu('نام بازیکن حداقل ۲ حرف باشد.');toast('نام بازیکن حداقل ۲ حرف باشد');return}
+ if(!P){showMainMenu('اول شخصیتت را انتخاب کن.');toast('اول شخصیتت را انتخاب کن');return}
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
  try{
