@@ -1081,9 +1081,10 @@ const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
 let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),selectedLandServer=1,onlineHeartbeat=null,cityEmoteUntil=0,cityEmoteType='';
 function openOnline(){
- if(onlineChannel){modal('<h3>🌐 گیم لند آنلاین</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>سرور فعلی: لند گیم '+selectedLandServer+'</p><p>بازیکنان این سرور: '+Object.keys(onlineRemote).length+'</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
- modal('<h3>🌐 انتخاب سرور گیم لند</h3><p>خودت انتخاب کن وارد کدام سرور شوی. هر سرور حداکثر ۴۵ بازیکن دارد.</p><div id="landServerList"><p>در حال دریافت ظرفیت سرورها...</p></div><button class="btn" onclick="closeM()">انصراف</button>',1);
- refreshLandServerList();
+ if(onlineChannel){modal('<h3>🌐 گیم لند آنلاین</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>سرور مشترک: گیم لند</p><p>بازیکنان آنلاین: '+Object.keys(onlineRemote).length+'</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
+ // همه بازیکنان مستقیماً وارد یک اتاق مشترک می‌شوند.
+ selectedLandServer=1;
+ connectOnline(1);
 }
 async function refreshLandServerList(){
  const host=$('landServerList');if(!host)return;
