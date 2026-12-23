@@ -1232,6 +1232,7 @@ async function connectOnline(){
   onlineId=session.user.id;
   const profile=await onlineClient.rpc('create_game_profile',{p_username:name});
   if(profile.error)throw profile.error;
+  onlineCode=String(profile.data?.[0]?.game_uid||'');
   const loaded=await onlineClient.rpc('load_land_game_state');
   if(loaded.error)throw loaded.error;
   const cloud=loaded.data||{};
@@ -1329,12 +1330,12 @@ function animateCharacterEmote(o,dt){
  const L=o.aL,R=o.aR,LL=o.lL,LR=o.lR,B=o.body;
  L.rotation.set(0,0,0);R.rotation.set(0,0,0);LL.rotation.set(0,0,0);LR.rotation.set(0,0,0);B.rotation.set(0,0,0);B.position.y=1.48;
  if(e.name==='سلام'){R.rotation.z=2.35+s*.38;R.rotation.x=-.25+Math.sin(t*12)*.18;B.rotation.y=Math.sin(t*5)*.05}
- else if(e.name==='رقص'){L.rotation.z=1.9+Math.sin(t*8)*.55;R.rotation.z=-1.9-Math.sin(t*8+1)*.55;L.rotation.x=Math.sin(t*8)*.35;R.rotation.x=-Math.sin(t*8)*.35;LL.rotation.x=Math.sin(t*8)*.72;LR.rotation.x=-Math.sin(t*8)*.72;B.rotation.z=Math.sin(t*8)*.14;B.rotation.y=Math.sin(t*4)*.22;o.g.position.y=Math.abs(Math.sin(t*8))*.13}
+ else if(e.name==='رقص'){L.rotation.z=1.9+Math.sin(t*8)*.55;R.rotation.z=-1.9-Math.sin(t*8+1)*.55;L.rotation.x=Math.sin(t*8)*.35;R.rotation.x=-Math.sin(t*8)*.35;LL.rotation.x=Math.sin(t*8)*.72;LR.rotation.x=-Math.sin(t*8)*.72;B.rotation.z=Math.sin(t*8)*.14;B.rotation.y=Math.sin(t*4)*.22;B.position.y=1.48+Math.abs(Math.sin(t*8))*.13}
  else if(e.name==='هورا'){L.rotation.z=2.8+Math.sin(t*7)*.12;R.rotation.z=-2.8-Math.sin(t*7)*.12;B.rotation.x=-.08}
  else if(e.name==='دست زدن'){L.rotation.z=1.15+Math.sin(t*14)*.16;R.rotation.z=-1.15-Math.sin(t*14)*.16;L.rotation.x=-.7;R.rotation.x=-.7;B.rotation.x=Math.sin(t*14)*.035}
- else if(e.name==='نشستن'){B.position.y=1.05;B.rotation.x=-.22;LL.rotation.x=-1.05;LR.rotation.x=-1.05;L.rotation.z=.35;R.rotation.z=-.35;o.g.position.y=-.28}
+ else if(e.name==='نشستن'){B.position.y=1.05;B.rotation.x=-.22;LL.rotation.x=-1.05;LR.rotation.x=-1.05;L.rotation.z=.35;R.rotation.z=-.35;B.position.y=.92}
  else if(e.name==='خنده'){B.rotation.z=Math.sin(t*15)*.09;B.rotation.x=-.18+Math.sin(t*15)*.04;R.rotation.z=-1.55;L.rotation.z=.25;R.rotation.x=-.8;L.rotation.x=-.45}
- if(t>=e.duration){o.emote=null;o.g.position.y=0;B.position.y=1.48;B.rotation.set(0,0,0);L.rotation.set(0,0,0);R.rotation.set(0,0,0);LL.rotation.set(0,0,0);LR.rotation.set(0,0,0)}
+ if(t>=e.duration){o.emote=null;B.position.y=1.48;B.rotation.set(0,0,0);L.rotation.set(0,0,0);R.rotation.set(0,0,0);LL.rotation.set(0,0,0);LR.rotation.set(0,0,0)}
 }
 function playCityEmote(icon,name){if(!P)return;startCharacterEmote(P,name);if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}});closeM()}
 function openCityWeather(){modal('<h2>🌦️ آب‌وهوای شهر</h2>'+['آفتابی','بارانی','ابری','مه‌آلود'].map((x,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+x+'</button>').join(' ')+'<button class="btn" onclick="closeM()">بستن</button>')}
