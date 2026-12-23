@@ -1081,21 +1081,22 @@ const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
 let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='p'+Math.random().toString(36).slice(2),onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),selectedLandServer=1,onlineHeartbeat=null,cityEmoteUntil=0,cityEmoteType='';
 function openOnline(){
- if(onlineChannel){modal('<h3>🌐 سرورهای گیم لند</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>سرور فعلی: لند گیم '+selectedLandServer+'</p><p>بازیکنان این سرور: '+Object.keys(onlineRemote).length+'</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
- modal('<h3>🌐 انتخاب سرور گیم لند</h3><p>هر سرور حداکثر ۴۵ بازیکن دارد. ظرفیت از سرور بررسی می‌شود.</p><div id="landServerList"><p>در حال دریافت ظرفیت سرورها...</p></div><button class="btn" onclick="closeM()">انصراف</button>',1);
+ if(onlineChannel){modal('<h3>🌐 گیم لند آنلاین</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>سرور فعلی: لند گیم '+selectedLandServer+'</p><p>بازیکنان این سرور: '+Object.keys(onlineRemote).length+'</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
+ modal('<h3>🌐 ورود خودکار به شهر</h3><p>در حال بررسی ظرفیت سرورها و انتخاب خلوت‌ترین سرور...</p><div id="landServerList"><p>لطفاً صبر کن</p></div><button class="btn" onclick="closeM()">انصراف</button>',1);
  refreshLandServerList();
 }
 async function refreshLandServerList(){
  const host=$('landServerList');if(!host)return;
- const names=['لند گیم 1','لند گیم 2','لند گیم 3','لند گیم 4'];
  try{
   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
   const {data,error}=await onlineClient.rpc('land_game_server_counts');
   if(error)throw error;
-  const rows=Array.isArray(data)?data:[];
-  host.innerHTML=rows.map(r=>'<button class="btn p" style="display:block;width:100%;margin:7px 0;text-align:right" onclick="connectOnline('+Number(r.server_id)+')">🌐 '+names[Number(r.server_id)-1]+' <span style="float:left">'+Number(r.players)+' / 45</span></button>').join('');
-  if(!rows.length)host.textContent='ظرفیت سرورها دریافت نشد؛ دوباره تلاش کن.';
- }catch(e){host.textContent='اتصال به فهرست سرورها ناموفق بود. اینترنت را بررسی کن.';console.error(e)}
+  const rows=(Array.isArray(data)?data:[]).map(r=>({server_id:Number(r.server_id),players:Number(r.players)||0})).filter(r=>r.server_id>=1&&r.server_id<=4).sort((a,b)=>a.players-b.players);
+  const best=rows.find(r=>r.players<45);
+  if(!best){host.textContent='همه سرورها پر هستند؛ کمی بعد دوباره تلاش کن.';return}
+  host.textContent='خلوت‌ترین سرور پیدا شد؛ در حال ورود به لند گیم '+best.server_id+'...';
+  await connectOnline(best.server_id);
+ }catch(e){if(host)host.textContent='انتخاب خودکار سرور ناموفق بود: '+(e.message||'اتصال را بررسی کن');console.error(e)}
 }
 function onlineStatus(t){const e=$('onStatus');if(e)e.textContent=t}
 async function ensureTownIdentity(name){
