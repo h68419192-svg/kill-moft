@@ -924,7 +924,7 @@ function chat(n){if(WD().rep< -5)return toast('اهالی این محله فعل
 async function sendC(){const i=$('ci');if(!i)return;const t=i.value.trim();if(!t)return;i.value='';say('تو',t);CHM.push('کاربر: '+t);const d=say('ربات','...');
 try{if(!sm&&window.claude)sm=await claude.use('sample');if(!sm)throw 0;const r=await sm('تو یک ربات مهربان و بامزه به نام '+curR+' در یک بازی شهری سه‌بعدی هستی. فقط فارسی و حداکثر دو جمله کوتاه جواب بده. گفتگو تا اینجا: '+CHM.slice(-10).join(' | ')+' | جواب ربات:',{cache:false});if(d)d.textContent='🤖 '+r.text;CHM.push('ربات: '+r.text)}
 catch(e){const f=['جالبه! بیشتر بگو 😊','من فقط یه ربات ساده‌ام ولی دوستت دارم 🤖','برو از فروشگاه یه شخصیت جدید بخر!','امروز هوا برای کار کردن عالیه ☀️','دنبال شغل می‌گردی؟ پلیس و آتش‌نشان حقوق بهتری دارن.'];if(d)d.textContent='🤖 '+f[Math.floor(Math.random()*f.length)]}}
-function pick(){document.title='LAND GAME';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ LAND GAME';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
+function pick(){document.title='GAME LAND';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ GAME LAND';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
 modal('<h3>شخصیت خودت را انتخاب کن (رایگان)</h3><div class="cards"><div class="card" onclick="choose(0)">👧 سارا</div><div class="card" onclick="choose(1)">👦 آرمان</div></div>',1)}
 function choose(i){S.char=i;renderMainMenu();toast('شخصیت '+CH[i].n+' انتخاب شد')}
 
@@ -1341,7 +1341,7 @@ function jobUniformShop(){
  let h='<h2>👔 لباس‌های شغلی</h2><p>برای شروع هر شغل، لباس مخصوص همان شغل را بخر و بپوش.</p>';
  for(const [j,u] of Object.entries(JOB_UNIFORMS)){
   const own=hasJobUniform(j),on=S.jobSkin===j;
-  h+='<div class="row"><span>'+u.icon+' <b>'+j+'</b><br><small>'+u.name+'</small></span><span>'+(own?(on?'پوشیده شده':'خریداری شده'):'🪙 '+u.price)+'</span><button class="btn '+(!own?'p':'')+'" onclick="'+(own?'equipJobUniform(\\''+j+'\\')':'buyJobUniform(\\''+j+'\\')')+'">'+(own?(on?'فعال':'پوشیدن'):'خرید')+'</button></div>';
+  h+='<div class="row"><span>'+u.icon+' <b>'+j+'</b><br><small>'+u.name+'</small></span><span>'+(own?(on?'پوشیده شده':'خریداری شده'):'🪙 '+u.price)+'</span><button class="btn '+(!own?'p':'')+'" onclick="'+(own?'equipJobUniform(\''+j+'\')':'buyJobUniform(\''+j+'\')')+'">'+(own?(on?'فعال':'پوشیدن'):'خرید')+'</button></div>';
  }
  h+='<button class="btn" onclick="closeM()">بستن</button>';modal(h);
 }
@@ -1380,7 +1380,7 @@ look=function(o,j){
 const oldWorkGameLand=work;
 work=function(j){
  if(!JOB_UNIFORMS[j])return oldWorkGameLand(j);
- if(!hasJobUniform(j)){modal('<h2>'+JOB_UNIFORMS[j].icon+' شغل '+j+'</h2><p>برای انجام واقعی این شغل، اول لباس مخصوص آن را از فروشگاه شغل‌ها بخر.</p><div class="row"><b>'+JOB_UNIFORMS[j].name+'</b><strong>🪙 '+JOB_UNIFORMS[j].price+'</strong></div><button class="btn p" onclick="buyJobUniform(\\''+j+'\\')">خرید لباس و شروع شغل</button><button class="btn" onclick="jobUniformShop()">دیدن همه لباس‌ها</button><button class="btn" onclick="closeM()">بستن</button>');return}
+ if(!hasJobUniform(j)){modal('<h2>'+JOB_UNIFORMS[j].icon+' شغل '+j+'</h2><p>برای انجام واقعی این شغل، اول لباس مخصوص آن را از فروشگاه شغل‌ها بخر.</p><div class="row"><b>'+JOB_UNIFORMS[j].name+'</b><strong>🪙 '+JOB_UNIFORMS[j].price+'</strong></div><button class="btn p" onclick="buyJobUniform(\''+j+'\')">خرید لباس و شروع شغل</button><button class="btn" onclick="jobUniformShop()">دیدن همه لباس‌ها</button><button class="btn" onclick="closeM()">بستن</button>');return}
  S.job=j;S.jobSkin=j;if(P)look(P,j);hud();
  if(j==='پلیس')return modal('<h2>🚓 شیفت پلیس</h2><p>مأموریت: تعقیب ربات متخلف و دستگیری آن.</p><button class="btn p" onclick="chase()">شروع گشت و تعقیب</button><button class="btn" onclick="closeM()">بستن</button>');
  if(j==='دکتر')return openDoctorShift();
@@ -1400,7 +1400,7 @@ function openDoctorShift(){
  const nearby=Object.entries(onlineRemote||{}).filter(([id,p])=>Math.hypot((p.x||0)-P.pos.x,(p.z||0)-P.pos.z)<18);
  let h='<h2>🩺 درمانگاه بیمارستان</h2><p>بیمار را انتخاب کن؛ با درمان، ۳۰ واحد سلامتی به او اضافه می‌شود.</p>';
  if(!nearby.length)h+='<div class="row">فعلاً بازیکن بیماری در نزدیکی تو نیست. وقتی بازیکنی نزدیک بیمارستان باشد، اینجا نمایش داده می‌شود.</div>';
- nearby.forEach(([id,p])=>{h+='<div class="row"><span>🧑 '+String(p.name||'بازیکن').slice(0,18)+'</span><button class="btn p" onclick="healOnlinePatient(\\''+id+'\\')">درمان +۳۰ ❤️</button></div>'});
+ nearby.forEach(([id,p])=>{h+='<div class="row"><span>🧑 '+String(p.name||'بازیکن').slice(0,18)+'</span><button class="btn p" onclick="healOnlinePatient(\''+id+'\')">درمان +۳۰ ❤️</button></div>'});
  h+='<button class="btn" onclick="closeM()">بستن</button>';modal(h);
 }
 function healOnlinePatient(id){
