@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>شهر خودت</title>
+<title>LAND_dim</title>
 <style>
 :root{--ui:#fffaf0;--tx:#2b2230;--ac:#ff7a45;--ac2:#7b5cff;--ln:#e5d9c3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ui:#2a2535;--tx:#f5eefc;--ln:#463f58}}
@@ -65,7 +65,7 @@ body.playing #mainMenu,body.playing #enterTown{display:none!important}
 @media(max-width:600px){.ss-shell{grid-template-columns:105px minmax(0,1fr);gap:6px}.ss-preview{padding:4px;min-height:250px}.ss-avatar{transform:scale(.75)}#ssGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:60vh}.ss-panel{padding:7px}}</style></head><body>
 <canvas id="c"></canvas>
 <div id="mainMenu"><div class="menu-shell">
- <div class="menu-head"><div><div class="menu-title">🏙️ شهر خودت</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
+ <div class="menu-head"><div><div class="menu-title">🏙️ LAND_dim</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
  <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
  
  <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
@@ -831,7 +831,43 @@ addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.
 /* game logic */
 function setScene(s,id){scene=s;if(id)curH=id;const h=s=='house';townG.visible=!h;houseG.visible=h;hl.visible=h;sc.background=h?new THREE.Color(0x3a2f45):SKY;sc.fog=h?null:new THREE.Fog(0xcfe6f5,220,560);
 sun.intensity=h?.6:1.1;if(h){rebuild();houseG.add(P.g);P.pos={x:0,z:7.5}}else{townG.add(P.g);if(curH=='bath')P.pos={x:BATH.x,z:BATH.dz-1.5};else{const b=B.find(q=>q.id==curH)||B[0];P.pos={x:b.dx,z:b.dz}}}}
-function near(){if(!P)return null;if(P.sl)return null;if(P.sw)return{l:'⬇️ پایین بیا',f:exitRide};if(DRV)return{l:'🚪 پیاده شو',f:exitCar};if(deck)return{l:'🛗 پایین رفتن',f:exitDeck};const p=P.pos;if(scene=='house'&&JOBS[curH]&&Math.hypot(p.x,p.z+6.5)<3.8)return{l:JOBS[curH].ic+' شروع کار',f:()=>work(curH)};
+
+/* LAND_dim: physical treasure digging */
+const landDigSites=[{x:0,z:82,name:'پارک قدیمی'},{x:42,z:34,name:'کنار میدان'},{x:-48,z:18,name:'باغ متروکه'}];
+const landDigState={site:-1,hits:0,done:{}};
+function landDigInit(){
+ if(typeof townG==='undefined'||typeof THREE==='undefined')return;
+ if(window.__landDigBuilt)return;window.__landDigBuilt=true;
+ landDigSites.forEach((p,i)=>{
+  const g=new THREE.Group();g.position.set(p.x,0.03,p.z);
+  const mound=new THREE.Mesh(new THREE.CylinderGeometry(1.05,.8,.22,12),new THREE.MeshStandardMaterial({color:0x8b6845,roughness:1}));
+  mound.position.y=.08;g.add(mound);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.18,.09,6,18),new THREE.MeshStandardMaterial({color:0xd9b36b,roughness:.8}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.16;g.add(ring);
+  const marker=lbl('⛏️ محل حفاری',7);marker.position.set(0,2.1,0);g.add(marker);townG.add(g);
+ });
+}
+function landDigStep(i){
+ const p=P&&P.pos;if(!p)return;
+ const site=landDigSites[i],k=cityDayKey()+'_'+i;
+ if(landDigState.done[k])return toast('این محل را امروز کامل حفاری کردی');
+ if(Math.hypot(p.x-site.x,p.z-site.z)>3.2)return toast('به محل حفاری نزدیک‌تر شو');
+ landDigState.site=i;landDigState.hits++;
+ const remain=Math.max(0,5-landDigState.hits);
+ if(remain>0){toast('⛏️ حفاری '+landDigState.hits+'/5 · هنوز کمی خاک باقی مانده');return}
+ landDigState.done[k]=1;landDigState.hits=0;S.coins+=120;wxp(35);hud();save();
+ modal('<h2>🎉 صندوق را پیدا کردی!</h2><p>با حفاری واقعی در '+site.name+' صندوق را بیرون آوردی.</p><h2>🪙 ۱۲۰ سکه + ۳۵ XP</h2><button class="btn p" onclick="closeM()">ادامه</button>');
+}
+const landNearBase=near;
+near=function(){
+ const p=P&&P.pos;
+ if(p&&scene==='town'){
+  for(let i=0;i<landDigSites.length;i++){const q=landDigSites[i];if(Math.hypot(p.x-q.x,p.z-q.z)<3.2)return{l:'⛏️ حفاری ('+(landDigState.hits||0)+'/5)',f:()=>landDigStep(i)}}
+ }
+ return landNearBase();
+};
+setTimeout(landDigInit,1200);
+\nfunction near(){if(!P)return null;if(P.sl)return null;if(P.sw)return{l:'⬇️ پایین بیا',f:exitRide};if(DRV)return{l:'🚪 پیاده شو',f:exitCar};if(deck)return{l:'🛗 پایین رفتن',f:exitDeck};const p=P.pos;if(scene=='house'&&JOBS[curH]&&Math.hypot(p.x,p.z+6.5)<3.8)return{l:JOBS[curH].ic+' شروع کار',f:()=>work(curH)};
 if(scene=='house'&&curH=='school'&&Math.hypot(p.x,p.z+7.5)<4.5)return{l:'📚 تدریس',f:teach};
 if(scene=='house'&&curH=='bath'&&Math.hypot(p.x,p.z+1)<6)return{l:'\ud83e\uddfc \u0627\u0633\u062a\u062d\u0645\u0627\u0645',f:takeBath};
 if(scene=='house'&&curH=='gym'&&Math.hypot(p.x,p.z)<4.5)return{l:'🏀 پرتاب توپ',f:shoot};
@@ -887,7 +923,7 @@ function chat(n){if(WD().rep< -5)return toast('اهالی این محله فعل
 async function sendC(){const i=$('ci');if(!i)return;const t=i.value.trim();if(!t)return;i.value='';say('تو',t);CHM.push('کاربر: '+t);const d=say('ربات','...');
 try{if(!sm&&window.claude)sm=await claude.use('sample');if(!sm)throw 0;const r=await sm('تو یک ربات مهربان و بامزه به نام '+curR+' در یک بازی شهری سه‌بعدی هستی. فقط فارسی و حداکثر دو جمله کوتاه جواب بده. گفتگو تا اینجا: '+CHM.slice(-10).join(' | ')+' | جواب ربات:',{cache:false});if(d)d.textContent='🤖 '+r.text;CHM.push('ربات: '+r.text)}
 catch(e){const f=['جالبه! بیشتر بگو 😊','من فقط یه ربات ساده‌ام ولی دوستت دارم 🤖','برو از فروشگاه یه شخصیت جدید بخر!','امروز هوا برای کار کردن عالیه ☀️','دنبال شغل می‌گردی؟ پلیس و آتش‌نشان حقوق بهتری دارن.'];if(d)d.textContent='🤖 '+f[Math.floor(Math.random()*f.length)]}}
-function pick(){document.title='شهر خودت';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ شهر خودت';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
+function pick(){document.title='LAND_dim';const lg=document.createElement('div');lg.id='logo';lg.textContent='🏙️ LAND_dim';lg.style.cssText='position:fixed;top:22%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none';document.body.appendChild(lg);[0,1].forEach(i=>{const c=makeChar(CH[i]);c.g.position.set(-25.6+i*3.2,0,-4);townG.add(c.g);pv.push(c)});
 modal('<h3>شخصیت خودت را انتخاب کن (رایگان)</h3><div class="cards"><div class="card" onclick="choose(0)">👧 سارا</div><div class="card" onclick="choose(1)">👦 آرمان</div></div>',1)}
 function choose(i){S.char=i;renderMainMenu();toast('شخصیت '+CH[i].n+' انتخاب شد')}
 
