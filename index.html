@@ -1232,7 +1232,9 @@ async function connectOnline(){
   onlineId=session.user.id;
   const profile=await onlineClient.rpc('create_game_profile',{p_username:name});
   if(profile.error)throw profile.error;
-  onlineCode=String(profile.data?.[0]?.game_uid||'');
+  const townProfile=await onlineClient.from('town_player_profiles').select('player_code').eq('user_id',onlineId).single();
+  if(townProfile.error)throw townProfile.error;
+  onlineCode=String(townProfile.data.player_code||'');
   const loaded=await onlineClient.rpc('load_land_game_state');
   if(loaded.error)throw loaded.error;
   const cloud=loaded.data||{};
