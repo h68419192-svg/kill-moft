@@ -890,7 +890,7 @@ for(const b of B)if(Math.hypot(p.x-b.dx,p.z-b.dz)<2.6){
 if(b.id=='home')return{l:'🏠 ورود به خانه',f:()=>setScene('house','home')};
 if(b.id[0]=='v')continue;if(0)return{l:'🚪 ورود به خانه',f:()=>setScene('house',b.id)};if(b.id=='school'||b.id=='gym'||JOBS[b.id])return{l:'🚪 ورود به '+b.l.slice(b.l.indexOf(' ')+1),f:()=>setScene('house',b.id)};if(b.id=='bank')return{l:'🏦 ورود به بانک',f:openBank};if(b.id=='shop')return{l:'🛍️ باز کردن فروشگاه',f:openShop};
 return{l:JOBS[b.id].ic+' کار: '+b.id,f:()=>work(b.id)}}return null}
-function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-145||z>145)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-145||z>145)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
+function blocked(x,z,th){if(deck){const r=Math.hypot(x-TWR.x,z-TWR.z);return r<4.4||r>7.2}if(scene=='house')return Math.abs(x)>13.2||z<-9.2||z>9.7;if(!fbPaid&&inField(x,z)&&!inField(P.pos.x,P.pos.z))return true;if(!poolPaid&&inPool(x,z)&&!inPool(P.pos.x,P.pos.z))return true;if(x<-128){if(x<-170||Math.abs(z)>5)return true}else if(x>128){if(x<590+KX?Math.abs(z)>5:(x>830+KX||Math.abs(z)>90||!S.kash))return true}else if(z<-165||z>165)return true;for(const t of TR)if(Math.abs(x-t[0])<1.2&&Math.abs(z-t[1])<1.2)return true;for(const q of ROCKS)if(Math.hypot(x-q[0],z-q[1])<q[2])return true;if(x-KX>570)for(const q of KBOX)if(Math.abs(x-KX-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return true;for(const f of FENCES)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return true;if(z<-165||z>165)return true;if(!th)for(const c of CARS){if(c===DRV)continue;const a=Math.hypot(x-c[0],z-c[1])<2.3,b=Math.hypot(P.pos.x-c[0],P.pos.z-c[1])<2.3;if(a&&!b)return true}
 for(const b of B)if(Math.abs(x-b.x)<5.9&&Math.abs(z-b.z)<4.9)return true;return false}
 function work(j){const o=JOBS[j];S.job=j;hud();modal('<h2>'+o.ic+' '+j+'</h2><p>'+o.tx+' — پاداش هر شیفت: 🪙 '+o.pay+'</p><div class="bar"><i id="pb"></i></div><button class="btn p" id="go" onclick="shift(\''+j+'\')">شروع شیفت</button> <button class="btn" onclick="closeM()">بستن</button>')}
 const TG={'پلیس':'🦹','دکتر':'🤒','آشپز':'🍳','کارمند':'📄','معلم':'✏️','آتش‌نشان':'🔥'};
@@ -1340,7 +1340,7 @@ function replaceOldCityWithNew(){
   if(w>d){for(let q=x-w/2+4;q<x+w/2-2;q+=8)box(3,.025,.16,'#f4dfa0',q,.09,z)}
   else{for(let q=z-d/2+4;q<z+d/2-2;q+=8)box(.16,.025,3,'#f4dfa0',x,.09,q)}};
  const sidewalk=(x,z,w,d)=>{box(w,.18,d,'#d7d2c8',x,.13,z);box(w,.12,.16,'#aaa59a',x,.06,z-d/2);box(w,.12,.16,'#aaa59a',x,.06,z+d/2)};
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,360),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,420),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
  [-35,0,35].forEach(z=>road(0,z,270,11));
  [-120,-60,0,60,120].forEach(x=>road(x,0,11,170));
  [-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.5,270,2.4)));
@@ -1428,11 +1428,11 @@ function replaceOldCityWithNew(){
  // Solid decorative city wall with open road portals on east and west.
  const wallMat='#b9b7b0',trim='#e7dfce';
  const wall=(x,z,w,d)=>{box(w,3.6,d,wallMat,x,1.8,z);box(w+.25,.22,d+.25,trim,x,3.62,z)};
- wall(0,-96,294,2.8);wall(0,96,294,2.8);wall(-148,0,2.8,192);wall(148,0,2.8,192);
+ wall(0,-135,294,2.8);wall(0,135,294,2.8);wall(-148,0,2.8,270);wall(148,0,2.8,270);
  const gate=(x,z)=>{box(1.4,4.8,1.4,'#756b5e',x,2.4,z-5);box(1.4,4.8,1.4,'#756b5e',x,2.4,z+5);box(12,.6,1.2,'#d4b77a',x,4.9,z)};
  gate(-148,0);gate(148,0);
- for(let x=-140;x<=140;x+=20){if(Math.abs(x)<12)continue;box(.8,4.1,.8,'#91877a',x,2.05,-96);box(.8,4.1,.8,'#91877a',x,2.05,96)}
- for(let z=-80;z<=80;z+=20){box(.8,4.1,.8,'#91877a',-148,2.05,z);box(.8,4.1,.8,'#91877a',148,2.05,z)}
+ for(let x=-140;x<=140;x+=20){if(Math.abs(x)<12)continue;box(.8,4.1,.8,'#91877a',x,2.05,-135);box(.8,4.1,.8,'#91877a',x,2.05,135)}
+ for(let z=-120;z<=120;z+=20){box(.8,4.1,.8,'#91877a',-148,2.05,z);box(.8,4.1,.8,'#91877a',148,2.05,z)}
  // Decorative avenue trees, kept clear of roads and entrances
  for(let i=0;i<28;i++){const x=-125+(i%14)*19,z=i<14?-48:48;if(Math.abs(x)<13)continue;cyl(.2,.34,2.5,'#765033',x,1.25,z);ball(1.6,'#4d914b',x,3.1,z);ball(1.25,'#68a95c',x+.6,3.7,z-.3)}
 }
