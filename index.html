@@ -1230,7 +1230,7 @@ async function connectOnline(serverId){
   if(reserveError)throw reserveError;
   const slot=Array.isArray(reservation)?reservation[0]:reservation;
   if(!slot||!slot.joined)throw new Error('این سرور پر است؛ یکی از سرورهای دیگر را انتخاب کن.');
-  const channel=onlineClient.channel('land-game-server-'+serverId,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
+  const channel=onlineClient.channel('land-game-server-'+serverId,{config:{private:true,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
   channel.on('presence',{event:'join'},remoteSync);
