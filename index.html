@@ -100,7 +100,7 @@ function modal(h,bt){$('mb').innerHTML=h;$('m').className=bt?'bt':'';$('m').styl
 function closeM(){$('m').style.display='none';busy=false}
 $('m').addEventListener('pointerdown',e=>{if(e.target.id=='m'&&S.char>=0)closeM()});
 /* three setup */
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',precision:'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,2.25));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',precision:'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.25));R.shadowMap.enabled=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
 const sc=new THREE.Scene(),SKY=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,'#4f8fd6');gr.addColorStop(.55,'#9cc9ec');gr.addColorStop(1,'#e8f1f5');g.fillStyle=gr;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();sc.background=SKY;sc.fog=new THREE.Fog(0xcfe6f5,260,760);
 const cam=new THREE.PerspectiveCamera(45,1,.5,800);
 sc.add(new THREE.HemisphereLight(0xfff5e8,0x78634e,1.15));
@@ -1321,7 +1321,6 @@ function openCityPass(){const w=WD(),pct=Math.min(100,Math.round(w.xp/(w.level*1
 function openFriends(){const entries=Object.entries(onlineRemote||{}),friends=S.friends||[];let h='<h2>👥 دوستان شهر</h2><p>بازیکنان آنلاین:</p>';if(!entries.length)h+='<div class="row">فعلاً بازیکن دیگری آنلاین نیست.</div>';entries.forEach(([id,p])=>{h+='<div class="row"><span>🧍 '+(p.name||'بازیکن')+'</span><button class="btn" onclick="toggleFriend(\''+id+'\')">'+(friends.includes(id)?'حذف دوست':'افزودن دوست')+'</button></div>'});h+='<small>دوستان روی همین دستگاه ذخیره می‌شوند؛ برای دعوت باید هر دو نفر آنلاین باشند.</small><button class="btn" onclick="closeM()">بستن</button>';modal(h)}
 const menuLifeOld=openCityLife;openCityLife=function(){modal('<h2>🏙️ زندگی در شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 کمد اسکین</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه و مبلمان</button><button class="btn" onclick="closeM()">بستن</button>')}
 
-function loop(ts){
 /* LAND GAME -> GAME LAND + expanded careers */
 document.title='GAME LAND';
 const gameLandLogo=document.getElementById('logo');if(gameLandLogo)gameLandLogo.textContent='🏙️ GAME LAND';
@@ -1492,6 +1491,8 @@ near=function(){
  for(const z of [-150,-75,75,150])road(0,z,430,7);
 })();
 
+function loop(ts){
+
 requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
@@ -1531,7 +1532,7 @@ function replaceOldCityWithNew(){
   if(w>d){for(let q=x-w/2+4;q<x+w/2-2;q+=8)box(3,.025,.16,'#f4dfa0',q,.09,z)}
   else{for(let q=z-d/2+4;q<z+d/2-2;q+=8)box(.16,.025,3,'#f4dfa0',x,.09,q)}};
  const sidewalk=(x,z,w,d)=>{box(w,.18,d,'#d7d2c8',x,.13,z);box(w,.12,.16,'#aaa59a',x,.06,z-d/2);box(w,.12,.16,'#aaa59a',x,.06,z+d/2)};
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(340,240),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,190),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
  [-35,0,35].forEach(z=>road(0,z,270,11));
  [-120,-60,0,60,120].forEach(x=>road(x,0,11,170));
  [-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.5,270,2.4)));
@@ -1701,11 +1702,11 @@ replaceOldCityWithNew();
 
 /* HIGH VISUAL QUALITY PASS — tuned for mobile WebGL */
 (function applyHighVisualQuality(){
- R.setPixelRatio(Math.min(window.devicePixelRatio||1,2.25));
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  R.outputEncoding=THREE.sRGBEncoding;
  R.toneMapping=THREE.ACESFilmicToneMapping;
  R.toneMappingExposure=1.12;
- R.shadowMap.enabled=true;
+ R.shadowMap.enabled=false;
  R.shadowMap.type=THREE.PCFSoftShadowMap;
  R.info.autoReset=true;
  // Improve texture filtering on all currently-created town materials.
