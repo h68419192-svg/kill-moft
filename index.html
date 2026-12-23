@@ -867,7 +867,8 @@ near=function(){
  return landNearBase();
 };
 setTimeout(landDigInit,1200);
-\nfunction near(){if(!P)return null;if(P.sl)return null;if(P.sw)return{l:'⬇️ پایین بیا',f:exitRide};if(DRV)return{l:'🚪 پیاده شو',f:exitCar};if(deck)return{l:'🛗 پایین رفتن',f:exitDeck};const p=P.pos;if(scene=='house'&&JOBS[curH]&&Math.hypot(p.x,p.z+6.5)<3.8)return{l:JOBS[curH].ic+' شروع کار',f:()=>work(curH)};
+
+function near(){if(!P)return null;if(P.sl)return null;if(P.sw)return{l:'⬇️ پایین بیا',f:exitRide};if(DRV)return{l:'🚪 پیاده شو',f:exitCar};if(deck)return{l:'🛗 پایین رفتن',f:exitDeck};const p=P.pos;if(scene=='house'&&JOBS[curH]&&Math.hypot(p.x,p.z+6.5)<3.8)return{l:JOBS[curH].ic+' شروع کار',f:()=>work(curH)};
 if(scene=='house'&&curH=='school'&&Math.hypot(p.x,p.z+7.5)<4.5)return{l:'📚 تدریس',f:teach};
 if(scene=='house'&&curH=='bath'&&Math.hypot(p.x,p.z+1)<6)return{l:'\ud83e\uddfc \u0627\u0633\u062a\u062d\u0645\u0627\u0645',f:takeBath};
 if(scene=='house'&&curH=='gym'&&Math.hypot(p.x,p.z)<4.5)return{l:'🏀 پرتاب توپ',f:shoot};
