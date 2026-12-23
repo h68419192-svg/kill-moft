@@ -1531,7 +1531,7 @@ function replaceOldCityWithNew(){
   if(w>d){for(let q=x-w/2+4;q<x+w/2-2;q+=8)box(3,.025,.16,'#f4dfa0',q,.09,z)}
   else{for(let q=z-d/2+4;q<z+d/2-2;q+=8)box(.16,.025,3,'#f4dfa0',x,.09,q)}};
  const sidewalk=(x,z,w,d)=>{box(w,.18,d,'#d7d2c8',x,.13,z);box(w,.12,.16,'#aaa59a',x,.06,z-d/2);box(w,.12,.16,'#aaa59a',x,.06,z+d/2)};
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,360),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(340,240),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
  [-35,0,35].forEach(z=>road(0,z,270,11));
  [-120,-60,0,60,120].forEach(x=>road(x,0,11,170));
  [-35,0,35].forEach(z=>[-1,1].forEach(k=>sidewalk(0,z+k*7.5,270,2.4)));
