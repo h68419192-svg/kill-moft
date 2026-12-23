@@ -500,8 +500,8 @@ function teach(){modal('<h2>📚 تدریس</h2><p>درس امروز را انت
 function ts(i){TL=LSN[i];TS=0;TQ=0;TC=0;S.job=JK[4];hud();tcard()}
 function tcard(){if(TS>=TL.c.length)return tq();modal('<h3>📖 '+TL.n+' ('+(TS+1)+'/'+TL.c.length+')</h3><p style="font-size:18px">'+TL.c[TS]+'</p><button class="btn p" onclick="TS++;tcard()">ادامهٔ درس</button>')}
 function tq(){if(TQ>=TL.q.length)return tend();const q=TL.q[TQ],st=SN[(TQ*2+TL.n.length)%SN.length];raise(TQ);modal('<h3>✋ '+st+' سوال دارد</h3><p style="font-size:18px">«'+q[0]+'»</p>'+q[1].map((o,i)=>'<button class="btn" style="display:block;width:100%;margin:6px 0" onclick="ta('+i+')">'+o+'</button>').join(''))}
-function ta(i){const q=TL.q[TQ];if(i==q[2]){TC++;S.coins+=8;hud();toast('✅ درست جواب دادی! +۸ سکه')}else toast('❌ جواب درست: '+q[1][q[2]]);TQ++;lower();tq()}
-function tend(){mprog('teach');S.coins+=5;hud();modal('<h2>🎓 کلاس تمام شد</h2><p>به '+TC+' از '+TL.q.length+' سوال درست جواب دادی. پاداش مشارکت: ۵ سکه</p><button class="btn p" onclick="teach()">درس بعدی</button> <button class="btn" onclick="closeM()">بستن</button>')}
+function ta(i){const q=TL.q[TQ];if(i==q[2]){TC++;S.bank=(Number(S.bank)||0)+8;hud();toast('✅ درست جواب دادی! +۸ سکه به حساب بانک')}else toast('❌ جواب درست: '+q[1][q[2]]);TQ++;lower();tq()}
+function tend(){mprog('teach');S.bank=(Number(S.bank)||0)+5;hud();modal('<h2>🎓 کلاس تمام شد</h2><p>به '+TC+' از '+TL.q.length+' سوال درست جواب دادی. پاداش مشارکت: ۵ سکه</p><button class="btn p" onclick="teach()">درس بعدی</button> <button class="btn" onclick="closeM()">بستن</button>')}
 function raise(k){const s=STU[k%STU.length];if(s){s.o.aL.rotation.x=-3;bub(s,'✋ سوال دارم!')}}
 function lower(){STU.forEach(s=>{s.o.aL.rotation.x=0;bub(s,null)})}
 /* park kids, rides, missions */
@@ -780,7 +780,7 @@ function chase(){closeM();if(TH)return;let x=P.pos.x>0?P.pos.x-25:P.pos.x+25;x=M
 function endChase(){if(TH){townG.remove(TH.g);TH=null}chEl.style.display='none'}
 function chaseStep(dt){if(!TH)return;const q=TH;q.t-=dt;q.k-=dt;if(q.k<0){q.k=1.5;q.bias=(Math.random()-.5)*.8}
 const dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz)||1;
-if(d<1.9){mprog('thief');S.coins+=60;applyWorkFatigue();hud();toast('دزد دستگیر شد! +60 سکه 🚔');endChase();return}
+if(d<1.9){mprog('thief');S.bank=(Number(S.bank)||0)+60;applyWorkFatigue();hud();toast('دزد دستگیر شد! +۶۰ سکه به حساب بانک رفت 🚔');endChase();return}
 if(q.t<=0){applyWorkFatigue();hud();toast('دزد فرار کرد 😞');endChase();return}
 const sp2=d<14?5.8:3.5,base=Math.atan2(dz,dx);
 for(const o of [0,.6,-.6,1.2,-1.2,1.9,-1.9]){const a=base+o+q.bias,nx=q.x+Math.cos(a)*sp2*dt,nz=q.z+Math.sin(a)*sp2*dt;if(!blocked(nx,nz,1)){q.x=nx;q.z=nz;q.face=a;break}}
@@ -1220,6 +1220,7 @@ async function connectOnline(){
   channel.on('broadcast',{event:'move'},({payload})=>remoteUpsert(payload));
   channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));channel.on('broadcast',{event:'emote'},({payload})=>receiveBodyEmote(payload));
   channel.on('broadcast',{event:'transfer'},({payload})=>receiveTownTransfer(payload));
+  channel.on('broadcast',{event:'gameland_heal'},({payload})=>{if(payload&&payload.target===onlineId){S.health=Math.min(100,(Number(S.health)||100)+(Number(payload.amount)||30));hud();toast('🩺 پزشک سلامتی‌ات را افزایش داد!')}});
   const timeout=setTimeout(()=>{
    if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور عمومی پاسخ نداد؛ دوباره تلاش کن')}
   },12000);
