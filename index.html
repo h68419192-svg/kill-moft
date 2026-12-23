@@ -66,11 +66,11 @@ body.playing #mainMenu,body.playing #enterTown{display:none!important}
 <canvas id="c"></canvas>
 <div id="mainMenu"><div class="menu-shell">
  <div class="menu-head"><div><div class="menu-title">🏙️ LAND GAME</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
- <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="row" style="background:#ffffff12;border-color:#ffffff30;color:#fff"><span>👤 نام بازیکن: <b id="menuPlayerNameLabel">بازیکن</b></span><button class="btn p" onclick="openPlayerName()">✏️ انتخاب نام</button></div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
+ <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="menu-section">👤 نام بازیکن</div><div style="display:flex;gap:8px;align-items:center"><input id="menuPlayerName" maxlength="18" placeholder="نام دلخواهت را بنویس" autocomplete="off"><button class="btn p" onclick="savePlayerName()">ثبت نام</button></div><div class="menu-sub">نامت همین‌جا در منوی اصلی ذخیره می‌شود.</div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
  
  <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
  <div class="menu-footer"><button class="btn" onclick="openShop()">🛍️ فروشگاه</button></div>
-</div></div><div id="skinStudio"></div><button id="enterTown" onclick="enterOnlineTown()">🏙️ ورود به شهر</button>
+</div></div><div id="skinStudio"></div><div id="hospitalFloors" style="position:fixed;z-index:35;top:76px;right:10px;display:none;gap:5px;flex-direction:column;background:#172b46dd;padding:7px;border-radius:12px"><b style="color:white;font-size:12px">طبقات بیمارستان</b><button class="btn" onclick="switchHospitalFloor(1)">۱</button><button class="btn" onclick="switchHospitalFloor(2)">۲</button><button class="btn" onclick="switchHospitalFloor(3)">۳</button><button class="btn" onclick="switchHospitalFloor(4)">۴</button><button class="btn" onclick="switchHospitalFloor(5)">۵</button></div><button id="enterTown" onclick="enterOnlineTown()">🏙️ ورود به شهر</button>
 <div id="hud"><div style="display:flex;gap:6px"><div class="chip">🪙 <span id="co">0</span></div><div class="chip">💎 <span id="ge">0</span></div><div class="chip" id="jb"></div><div class="chip" id="hp">❤️ 100</div></div>
 <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="openMis()">📋 ماموریت</button><button class="btn" onclick="openWorldSystems()">🌍 جهان</button><button class="btn" onclick="openCityPass()">⭐ پیشرفت</button><button class="btn" onclick="openTownChat()">💬 چت</button><div class="chip" id="onStatus">ورود آزاد</div></div></div>
 <div id="joy"><div id="knob"></div></div>
@@ -93,7 +93,7 @@ const FUR={sofa:['🛋️',80,0],bed:['🛏️',120,0],plant:['🪴',30,0],tv:['
 let S={char:-1,coins:200,gems:5,job:'بیکار',owned:{sofa:1,plant:1},placed:[]};
 try{const t=JSON.parse(localStorage.getItem('cg3')||'null');if(t)S=t}catch(e){}
 S.oc=S.oc||[0,1];const save=()=>{try{localStorage.setItem('cg3',JSON.stringify(S))}catch(e){}};
-let curH='home',curR='',scene='town',busy=false,jx=0,jy=0,keys={},W,H,t0=0,mv=false,P=null,pv=[];
+let curH='home',curR='',scene='town',busy=false,jx=0,jy=0,keys={},W,H,t0=0,mv=false,P=null,pv=[],walkFatigueTimer=0;
 function hud(){$('co').textContent=S.coins;$('ge').textContent=S.gems;$('jb').textContent='شغل: '+S.job;$('hp').textContent='❤️ '+(S.health??100);if(P)look(P,S.job);save()}
 function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
 function modal(h,bt){$('mb').innerHTML=h;$('m').className=bt?'bt':'';$('m').style.display='flex';busy=true}
@@ -475,13 +475,13 @@ for(let i=0;i<9;i++){const o=makeChar({girl:i%2,hair:['#222222','#6b3f1d','#c9a2
 const T=makeChar({girl:1,hair:'#2b1d12',shirt:'#8e6bbf',pants:'#2c3e50',skin:'#f1c09a'});look(T,JK[4]);T.g.position.set(97,0,13);townG.add(T.g);const tl=lbl('👩‍🏫 معلم',3.6);tl.position.set(97,3.8,13);townG.add(tl)})();
 function yardStep(dt){KIDS.forEach(k=>{k.t-=dt;if(k.t<=0){k.tx=85+Math.random()*28;k.tz=10+Math.random()*7;k.t=2+Math.random()*4}const dx=k.tx-k.x,dz=k.tz-k.z,d=Math.hypot(dx,dz);let m=0;if(d>.4){k.x+=dx/d*2.2*dt;k.z+=dz/d*2.2*dt;k.ry=Math.atan2(dx,dz);m=1}const s=m?Math.sin(t0*9+k.x)*.7:0;k.o.lL.rotation.x=s;k.o.lR.rotation.x=-s;k.o.aL.rotation.x=-s;k.o.aR.rotation.x=s;k.o.g.position.set(k.x,0,k.z);k.o.g.rotation.y=k.ry})}
 const STU=[];
-function isJobInt(j){return !!JOBS[j]||j=='school'||j=='gym'}
+let hospitalFloor=1;function switchHospitalFloor(n){hospitalFloor=Math.max(1,Math.min(5,Number(n)||1));if(scene!=='house'||curH!==JK[1])return;P.pos={x:0,z:7.5};rebuild();toast('🏥 طبقه '+hospitalFloor);document.querySelectorAll('#hospitalFloors button').forEach((b,i)=>b.classList.toggle('p',i+1===hospitalFloor))}function recoverHealth(amount,place){const old=Number(S.health)||0;S.health=Math.min(100,old+amount);hud();save();toast('❤️ در '+place+' جانت به '+S.health+'٪ رسید')}function isJobInt(j){return !!JOBS[j]||j=='school'||j=='gym'}
 function jobInterior(j){STU.length=0;const hb=(w,h,d,c,x,y,z)=>bx(w,h,d,c,x,y,z,itemsG),pk=a=>a[Math.floor(Math.random()*a.length)],
 npc=(x,z,job,ry,sit)=>{const o=makeChar({girl:Math.random()<.5?1:0,hair:pk(['#2b1d12','#6b3f1d','#222222','#8a2b1a']),shirt:pk(['#c0392b','#2e86c1','#27ae60','#8e44ad','#566573']),pants:pk(['#2c3e50','#4a4a4a','#1f3a5f']),skin:pk(['#f1c09a','#e0ac82','#c68642','#ffdbac'])});if(job)look(o,job);o.g.position.set(x,sit?-.18:0,z);o.g.rotation.y=ry||0;if(sit)o.lL.rotation.x=o.lR.rotation.x=-1.5;itemsG.add(o.g);return o},
 sign=t=>{const l=lbl(t,9);l.position.set(0,6.3,-9.5);itemsG.add(l)};
 if(JOBS[j]){const l2=lbl(JOBS[j].ic+' شروع کار',4);l2.position.set(0,2.6,-6.5);itemsG.add(l2)}
 if(j==JK[0]){sign('🚓 اداره پلیس');hb(7,1.1,1.4,'#3b5b92',0,.55,-6.2);hb(.9,.6,.1,'#111111',-1.5,1.4,-6.6);hb(3.4,3,.1,'#f2e8c9',-8,3.5,-9.7);for(let i=0;i<9;i++)cy(.05,.05,3.2,'#666666',5+i*.9,1.6,-3,itemsG);hb(8,.1,.1,'#666666',9,3.2,-3);npc(0,-8,JK[0],0);npc(-6,-2,JK[0],2);npc(10,-6,null,0)}
-else if(j==JK[1]){sign('🏥 بیمارستان');[-9,-3,3].forEach(x=>{const f=FB('bed');f.position.set(x,0,-6);itemsG.add(f)});hb(5,1.1,1.2,'#e8eef4',8,.55,-3);hb(1.6,.4,.1,'#e63946',0,4.5,-9.7);hb(.4,1.6,.1,'#e63946',0,4.5,-9.7);npc(8,-4.4,JK[1],0);npc(-9,-5.2,null,0,1)}
+else if(j==JK[1]){sign('🏥 بیمارستان · طبقه '+hospitalFloor);[-9,-3,3].forEach(x=>{const f=FB('bed');f.position.set(x,0,-6);itemsG.add(f)});hb(5,1.1,1.2,'#e8eef4',8,.55,-3);hb(1.6,.4,.1,'#e63946',0,4.5,-9.7);hb(.4,1.6,.1,'#e63946',0,4.5,-9.7);npc(8,-4.4,JK[1],0);npc(-9,-5.2,null,0,1);hb(5,.9,1.2,hospitalFloor%2?'#e8eef4':'#cfe8e8',8,.45,3);hb(2,.25,.15,'#2d8d91',8,1,2.35);if(hospitalFloor===2){sign('🧪 آزمایشگاه');[-6,0,6].forEach(x=>{hb(2,1.5,1,'#d7e5e8',x,.75,1);cy(.35,.35,.8,'#75b9c9',x,1.9,1)})}else if(hospitalFloor===3){sign('🛏️ بخش بستری');[-7,0,7].forEach(x=>{const bed=FB('bed');bed.position.set(x,0,2);itemsG.add(bed)})}else if(hospitalFloor===4){sign('🩺 اتاق پزشکان');[-6,0,6].forEach(x=>hb(2.5,.9,1.2,'#9bb6c5',x,.45,1))}else if(hospitalFloor===5){sign('🌿 تراس استراحت');[-7,0,7].forEach(x=>{cy(.35,.35,1.4,'#8a6b4c',x,.7,1,itemsG);sp(.9,'#5d9b63',x,1.8,1,itemsG)})}}
 else if(j==JK[2]){sign('🍳 رستوران');[[-8,-1],[-3,3],[3,-1],[8,3]].forEach(t=>{cy(1,1,.1,'#c9a26b',t[0],.9,t[1],itemsG);cy(.1,.1,.9,'#444444',t[0],.45,t[1],itemsG);[[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].forEach(o=>hb(.7,.1,.7,'#8a5a2b',t[0]+o[0],.55,t[1]+o[1]))});hb(10,1.2,1.4,'#b0b5ba',-4,.6,-7.2);hb(2,.2,1.2,'#222222',-6,1.3,-7.2);npc(-4,-8.6,JK[2],0);npc(-9.4,-1,null,Math.PI/2,1);npc(3,.4,null,Math.PI,1)}
 else if(j==JK[3]){sign('💼 شرکت');[-8,-3,3,8].forEach(x=>[-3,2].forEach(z=>{hb(2.4,.9,1.2,'#8a6e4b',x,.45,z);hb(.9,.6,.1,'#111111',x,1.25,z-.3);if(Math.random()<.7)npc(x,z+1,JK[3],Math.PI,1)}));hb(5,1.1,1.2,'#d9d9d9',0,.55,-8)}
 else if(j==JK[5]){sign('🚒 آتش‌نشانی');hb(7,2.2,3,'#d62828',-5,1.6,-5.5);hb(2,1.7,3,'#c61f1f',-.8,1.35,-5.5);hb(6,.2,.4,'#cccccc',-5,2.85,-5.5);[-7.5,-2.5].forEach(x=>[-4.2,-6.8].forEach(z=>{cy(.55,.55,.4,'#111111',x,.55,z,itemsG).rotation.x=Math.PI/2}));cy(.1,.1,6,'#aaaaaa',8,3,-5,itemsG);npc(4,-3,JK[5],0);npc(-9,-1,JK[5],1)}
@@ -829,7 +829,7 @@ const je=e=>{if(e.pointerId==jid){jid=null;jx=jy=0;K.style.left=K.style.top='35p
 J.addEventListener('pointerup',je);J.addEventListener('pointercancel',je);
 addEventListener('keydown',e=>keys[e.key]=1);addEventListener('keyup',e=>keys[e.key]=0);
 /* game logic */
-function setScene(s,id){scene=s;if(id)curH=id;const h=s=='house';townG.visible=!h;houseG.visible=h;hl.visible=h;sc.background=h?new THREE.Color(0x3a2f45):SKY;sc.fog=h?null:new THREE.Fog(0xcfe6f5,220,560);
+function setScene(s,id){scene=s;if(id)curH=id;const h=s=='house';const hf=$('hospitalFloors');if(hf)hf.style.display=h&&curH===JK[1]?'flex':'none';townG.visible=!h;houseG.visible=h;hl.visible=h;sc.background=h?new THREE.Color(0x3a2f45):SKY;sc.fog=h?null:new THREE.Fog(0xcfe6f5,220,560);
 sun.intensity=h?.6:1.1;if(h){rebuild();houseG.add(P.g);P.pos={x:0,z:7.5}}else{townG.add(P.g);if(curH=='bath')P.pos={x:BATH.x,z:BATH.dz-1.5};else{const b=B.find(q=>q.id==curH)||B[0];P.pos={x:b.dx,z:b.dz}}}}
 
 /* LAND GAME: physical treasure digging */
@@ -868,7 +868,7 @@ near=function(){
 };
 setTimeout(landDigInit,1200);
 
-function near(){if(!P)return null;if(P.sl)return null;if(P.sw)return{l:'⬇️ پایین بیا',f:exitRide};if(DRV)return{l:'🚪 پیاده شو',f:exitCar};if(deck)return{l:'🛗 پایین رفتن',f:exitDeck};const p=P.pos;if(scene=='house'&&JOBS[curH]&&Math.hypot(p.x,p.z+6.5)<3.8)return{l:JOBS[curH].ic+' شروع کار',f:()=>work(curH)};
+function near(){if(!P)return null;if(P.sl)return null;if(P.sw)return{l:'⬇️ پایین بیا',f:exitRide};if(DRV)return{l:'🚪 پیاده شو',f:exitCar};if(deck)return{l:'🛗 پایین رفتن',f:exitDeck};const p=P.pos;if(scene=='house'&&curH===JK[1]&&Math.hypot(p.x-8,p.z-3)<3.5)return{l:'🩺 درمان و بازیابی جان',f:()=>recoverHealth(55,'بیمارستان')};if(scene=='house'&&curH===JK[2]&&Math.hypot(p.x-8,p.z-3)<3.5)return{l:'🍽️ غذا خوردن و بازیابی جان',f:()=>recoverHealth(30,'رستوران')};if(scene=='house'&&JOBS[curH]&&Math.hypot(p.x,p.z+6.5)<3.8)return{l:JOBS[curH].ic+' شروع کار',f:()=>work(curH)};
 if(scene=='house'&&curH=='school'&&Math.hypot(p.x,p.z+7.5)<4.5)return{l:'📚 تدریس',f:teach};
 if(scene=='house'&&curH=='bath'&&Math.hypot(p.x,p.z+1)<6)return{l:'\ud83e\uddfc \u0627\u0633\u062a\u062d\u0645\u0627\u0645',f:takeBath};
 if(scene=='house'&&curH=='gym'&&Math.hypot(p.x,p.z)<4.5)return{l:'🏀 پرتاب توپ',f:shoot};
@@ -942,10 +942,10 @@ function renderMainMenu(){
  if(S.char<0||!S.oc.includes(S.char))S.char=S.oc.includes(0)?0:(S.oc[0]??-1);
  grid.innerHTML=CH.map((c,i)=>skinCard(i)).join('');
  $('menuCoins').textContent=S.coins;$('menuGems').textContent=S.gems;
- const nl=$('menuPlayerNameLabel');if(nl)nl.textContent=S.playerName||CH[S.char].n;
+ const ni=$('menuPlayerName');if(ni&&document.activeElement!==ni)ni.value=S.playerName||'';const nl=$('menuPlayerNameLabel');if(nl)nl.textContent=S.playerName||CH[S.char].n;
 }
 function openPlayerName(){modal('<h2>👤 انتخاب نام بازیکن</h2><p>نامی که بالای شخصیتت نمایش داده می‌شود.</p><input id="playerNameInput" maxlength="18" placeholder="نام دلخواهت" style="box-sizing:border-box;width:100%;padding:12px;border-radius:12px;border:2px solid var(--ln);font:16px Tahoma"/><p><small>'+(S.nameFreeUsed?'هزینه تغییر نام: 🪙 ۵۰ سکه':'اولین انتخاب نام رایگان است')+'</small></p><button class="btn p" onclick="savePlayerName()">ثبت نام</button> <button class="btn" onclick="closeM()">انصراف</button>');const e=$('playerNameInput');if(e)e.value=S.playerName||CH[Math.max(0,S.char)].n;}
-function savePlayerName(){const e=$('playerNameInput');const name=String(e?.value||'').trim().replace(/[<>]/g,'').slice(0,18);if(name.length<2)return toast('نام باید حداقل ۲ حرف باشد');if(name===(S.playerName||'')){closeM();return toast('این نام از قبل انتخاب شده است')}if(S.nameFreeUsed){if(S.coins<50)return toast('برای تغییر نام ۵۰ سکه لازم داری');S.coins-=50}else S.nameFreeUsed=true;S.playerName=name;save();renderMainMenu();hud();if(onlineReady&&onlineChannel){onlineName=name;onlineChannel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv});onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}})}closeM();toast('نام بازیکن ذخیره شد')}
+function savePlayerName(){const e=$('menuPlayerName')||$('playerNameInput');const name=String(e?.value||'').trim().replace(/[<>]/g,'').slice(0,18);if(name.length<2)return toast('نام باید حداقل ۲ حرف باشد');if(name===(S.playerName||'')){closeM();return toast('این نام از قبل انتخاب شده است')}if(S.nameFreeUsed){if(S.coins<50)return toast('برای تغییر نام ۵۰ سکه لازم داری');S.coins-=50}else S.nameFreeUsed=true;S.playerName=name;save();renderMainMenu();hud();if(onlineReady&&onlineChannel){onlineName=name;onlineChannel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv});onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}})}closeM();toast('نام بازیکن ذخیره شد')}
 function showMainMenu(message){
  document.body.classList.remove('playing');
  $('mainMenu').style.display='flex';$('enterTown').style.display='block';
@@ -1305,7 +1305,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
-const s=mv?Math.sin(t0*13)*.75:0;P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;jumpPose(dt);
+if(mv){walkFatigueTimer+=dt;if(walkFatigueTimer>=20){walkFatigueTimer-=20;S.health=Math.max(0,(Number(S.health)||0)-5);save()}}$('hp').textContent='❤️ '+Math.round(Number(S.health)||0);const s=mv?Math.sin(t0*13)*.75:0;P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;jumpPose(dt);
 P.g.position.set(P.pos.x,(deck?48:0)+(P.jy||0)+(mv&&!P.jmp?Math.abs(Math.sin(t0*13))*.12:0),P.pos.z);P.g.rotation.y=P.ry;
 onlineStep();updatePlayerBubble(P.g);
 sun.position.set(P.pos.x+18,30,P.pos.z+14);
@@ -1351,7 +1351,7 @@ function replaceOldCityWithNew(){
  B.forEach((b,i)=>{
   const g=new THREE.Group();city.add(g);g.position.set(b.x,0,b.z);
   const isHome=b.id==='home'||b.id.startsWith('village');
-  const w=isHome?10:13,d=isHome?8:10,h=isHome?4.3:8.5;
+  const isHospital=b.id==='دکتر',w=isHome?10:13,d=isHome?8:10,h=isHome?4.3:(isHospital?22:8.5);
   const wall=palette[i%palette.length],front=b.f;
   box(w,h,d,isHome?'#f3e7d4':'#e9e4dc',b.x,h/2,b.z);
   box(w+.5,.28,d+.5,isHome?'#b9a58b':'#9a9da4',b.x,.14,b.z);
@@ -1366,7 +1366,7 @@ function replaceOldCityWithNew(){
    box(w+.5,.55,d+.5,wall,b.x,h+.22,b.z);
    box(w*.72,1.2,.3,'#f0c77b',b.x,h+.95,b.z+front*(d/2+.18));
    box(2.1,2.8,.24,'#704d39',b.x,1.4,b.z+front*(d/2+.16));
-   for(let floor=0;floor<2;floor++)for(let col=-1;col<=1;col++){
+   for(let floor=0;floor<(isHospital?5:2);floor++)for(let col=-1;col<=1;col++){
     box(2.05,1.7,.16,'#6fa5bd',b.x+col*3.6,3.3+floor*3,b.z+front*(d/2+.14));
     box(2.2,.12,.22,'#f8e9d1',b.x+col*3.6,4.2+floor*3,b.z+front*(d/2+.15));
    }
