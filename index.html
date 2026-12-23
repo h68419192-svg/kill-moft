@@ -66,7 +66,7 @@ body.playing #mainMenu,body.playing #enterTown{display:none!important}
 <canvas id="c"></canvas>
 <div id="mainMenu"><div class="menu-shell">
  <div class="menu-head"><div><div class="menu-title">🏙️ LAND GAME</div><div class="menu-sub">شخصیتت را انتخاب کن و وارد شهر آنلاین شو</div></div><div class="menu-wallet"><span>🪙 <b id="menuCoins">0</b></span><span>💎 <b id="menuGems">0</b></span></div></div>
- <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
+ <div class="menu-section">شخصیت فعلی: <span id="menuSelectedSkin">—</span></div><div class="row" style="background:#ffffff12;border-color:#ffffff30;color:#fff"><span>👤 نام بازیکن: <b id="menuPlayerNameLabel">بازیکن</b></span><button class="btn p" onclick="openPlayerName()">✏️ انتخاب نام</button></div><div class="menu-footer"><button class="btn p" onclick="openSkinStudio()">👕 اسکین‌ها</button></div><div id="skinGrid" style="display:none"></div>
  
  <div id="menuMessage" class="menu-sub" style="min-height:18px;color:#ffd18d"></div>
  <div class="menu-footer"><button class="btn" onclick="openShop()">🛍️ فروشگاه</button></div>
@@ -942,8 +942,10 @@ function renderMainMenu(){
  if(S.char<0||!S.oc.includes(S.char))S.char=S.oc.includes(0)?0:(S.oc[0]??-1);
  grid.innerHTML=CH.map((c,i)=>skinCard(i)).join('');
  $('menuCoins').textContent=S.coins;$('menuGems').textContent=S.gems;
- const nm=$('menuPlayerName');if(nm&&!nm.value&&S.char>=0)nm.value=CH[S.char].n;
+ const nl=$('menuPlayerNameLabel');if(nl)nl.textContent=S.playerName||CH[S.char].n;
 }
+function openPlayerName(){modal('<h2>👤 انتخاب نام بازیکن</h2><p>نامی که بالای شخصیتت نمایش داده می‌شود.</p><input id="playerNameInput" maxlength="18" placeholder="نام دلخواهت" style="box-sizing:border-box;width:100%;padding:12px;border-radius:12px;border:2px solid var(--ln);font:16px Tahoma"/><p><small>'+(S.nameFreeUsed?'هزینه تغییر نام: 🪙 ۵۰ سکه':'اولین انتخاب نام رایگان است')+'</small></p><button class="btn p" onclick="savePlayerName()">ثبت نام</button> <button class="btn" onclick="closeM()">انصراف</button>');const e=$('playerNameInput');if(e)e.value=S.playerName||CH[Math.max(0,S.char)].n;}
+function savePlayerName(){const e=$('playerNameInput');const name=String(e?.value||'').trim().replace(/[<>]/g,'').slice(0,18);if(name.length<2)return toast('نام باید حداقل ۲ حرف باشد');if(name===(S.playerName||'')){closeM();return toast('این نام از قبل انتخاب شده است')}if(S.nameFreeUsed){if(S.coins<50)return toast('برای تغییر نام ۵۰ سکه لازم داری');S.coins-=50}else S.nameFreeUsed=true;S.playerName=name;save();renderMainMenu();hud();if(onlineReady&&onlineChannel){onlineName=name;onlineChannel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv});onlineChannel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv}})}closeM();toast('نام بازیکن ذخیره شد')}
 function showMainMenu(message){
  document.body.classList.remove('playing');
  $('mainMenu').style.display='flex';$('enterTown').style.display='block';
@@ -1187,9 +1189,9 @@ async function sendTownChat(){
 function remoteUpsert(d){
  if(!d||!d.id||d.id===onlineId||!Number.isFinite(Number(d.x))||!Number.isFinite(Number(d.z)))return;
  let r=onlineRemote[d.id];
- if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv},last:Date.now(),phase:Math.random()*6.28};}
+ if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,nameTag:tag,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv},last:Date.now(),phase:Math.random()*6.28};}
  if(pendingPlayerBubbles[d.id]){showPlayerBubble(r.g,pendingPlayerBubbles[d.id]);delete pendingPlayerBubbles[d.id]}
- r.code=String(d.code||r.code||'');r.name=String(d.name||r.name||'بازیکن');r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv};r.last=Date.now();
+ r.code=String(d.code||r.code||'');const nextName=String(d.name||r.name||'بازیکن').slice(0,18);if(r.name!==nextName&&r.nameTag){r.g.remove(r.nameTag);r.nameTag=lbl(nextName,5);r.nameTag.position.set(0,3.8,0);r.g.add(r.nameTag)}r.name=nextName;r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv};r.last=Date.now();
 }
 function remoteSync(){
  if(!onlineChannel)return;
@@ -1200,7 +1202,7 @@ function remoteSync(){
 async function connectOnline(){
  if(!window.supabase||!window.supabase.createClient){toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
  const room='public';
- const name=String($('menuPlayerName')?.value||CH[S.char>=0?S.char:0].n).trim().slice(0,18);
+ const name=String(S.playerName||CH[S.char>=0?S.char:0].n).trim().slice(0,18);
  if(name.length<2){toast('نام بازیکن حداقل ۲ حرف باشد');return}
  if(!P){toast('اول شخصیتت را انتخاب کن');return}
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
