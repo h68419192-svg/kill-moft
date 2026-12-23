@@ -1213,7 +1213,7 @@ function remoteSync(){
  Object.values(state).forEach(arr=>(arr||[]).forEach(d=>{if(d&&d.id&&d.id!==onlineId){alive[d.id]=true;remoteUpsert(d)}}));
  Object.keys(onlineRemote).forEach(id=>{if(!alive[id]){townG.remove(onlineRemote[id].g);delete onlineRemote[id]}});
 }
-async async function connectOnline(){
+async function connectOnline(){
  if(!window.supabase||!window.supabase.createClient){toast('سرویس آنلاین بارگذاری نشد؛ اینترنت را بررسی کن');return}
  const room='public';
  const name=String(S.playerName||CH[S.char>=0?S.char:0].n).trim().slice(0,18);
