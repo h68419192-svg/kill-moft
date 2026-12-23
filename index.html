@@ -1217,7 +1217,7 @@ async function connectOnline(){
   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
   onlineId='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
   onlineCode='';
-  const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
+  const channel=onlineClient.channel('shahr-town-'+room,{config:{broadcast:{self:false},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
   channel.on('presence',{event:'join'},remoteSync);
@@ -1229,7 +1229,7 @@ async function connectOnline(){
   const timeout=setTimeout(()=>{
    if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور عمومی پاسخ نداد؛ دوباره تلاش کن')}
   },12000);
-  channel.subscribe(async status=>{
+  channel.subscribe(async (status,err)=>{
    if(onlineChannel!==channel)return;
    if(status==='SUBSCRIBED'){
     try{
@@ -1241,7 +1241,7 @@ async function connectOnline(){
      remoteSync();toast('به سرور عمومی شهر وصل شدی');
     }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e)}
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-    onlineReady=false;clearTimeout(timeout);onlineStatus('اتصال قطع شد');showMainMenu('اتصال قطع شد؛ برای ادامه دوباره وارد شهر آنلاین شو.');toast('اتصال آنلاین برقرار نشد: '+status)
+    onlineReady=false;clearTimeout(timeout);onlineStatus('اتصال قطع شد');const detail=String(err?.message||err?.code||status);showMainMenu('اتصال سرور ناموفق بود: '+detail);toast('خطای سرور: '+detail);console.error('Supabase realtime error',status,err)
    }
   });
   onlineStatus('در حال اتصال به سرور عمومی...');
