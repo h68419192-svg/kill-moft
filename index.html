@@ -92,24 +92,7 @@ B.push({id:'bank',x:40,z:-14,c:'#d9d4c7',l:'🏦 بانک',f:1});
 const FUR={sofa:['🛋️',80,0],bed:['🛏️',120,0],plant:['🪴',30,0],tv:['📺',150,0],lamp:['💡',40,0],piano:['🎹',300,0],tree:['🎄',0,3],castle:['🏰',0,8]};
 let S={char:-1,coins:200,gems:5,job:'بیکار',owned:{sofa:1,plant:1},placed:[]};
 try{const t=JSON.parse(localStorage.getItem('cg3')||'null');if(t)S=t}catch(e){}
-S.oc=S.oc||[0,1];
-let cloudProfileReady=false,cloudSaveTimer=null,cloudSaveBusy=false,cloudSaveAgain=false,cloudHeartbeat=null;
-function scheduleCloudSave(){
- if(!cloudProfileReady||!onlineClient||!onlineClient.auth)return;
- clearTimeout(cloudSaveTimer);
- cloudSaveTimer=setTimeout(async()=>{
-  if(cloudSaveBusy){cloudSaveAgain=true;return}
-  cloudSaveBusy=true;
-  try{
-   const state=JSON.parse(JSON.stringify(S));
-   if(state.world&&state.world._t!==undefined)delete state.world._t;
-   const {error}=await onlineClient.rpc('save_land_game_state',{p_coins:Math.max(0,Math.floor(Number(S.coins)||0)),p_gems:Math.max(0,Math.floor(Number(S.gems)||0)),p_state:state});
-   if(error)throw error;
-  }catch(e){console.warn('Cloud save failed:',e);onlineStatus('ذخیره ابری ناموفق');}
-  finally{cloudSaveBusy=false;if(cloudSaveAgain){cloudSaveAgain=false;scheduleCloudSave()}}
- },1800);
-}
-const save=()=>{try{localStorage.setItem('cg3',JSON.stringify(S))}catch(e){}scheduleCloudSave()};
+S.oc=S.oc||[0,1];const save=()=>{try{localStorage.setItem('cg3',JSON.stringify(S))}catch(e){}};
 let curH='home',curR='',scene='town',busy=false,jx=0,jy=0,keys={},W,H,t0=0,mv=false,P=null,pv=[];
 function hud(){$('co').textContent=S.coins;$('ge').textContent=S.gems;$('jb').textContent='شغل: '+S.job;$('hp').textContent='❤️ '+(S.health??100);if(P)look(P,S.job);save()}
 function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
@@ -1225,39 +1208,17 @@ async function connectOnline(){
  if(onlineChannel){try{await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineReady=false;onlineRoom=room;onlineName=name;closeM();
  try{
+  // Public guest multiplayer: no sign-up, anonymous auth, or permanent identity required.
   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
-  let {data:{session}}=await onlineClient.auth.getSession();
-  if(!session){const auth=await onlineClient.auth.signInAnonymously();if(auth.error)throw auth.error;session=auth.data.session}
-  if(!session||!session.user)throw new Error('حساب مهمان ساخته نشد');
-  onlineId=session.user.id;
-  const profile=await onlineClient.rpc('create_game_profile',{p_username:name});
-  if(profile.error)throw profile.error;
-  const townProfile=await onlineClient.from('town_player_profiles').select('player_code').eq('user_id',onlineId).single();
-  if(townProfile.error)throw townProfile.error;
-  onlineCode=String(townProfile.data.player_code||'');
-  const loaded=await onlineClient.rpc('load_land_game_state');
-  if(loaded.error)throw loaded.error;
-  const cloud=loaded.data||{};
-  if(cloud.game_state&&typeof cloud.game_state==='object'){
-   const local=S,hasCloudState=Object.keys(cloud.game_state).length>0;
-   if(hasCloudState){S=Object.assign({},local,cloud.game_state);S.coins=Number(cloud.coins)||0;S.gems=Number(cloud.gems)||0;}
-   else{S=local;S.coins=Math.max(Number(local.coins)||0,Number(cloud.coins)||0);S.gems=Math.max(Number(local.gems)||0,Number(cloud.gems)||0);}
-   S.oc=Array.isArray(S.oc)?S.oc:[0,1];
-   if(S.char<0||!S.oc.includes(S.char))S.char=0;
-   if(P&&S.char!==local.char){const pos={x:P.pos.x,z:P.pos.z,ry:P.ry};if(P.g.parent)P.g.parent.remove(P.g);spawn(S.char);P.pos={x:pos.x,z:pos.z};P.ry=pos.ry}
-  }else{S.coins=Number(profile.data?.[0]?.coins)||S.coins;S.gems=Number(profile.data?.[0]?.gems)||S.gems}
-  cloudProfileReady=true;hud();scheduleCloudSave();
-  const joined=await onlineClient.rpc('join_land_game_server',{p_server_id:1});
-  if(joined.error)throw joined.error;
-  if(!joined.data||!joined.data[0]?.joined)throw new Error('ظرفیت سرور تکمیل است');
-  const channel=onlineClient.channel('land-game-server-1',{config:{private:true,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
+  onlineId='guest-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  onlineCode='';
+  const channel=onlineClient.channel('shahr-town-'+room,{config:{private:false,broadcast:{self:false,ack:true},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
   channel.on('presence',{event:'join'},remoteSync);
   channel.on('presence',{event:'leave'},remoteSync);
   channel.on('broadcast',{event:'move'},({payload})=>remoteUpsert(payload));
-  channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));
-  channel.on('broadcast',{event:'emote'},({payload})=>{const q=onlineRemote[payload?.id];if(q&&q.o)startCharacterEmote(q.o,payload.name);});
+  channel.on('broadcast',{event:'chat'},({payload})=>receiveTownChat(payload));channel.on('broadcast',{event:'emote'},({payload})=>receiveBodyEmote(payload));
   channel.on('broadcast',{event:'transfer'},({payload})=>receiveTownTransfer(payload));
   const timeout=setTimeout(()=>{
    if(onlineChannel===channel&&!onlineReady){onlineStatus('اتصال کامل نشد');toast('سرور عمومی پاسخ نداد؛ دوباره تلاش کن')}
@@ -1269,8 +1230,6 @@ async function connectOnline(){
      const tracked=await channel.track({id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false});
      if(tracked!=='ok')throw new Error('Presence track: '+tracked);
      onlineReady=true;clearTimeout(timeout);onlineStatus('سرور عمومی: آنلاین');document.body.classList.add('playing');$('mainMenu').style.display='none';hud();
-     if(cloudHeartbeat)clearInterval(cloudHeartbeat);
-     cloudHeartbeat=setInterval(async()=>{try{const hb=await onlineClient.rpc('heartbeat_land_game_server');if(hb.error||hb.data!==true)throw hb.error||new Error('heartbeat expired')}catch(e){onlineReady=false;onlineStatus('اتصال سرور قطع شد');console.warn(e)}},15000);
      const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
      remoteSync();toast('به سرور عمومی شهر وصل شدی');
@@ -1284,9 +1243,7 @@ async function connectOnline(){
 }
 async function closeOnline(){
  onlineReady=false;
- if(cloudHeartbeat){clearInterval(cloudHeartbeat);cloudHeartbeat=null}
- if(cloudProfileReady){try{await onlineClient.rpc('save_land_game_state',{p_coins:Math.max(0,Math.floor(Number(S.coins)||0)),p_gems:Math.max(0,Math.floor(Number(S.gems)||0)),p_state:S})}catch(e){console.warn('Final cloud save failed',e)}}
- if(onlineChannel){try{await onlineChannel.untrack();await onlineClient.removeChannel(onlineChannel);await onlineClient.rpc('leave_land_game_server')}catch(e){}}
+ if(onlineChannel){try{await onlineChannel.untrack();await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineChannel=null;onlineRoom='';onlineStatus('آفلاین');
  Object.keys(onlineRemote).forEach(id=>townG.remove(onlineRemote[id].g));onlineRemote={};closeM();toast('از شهر آنلاین خارج شدی')
 }
@@ -1301,9 +1258,8 @@ function onlineStep(){
   const t=r.target,k=.22;r.g.position.x+=(t.x-r.g.position.x)*k;r.g.position.z+=(t.z-r.g.position.z)*k;
   const a=Math.atan2(Math.sin(t.ry-r.g.rotation.y),Math.cos(t.ry-r.g.rotation.y));r.g.rotation.y+=a*k;
   const walking=!!t.mv,phase=t0*11+r.phase,swing=walking?Math.sin(phase)*.72:0;
-  if(r.o&&!r.o.emote){r.o.lL.rotation.x=swing;r.o.lR.rotation.x=-swing;r.o.aL.rotation.x=-swing;r.o.aR.rotation.x=swing;}
-  if(r.o&&r.o.emote)animateCharacterEmote(r.o,.016);
-  else r.g.position.y=walking?Math.abs(Math.sin(phase*2))*.09:0;
+  if(r.o){r.o.lL.rotation.x=swing;r.o.lR.rotation.x=-swing;r.o.aL.rotation.x=-swing;r.o.aR.rotation.x=swing;poseBodyEmote(r.o,performance.now());}
+  r.g.position.y=walking?Math.abs(Math.sin(phase*2))*.09:0;
  });
 }
 
@@ -1320,26 +1276,8 @@ const menuBuyBase=buyCh;buyCh=function(i){menuBuyBase(i);if($('skinStudio')?.sty
 function openFriends(){const online=Object.values(onlineRemote||{}),f=S.friends||[];let h='<h2>👥 دوستان شهر</h2><p>بازیکنان آنلاین سرور:</p>';if(!online.length)h+='<div class="row">فعلاً بازیکن دیگری آنلاین نیست.</div>';online.forEach(p=>{const id=p.id||'';h+='<div class="row"><span>🧍 '+(p.name||'بازیکن')+'</span><button class="btn" onclick="toggleFriend(\''+id+'\')">'+(f.includes(id)?'حذف دوست':'افزودن دوست')+'</button></div>'});h+='<h3>دوستان ذخیره‌شده</h3>'+f.map(x=>'<div class="row">'+x.slice(0,16)+' · ذخیره‌شده</div>').join('')+'<small>فهرست دوستان روی همین دستگاه ذخیره می‌شود.</small><button class="btn" onclick="closeM()">بستن</button>';modal(h)}
 function toggleFriend(id){if(!id)return;S.friends=S.friends||[];S.friends=S.friends.includes(id)?S.friends.filter(x=>x!==id):[...S.friends,id];save();openFriends()}
 function openLeaderboard(){const a=[{name:'تو',level:WD().level,xp:WD().xp},...Object.values(onlineRemote||{}).map(p=>({name:p.name||'بازیکن',level:+p.level||1,xp:+p.xp||0}))];a.sort((x,y)=>y.level-x.level||y.xp-x.xp);modal('<h2>🏆 برترین‌های آنلاین</h2>'+a.map((p,i)=>'<div class="row"><b>#'+(i+1)+' '+p.name+'</b><span>سطح '+p.level+' · '+p.xp+' XP</span></div>').join('')+'<small>این رتبه‌بندی بازیکنان حاضر در سرور است؛ رتبه دائمی جهانی به ذخیره‌سازی سرور نیاز دارد.</small><button class="btn" onclick="closeM()">بستن</button>')}
-function openEmotes(){const a=[['👋','سلام'],['💃','رقص'],['🙌','هورا'],['👏','دست زدن'],['🧘','نشستن'],['😂','خنده']];modal('<h2>🎭 حرکات شخصیت</h2><p>هر حرکت ۵ ثانیه روی بدن شخصیت اجرا می‌شود.</p><div class="cards">'+a.map(x=>'<button class="card" onclick="playCityEmote(\''+x[0]+'\',\''+x[1]+'\')">'+x[0]+'<small>'+x[1]+'</small></button>').join('')+'</div><button class="btn" onclick="closeM()">بستن</button>')}
-const CITY_EMOTES=['سلام','رقص','هورا','دست زدن','نشستن','خنده'];
-function startCharacterEmote(o,name){
- if(!o||!CITY_EMOTES.includes(name))return;
- o.emote={name,elapsed:0,duration:5};
-}
-function animateCharacterEmote(o,dt){
- if(!o||!o.emote)return;
- const e=o.emote;e.elapsed+=dt;const t=e.elapsed,fade=Math.min(1,t*5,Math.max(0,(e.duration-t)*5)),s=Math.sin(t* Math.PI*4);
- const L=o.aL,R=o.aR,LL=o.lL,LR=o.lR,B=o.body;
- L.rotation.set(0,0,0);R.rotation.set(0,0,0);LL.rotation.set(0,0,0);LR.rotation.set(0,0,0);B.rotation.set(0,0,0);B.position.y=1.48;
- if(e.name==='سلام'){R.rotation.z=2.35+s*.38;R.rotation.x=-.25+Math.sin(t*12)*.18;B.rotation.y=Math.sin(t*5)*.05}
- else if(e.name==='رقص'){L.rotation.z=1.9+Math.sin(t*8)*.55;R.rotation.z=-1.9-Math.sin(t*8+1)*.55;L.rotation.x=Math.sin(t*8)*.35;R.rotation.x=-Math.sin(t*8)*.35;LL.rotation.x=Math.sin(t*8)*.72;LR.rotation.x=-Math.sin(t*8)*.72;B.rotation.z=Math.sin(t*8)*.14;B.rotation.y=Math.sin(t*4)*.22;B.position.y=1.48+Math.abs(Math.sin(t*8))*.13}
- else if(e.name==='هورا'){L.rotation.z=2.8+Math.sin(t*7)*.12;R.rotation.z=-2.8-Math.sin(t*7)*.12;B.rotation.x=-.08}
- else if(e.name==='دست زدن'){L.rotation.z=1.15+Math.sin(t*14)*.16;R.rotation.z=-1.15-Math.sin(t*14)*.16;L.rotation.x=-.7;R.rotation.x=-.7;B.rotation.x=Math.sin(t*14)*.035}
- else if(e.name==='نشستن'){B.position.y=1.05;B.rotation.x=-.22;LL.rotation.x=-1.05;LR.rotation.x=-1.05;L.rotation.z=.35;R.rotation.z=-.35;B.position.y=.92}
- else if(e.name==='خنده'){B.rotation.z=Math.sin(t*15)*.09;B.rotation.x=-.18+Math.sin(t*15)*.04;R.rotation.z=-1.55;L.rotation.z=.25;R.rotation.x=-.8;L.rotation.x=-.45}
- if(t>=e.duration){o.emote=null;B.position.y=1.48;B.rotation.set(0,0,0);L.rotation.set(0,0,0);R.rotation.set(0,0,0);LL.rotation.set(0,0,0);LR.rotation.set(0,0,0)}
-}
-function playCityEmote(icon,name){if(!P)return;startCharacterEmote(P,name);if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}});closeM()}
+function openEmotes(){const a=[['👋','سلام'],['💃','رقص'],['🙌','هورا'],['👏','دست زدن'],['🧘','نشستن'],['😂','خنده']];modal('<h2>🎭 حرکات شخصیت</h2><div class="cards">'+a.map(x=>'<button class="card" onclick="playCityEmote(\''+x[0]+'\',\''+x[1]+'\')">'+x[0]+'<small>'+x[1]+'</small></button>').join('')+'</div><button class="btn" onclick="closeM()">بستن</button>')}
+function playCityEmote(icon,name){if(!P)return;showPlayerBubble(P.g,icon+' '+name);if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}});closeM()}
 function openCityWeather(){modal('<h2>🌦️ آب‌وهوای شهر</h2>'+['آفتابی','بارانی','ابری','مه‌آلود'].map((x,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+x+'</button>').join(' ')+'<button class="btn" onclick="closeM()">بستن</button>')}
 function setCityWeather(i){const v=['آفتابی','بارانی','ابری','مه‌آلود'][i];WD().weather=v;if(sc.fog){sc.fog.near=v==='مه‌آلود'?35:v==='بارانی'?90:170;sc.fog.far=v==='مه‌آلود'?180:v==='بارانی'?380:650}if(sun)sun.intensity=v==='ابری'||v==='بارانی'?.55:1.15;let fx=$('weatherFx');if(fx)fx.remove();if(v==='بارانی'){fx=document.createElement('div');fx.id='weatherFx';fx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.25;background:repeating-linear-gradient(105deg,transparent 0 18px,#fff 19px,#fff 20px,transparent 21px 34px)';document.body.appendChild(fx)}save();openCityWeather()}
 function openCityLife(){modal('<h2>🏙️ زندگی اجتماعی شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 اسکین‌ها</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات شخصیت</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه</button><button class="btn" onclick="closeM()">بستن</button>')}
@@ -1350,11 +1288,30 @@ function updateWeeklyJobs(j){S.career=S.career||{};const c=S.career[j]||(S.caree
 function openWeeklyEvent(){const w=ensureCityWeek(),ok=w.work>=2&&w.visit>=3&&w.emote>=2;modal('<h2>🎪 رویداد هفتگی شهر</h2><div class="row">۲ شیفت کاری <b>'+Math.min(w.work,2)+'/2</b></div><div class="row">۳ بازدید از مکان‌ها <b>'+Math.min(w.visit,3)+'/3</b></div><div class="row">۲ حرکت شخصیت <b>'+Math.min(w.emote,2)+'/2</b></div><button class="btn p" '+(!ok||w.claimed?'disabled':'')+' onclick="claimCityWeek()">دریافت جایزه ۲۵۰ سکه</button><button class="btn" onclick="closeM()">بستن</button>')}
 function claimCityWeek(){const w=ensureCityWeek();if(w.work<2||w.visit<3||w.emote<2)return toast('چالش هنوز کامل نشده');if(w.claimed)return toast('جایزه را قبلاً گرفتی');w.claimed=true;S.coins+=250;WD().rep+=8;wxp(100);hud();openWeeklyEvent()}
 const oldNearCity=near;near=function(){const n=oldNearCity();if(n)return n;if(P&&scene==='town'&&Math.hypot(P.pos.x,P.pos.z)<8)return{l:'🎭 حرکات شخصیت',f:openEmotes};return null};
-if(typeof onlineChannel!=='undefined'&&onlineChannel)onlineChannel.on('broadcast',{event:'emote'},({payload})=>{const q=onlineRemote[payload?.id];if(q&&q.g)showPlayerBubble(q.g,(payload.icon||'👋')+' '+(payload.name||''))});
+if(typeof onlineChannel!=='undefined'&&onlineChannel)onlineChannel.on('broadcast',{event:'emote'},({payload})=>receiveBodyEmote(payload));
 function weekNow(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+4-(d.getDay()||7));const y=d.getFullYear();const y0=new Date(y,0,1);const w=Math.ceil((((d-y0)/86400000)+1)/7);return y+'-'+w}
 function ensureCityWeek(){const k=weekNow();if(!S.weekly||S.weekly.key!==k)S.weekly={key:k,work:0,visit:0,emote:0,claimed:false};return S.weekly}
 
-const emoteBase=playCityEmote;playCityEmote=function(icon,name){const w=ensureCityWeek();w.emote++;emoteBase(icon,name);save()};
+
+/* REAL BODY EMOTES: six full-body animations, five seconds each */
+function startBodyEmote(o,name){if(!o)return;o.emote={name:String(name||''),start:performance.now(),duration:5000};}
+function poseBodyEmote(o,now){
+ if(!o||!o.emote)return false;
+ const e=o.emote,t=(now-e.start)/1000;
+ if(t>=5){o.emote=null;o.lL.rotation.set(0,0,0);o.lR.rotation.set(0,0,0);o.aL.rotation.set(0,0,0);o.aR.rotation.set(0,0,0);o.body.rotation.set(0,0,0);o.g.rotation.z=0;return false}
+ const p=t*Math.PI*2,fade=Math.min(1,t/.22,(5-t)/.3),wave=Math.sin(p)*fade;
+ o.g.rotation.z=0;o.body.rotation.set(0,0,0);
+ if(e.name==='سلام'){o.aR.rotation.x=-.15+Math.sin(p*2)*.48*fade;o.aR.rotation.z=-1.35*fade;o.aL.rotation.set(0,0,.08);}
+ else if(e.name==='رقص'){o.g.rotation.z=Math.sin(p)*.13*fade;o.body.rotation.y=Math.sin(p)*.22*fade;o.body.rotation.x=Math.sin(p*2)*.12*fade;o.aL.rotation.set(Math.sin(p+Math.PI)*.65,-.15,-.85*fade);o.aR.rotation.set(Math.sin(p)*.65,.15,.85*fade);o.lL.rotation.x=Math.max(0,Math.sin(p*2))*.65*fade;o.lR.rotation.x=Math.max(0,-Math.sin(p*2))*.65*fade;}
+ else if(e.name==='هورا'){o.aL.rotation.z=-2.45*fade;o.aR.rotation.z=2.45*fade;o.aL.rotation.x=-.25+wave*.18;o.aR.rotation.x=-.25-wave*.18;o.body.rotation.x=-.08*fade;}
+ else if(e.name==='دست زدن'){const pulse=(Math.sin(p*5)+1)*.5;o.aL.rotation.z=-.65-.38*pulse*fade;o.aR.rotation.z=.65+.38*pulse*fade;o.aL.rotation.x=-.8*fade;o.aR.rotation.x=-.8*fade;o.body.rotation.x=-.06*fade;}
+ else if(e.name==='نشستن'){o.lL.rotation.x=-1.25*fade;o.lR.rotation.x=-1.25*fade;o.body.rotation.x=-.22*fade;o.aL.rotation.x=-.45*fade;o.aR.rotation.x=-.45*fade;o.aL.rotation.z=-.2*fade;o.aR.rotation.z=.2*fade;}
+ else if(e.name==='خنده'){o.body.rotation.x=-.12*fade+Math.sin(p*3)*.1*fade;o.g.rotation.z=Math.sin(p*3)*.055*fade;o.aL.rotation.x=-.35+Math.sin(p*3)*.2*fade;o.aR.rotation.x=-.35+Math.sin(p*3+1)*.2*fade;}
+ return true;
+}
+function receiveBodyEmote(payload){if(!payload||!payload.id)return;const r=onlineRemote[payload.id];if(!r||!r.o)return;startBodyEmote(r.o,payload.name||'سلام');showPlayerBubble(r.g,(payload.icon||'👋')+' '+(payload.name||'حرکت'));}
+
+const emoteBase=playCityEmote;playCityEmote=function(icon,name){const w=ensureCityWeek();w.emote++;if(P)startBodyEmote(P,name);emoteBase(icon,name);save();if(onlineReady&&onlineChannel)onlineChannel.send({type:'broadcast',event:'emote',payload:{id:onlineId,icon,name}})};
 const sceneBase2=setScene;setScene=function(v){if(v==='house'){const w=ensureCityWeek();w.visit++;save()}sceneBase2(v)};
 const jobProgressBase=updateWeeklyJobs;updateWeeklyJobs=function(j){ensureCityWeek();jobProgressBase(j)};
 function openBase(){const h=S.houses||(S.houses={owned:['home'],active:'home'}),owned=h.owned||['home'];const props=[['garden','خانه باغ',900],['modern','آپارتمان مدرن',1600],['villa','ویلای بزرگ',2800]];let out='<h2>🏡 خانه و املاک</h2><div class="row"><b>خانه اصلی</b><span>سطح '+WD().base+'</span><button class="btn" onclick="upgradeBase()">ارتقا · '+(WD().base*180)+' سکه</button></div>';props.forEach(p=>{out+='<div class="row"><span>🏠 '+p[1]+'</span><b>'+(owned.includes(p[0])?'خریداری‌شده':'🪙 '+p[2])+'</b><button class="btn" '+(owned.includes(p[0])?'disabled':'')+' onclick="buyCityProperty(\''+p[0]+'\','+p[2]+')">'+(owned.includes(p[0])?'مالک هستی':'خرید')+'</button></div>'});out+='<button class="btn p" onclick="openDecor()">🛋️ چیدمان و دکور خانه</button><button class="btn" onclick="closeM()">بستن</button>';modal(out)}
@@ -1367,9 +1324,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
-const s=mv?Math.sin(t0*13)*.75:0;
-if(!P.emote){P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;}
-animateCharacterEmote(P,dt);jumpPose(dt);
+const s=mv?Math.sin(t0*13)*.75:0;P.lL.rotation.x=s;P.lR.rotation.x=-s;P.aL.rotation.x=-s;P.aR.rotation.x=s;poseBodyEmote(P,performance.now());jumpPose(dt);
 P.g.position.set(P.pos.x,(deck?48:0)+(P.jy||0)+(mv&&!P.jmp?Math.abs(Math.sin(t0*13))*.12:0),P.pos.z);P.g.rotation.y=P.ry;
 onlineStep();updatePlayerBubble(P.g);
 sun.position.set(P.pos.x+18,30,P.pos.z+14);
