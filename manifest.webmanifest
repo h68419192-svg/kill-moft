@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "کیل مفت | KILL MOFT",
-  "short_name": "کیل مفت",
+  "name": "GAME LAND",
+  "short_name": "GAME LAND",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
@@ -9,7 +9,7 @@
   "display": "standalone",
   "background_color": "#0b1420",
   "theme_color": "#090b12",
-  "description": "وب‌اپ مسابقات دوستانه کالاف دیوتی موبایل کیل مفت",
+  "description": "بازی آنلاین شهر GAME LAND",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
