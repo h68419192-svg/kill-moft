@@ -294,6 +294,30 @@ function makeChar(c){
  [-.29,.29].forEach(x=>sp(.075,'#e99589',x,2.28,.36,g).scale.set(1,.65,.35));
  bx(.16,.42,.045,c.girl?'#f7d5e4':'#e9dfc9',0,1.43,.284,g);
  if(c.girl)cy(.29,.48,.42,c.shirt,0,.83,0,g);
+
+ // جزئیات واقع‌گرایانه لباس، کفش و چهره
+ const cloth=M(c.shirt,{roughness:.82}),dark=M('#26313b',{roughness:.9}),stitch=M('#e9dfc9');
+ // یقه و درزهای لباس
+ const seam=(x,y,z,rz=0)=>{const q=bx(.018,.72,.012,'#ffffff',x,y,z,g);q.rotation.z=rz;q.material=stitch};
+ seam(-.29,1.48,.306,-.04);seam(.29,1.48,.306,.04);
+ // دکمه‌ها و جیب کوچک روی سینه
+ [.1,-.08,-.26].forEach(y=>sp(.025,'#d8d1c5',.045,1.72+y,.31,g));
+ bx(.2,.19,.025,c.shirt,.2,1.62,.31,g);
+ const pocketLine=bx(.2,.018,.03,'#e8e2d7',.2,1.72,.33,g);
+ // سرآستین‌ها و کف دست
+ [-.49,.49].forEach(x=>{const cuff=cy(.102,.102,.09,'#e8e2d7',0,-.64,0,x<0?o.aL:o.aR);cuff.rotation.x=.08});
+ // کمربند و سگک
+ bx(.63,.09,.43,'#34302b',0,1.02,.015,g);bx(.12,.1,.035,'#c7a45a',0,1.02,.24,g);
+ // جزییات شلوار و کفش
+ [-.2,.2].forEach(x=>{
+   bx(.025,.55,.018,'#ffffff',x, .72,.145,g).material=stitch;
+   bx(.31,.045,.54,'#15191d',x,.105,.13,g);
+   bx(.13,.025,.025,'#bfc6cc',x,.16,.39,g);
+ });
+ // گوش و ابروها با فرم طبیعی‌تر
+ [-.49,.49].forEach(x=>{sp(.045,'#b97861',x,2.4,.02,g);const brow=bx(.16,.035,.035,c.hair,x,2.57,.43,g);brow.rotation.z=x<0?-.08:.08});
+ // موهای جلوی سر
+ [-.22,0,.22].forEach((x,i)=>{const lock=sp(.19,c.hair,x,2.73,.34,g);lock.scale.set(.8,.7,.5);lock.rotation.z=(i-1)*-.18});
  o.hat=new THREE.Group();g.add(o.hat);o.c=c;o.job=null;look(o,'');return o
 }
 /* bank, atm, minimap, talk */
