@@ -1339,7 +1339,60 @@ function openCityPass(){const w=WD(),pct=Math.min(100,Math.round(w.xp/(w.level*1
 function openFriends(){const entries=Object.entries(onlineRemote||{}),friends=S.friends||[];let h='<h2>👥 دوستان شهر</h2><p>بازیکنان آنلاین:</p>';if(!entries.length)h+='<div class="row">فعلاً بازیکن دیگری آنلاین نیست.</div>';entries.forEach(([id,p])=>{h+='<div class="row"><span>🧍 '+(p.name||'بازیکن')+'</span><button class="btn" onclick="toggleFriend(\''+id+'\')">'+(friends.includes(id)?'حذف دوست':'افزودن دوست')+'</button></div>'});h+='<small>دوستان روی همین دستگاه ذخیره می‌شوند؛ برای دعوت باید هر دو نفر آنلاین باشند.</small><button class="btn" onclick="closeM()">بستن</button>';modal(h)}
 const menuLifeOld=openCityLife;openCityLife=function(){modal('<h2>🏙️ زندگی در شهر</h2><button class="btn p" onclick="openSkinStudio();closeM()">👕 کمد اسکین</button><button class="btn" onclick="openBase()">🏡 خانه و املاک</button><button class="btn" onclick="openFriends()">👥 دوستان</button><button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button><button class="btn" onclick="openEmotes()">🎭 حرکات</button><button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button><button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button><button class="btn" onclick="openShop()">🛍️ فروشگاه و مبلمان</button><button class="btn" onclick="closeM()">بستن</button>')}
 
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
+function loop(ts){
+/* GAME LAND SOCIAL ARCADE — browser-first feature pass */
+function openCityArcade(){
+ modal('<h2>🎮 سرگرمی‌های آزادشهر</h2><p>بازی‌های کوتاه داخل شهر؛ رکورد و جایزه روی همین دستگاه ذخیره می‌شود.</p>'+
+ '<div class="row"><span>🙈 قایم‌موشک</span><button class="btn p" onclick="startHideSeek()">شروع بازی</button></div>'+
+ '<div class="row"><span>🚦 چراغ قرمز، چراغ سبز</span><button class="btn p" onclick="startRedGreen()">شروع بازی</button></div>'+
+ '<div class="row"><span>🏁 چالش سرعت</span><button class="btn p" onclick="openCityRace()">ورود</button></div>'+
+ '<div class="row"><span>🗝️ گنج مخفی روزانه</span><button class="btn p" onclick="closeM();findDailyTreasure()">جست‌وجو</button></div>'+
+ '<button class="btn" onclick="openCityLife()">بازگشت</button>');
+}
+let arcadeTimer=null,hideSeekState=null,redGreenState=null;
+function arcadeStopTimer(){if(arcadeTimer){clearInterval(arcadeTimer);arcadeTimer=null}}
+function startHideSeek(){
+ arcadeStopTimer();hideSeekState={left:20,found:0,target:Math.floor(Math.random()*4),used:[]};
+ drawHideSeek();
+ arcadeTimer=setInterval(()=>{if(!hideSeekState)return;hideSeekState.left--;if(hideSeekState.left<=0){arcadeStopTimer();const n=hideSeekState.found;hideSeekState=null;S.coins+=n*8;hud();modal('<h2>⏱️ زمان تمام شد</h2><p>'+n+' شخصیت پنهان را پیدا کردی.</p><p>جایزه: '+(n*8)+' سکه</p><button class="btn p" onclick="openCityArcade()">ادامه</button>')}else{const e=$('hsTime');if(e)e.textContent=hideSeekState.left+' ثانیه'}},1000);
+}
+function drawHideSeek(){
+ const a=['🦊','🐼','🐸','🐱','🐰','🐵','🐻','🐧'];const st=hideSeekState;if(!st)return;
+ let choices=[a[st.target],...a.filter((_,i)=>i!==st.target).slice(0,3)];choices.sort(()=>Math.random()-.5);
+ const correct=choices.indexOf(a[st.target]);
+ modal('<h2>🙈 قایم‌موشک</h2><p>شخصیت پنهان‌شده را پیدا کن: <b style="font-size:28px">'+a[st.target]+'</b></p><div class="row"><span>پیدا شده: '+st.found+'/5</span><b id="hsTime">'+st.left+' ثانیه</b></div><div class="cards">'+choices.map((v,i)=>'<button class="card" onclick="hideSeekPick('+i+','+correct+')">'+v+'</button>').join('')+'</div><small>برای هر پیدا کردن درست، ۸ سکه می‌گیری.</small><button class="btn" onclick="arcadeStopTimer();hideSeekState=null;openCityArcade()">خروج</button>');
+}
+function hideSeekPick(i,correct){
+ const st=hideSeekState;if(!st)return;
+ if(i===correct){st.found++;if(st.found>=5){arcadeStopTimer();hideSeekState=null;S.coins+=100;wxp(30);hud();modal('<h2>🏆 عالی بود!</h2><p>هر ۵ شخصیت را پیدا کردی.</p><p>۱۰۰ سکه + ۳۰ تجربه</p><button class="btn p" onclick="openCityArcade()">ادامه</button>');return}st.target=Math.floor(Math.random()*4);toast('پیداش کردی!')}
+ else toast('این یکی نبود؛ دوباره دقت کن');
+ drawHideSeek();
+}
+function startRedGreen(){
+ arcadeStopTimer();redGreenState={left:12,score:0,green:false,ended:false};
+ drawRedGreen();
+ arcadeTimer=setInterval(()=>{const st=redGreenState;if(!st)return;st.left--;st.green=Math.random()>.48;const light=$('rgLight'),tm=$('rgTime');if(light){light.textContent=st.green?'🟢 چراغ سبز! حرکت کن':'🔴 چراغ قرمز! وایسا';light.style.color=st.green?'#159447':'#d22'}if(tm)tm.textContent=st.left+' ثانیه';if(st.left<=0){arcadeStopTimer();const score=st.score;redGreenState=null;const prize=score*10;S.coins+=prize;wxp(Math.min(35,score*3));hud();modal('<h2>🚦 پایان بازی</h2><p>حرکت‌های درست: '+score+'</p><p>جایزه: '+prize+' سکه</p><button class="btn p" onclick="openCityArcade()">ادامه</button>')}},1000);
+}
+function drawRedGreen(){modal('<h2>🚦 چراغ قرمز، چراغ سبز</h2><p id="rgLight" style="font-size:22px;text-align:center;color:#d22">🔴 چراغ قرمز! وایسا</p><div class="row"><span>امتیاز</span><b id="rgScore">۰</b><span id="rgTime">۱۲ ثانیه</span></div><button class="btn p" style="width:100%;height:90px;font-size:25px" onclick="redGreenTap()">🏃 حرکت</button><small>فقط وقتی چراغ سبز است دکمه را بزن.</small><button class="btn" onclick="arcadeStopTimer();redGreenState=null;openCityArcade()">خروج</button>')}
+function redGreenTap(){const st=redGreenState;if(!st)return;if(st.green){st.score++;const e=$('rgScore');if(e)e.textContent=st.score;toast('حرکت درست!')}else{st.score=Math.max(0,st.score-2);const e=$('rgScore');if(e)e.textContent=st.score;toast('چراغ قرمز بود؛ امتیاز کم شد')}}
+const priorCityLife=openCityLife;
+openCityLife=function(){
+ modal('<h2>🏙️ آزادشهر آنلاین</h2><p>زندگی اجتماعی، کار، گشت‌وگذار و سرگرمی در یک شهر مشترک.</p>'+
+ '<button class="btn p" onclick="openOnline()">🌐 سرور عمومی و بازیکنان</button>'+
+ '<button class="btn" onclick="openCityArcade()">🎮 بازی‌ها و مسابقه‌ها</button>'+
+ '<button class="btn" onclick="openSkinStudio();closeM()">👕 شخصیت و اسکین‌ها</button>'+
+ '<button class="btn" onclick="openFriends()">👥 دوستان</button>'+
+ '<button class="btn" onclick="openLeaderboard()">🏆 برترین‌ها</button>'+
+ '<button class="btn" onclick="openEmotes()">🎭 حرکات شخصیت</button>'+
+ '<button class="btn" onclick="openWeeklyEvent()">🎪 رویداد هفتگی</button>'+
+ '<button class="btn" onclick="openCityWeather()">🌦️ آب‌وهوا</button>'+
+ '<button class="btn" onclick="openShop()">🛍️ فروشگاه و دکور</button>'+
+ '<button class="btn" onclick="openATM()">🏧 عابر بانک و انتقال</button>'+
+ '<button class="btn" onclick="openWorldSystems()">📜 ماموریت‌ها و زندگی شهر</button>'+
+ '<button class="btn" onclick="closeM()">بستن</button>');
+};
+
+requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const v=(P.swim?4.2:8.6)*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
 let d=Math.atan2(dx,dz)-P.ry;d=Math.atan2(Math.sin(d),Math.cos(d));P.ry+=d*Math.min(1,dt*12);if(iz<-.2){let e=P.ry+Math.PI-camYaw;e=Math.atan2(Math.sin(e),Math.cos(e));camYaw+=e*Math.min(1,dt*2.2*(-iz))}}}
