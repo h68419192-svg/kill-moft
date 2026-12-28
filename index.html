@@ -95,7 +95,7 @@ B.push({id:'bank',x:40,z:-14,c:'#d9d4c7',l:'🏦 بانک',f:1});
 const FUR={sofa:['🛋️',80,0],bed:['🛏️',120,0],plant:['🪴',30,0],tv:['📺',150,0],lamp:['💡',40,0],piano:['🎹',300,0],tree:['🎄',0,3],castle:['🏰',0,8]};
 let S={char:-1,coins:200,gems:5,job:'بیکار',owned:{sofa:1,plant:1},placed:[]};
 try{const t=JSON.parse(localStorage.getItem('cg3')||'null');if(t)S=t}catch(e){}
-S.oc=S.oc||[0,1];const save=()=>{try{localStorage.setItem('cg3',JSON.stringify(S))}catch(e){};if(typeof scheduleTownCloudSave==='function'&&typeof onlineId!=='undefined'&&onlineId)scheduleTownCloudSave()};
+S.oc=S.oc||[0,1];const save=()=>{try{localStorage.setItem('cg3',JSON.stringify(S))}catch(e){};try{if(typeof scheduleTownCloudSave==='function')scheduleTownCloudSave()}catch(e){}};
 let curH='home',curR='',scene='town',busy=false,jx=0,jy=0,keys={},W,H,t0=0,mv=false,P=null,pv=[],walkFatigueTimer=0;
 function hud(){$('co').textContent=S.coins;$('ge').textContent=S.gems;$('jb').textContent='شغل: '+S.job;$('hp').textContent='❤️ '+(S.health??100);if(P)look(P,S.job);save()}
 function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
@@ -1305,7 +1305,7 @@ function remoteUpsert(d){
  if(!d||!d.id||d.id===onlineId||!Number.isFinite(Number(d.x))||!Number.isFinite(Number(d.z)))return;
  let r=onlineRemote[d.id];
  if(r&&Number.isFinite(Number(d.seq))&&Number(d.seq)<=Number(r.seq||0))return;
- if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,nameTag:tag,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv,run:!!d.run},last:Date.now(),phase:Math.random()*6.28,seq:Number(d.seq)||0};}
+ if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));o.g.position.set(Number(d.x),0,Number(d.z));o.g.rotation.y=Number(d.ry)||0;const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,nameTag:tag,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv,run:!!d.run},last:Date.now(),phase:Math.random()*6.28,seq:Number(d.seq)||0};}
  if(pendingPlayerBubbles[d.id]){showPlayerBubble(r.g,pendingPlayerBubbles[d.id]);delete pendingPlayerBubbles[d.id]}
  r.code=String(d.code||r.code||'');const nextName=String(d.name||r.name||'بازیکن').slice(0,18);if(r.name!==nextName&&r.nameTag){r.g.remove(r.nameTag);r.nameTag=lbl(nextName,5);r.nameTag.position.set(0,3.8,0);r.g.add(r.nameTag)}r.name=nextName;r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv,run:!!d.run};r.seq=Number(d.seq)||r.seq||0;r.last=Date.now();
 }
@@ -1368,7 +1368,7 @@ async function closeOnline(){
 }
 window.addEventListener('beforeunload',()=>{if(onlineChannel)onlineChannel.untrack();if(onlineClient&&onlineId)persistTownState()});
 window.addEventListener('online',()=>{if(!onlineReady&&onlineName)scheduleOnlineReconnect()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!onlineReady&&onlineName&&navigator.onLine)scheduleOnlineReconnect()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(onlineClient&&onlineId)persistTownState()}else if(!onlineReady&&onlineName&&navigator.onLine)scheduleOnlineReconnect()});
 function onlineStep(dt){
  const now=Date.now(),running=!!(keys.Shift||keys.ShiftLeft||keys.ShiftRight);
  if(onlineReady&&onlineChannel&&P&&scene==='town'&&now-onlineLast>(mv?100:650)){
