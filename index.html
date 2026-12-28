@@ -1176,7 +1176,7 @@ function worldClock(dt){const w=WD();w._t=(w._t||0)+dt;if(w._t>75){w._t=0;w.hour
 /* SHahrOnlineV1: shared multiplayer room */
 const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
-let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='',onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),onlineReconnectTimer=null,onlineReconnectAttempts=0,onlineSaveTimer=null,onlineSaving=false,onlineSeq=0;
+let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='',onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),onlineReconnectTimer=null,onlineReconnectAttempts=0,onlineSaveTimer=null,onlineSaving=false,onlineSeq=0,onlineGuestMode=false;
 function openOnline(){
  if(onlineChannel){modal('<h3>🌐 سرور عمومی شهر</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>بازیکنان دیگر آنلاین: '+Object.keys(onlineRemote).length+'</p><p>همه بازیکنان وارد همین شهر عمومی می‌شوند.</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
  modal('<h3>🌐 ورود به سرور عمومی</h3><p>این سرور برای همه بازیکنان مشترک است؛ نیازی به کد اتاق یا دعوت‌نامه نیست.</p><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به سرور عمومی</button><button class="btn" onclick="closeM()">انصراف</button>',1)
@@ -1208,12 +1208,12 @@ async function ensureTownIdentity(name){
  return {id:onlineId,code:onlineCode};
 }
 function scheduleTownCloudSave(delay=1600){
- if(!onlineClient||!onlineId)return;
+ if(!onlineClient||!onlineId||onlineGuestMode)return;
  clearTimeout(onlineSaveTimer);
  onlineSaveTimer=setTimeout(()=>persistTownState(),delay);
 }
 async function persistTownState(){
- if(!onlineClient||!onlineId)return;if(onlineSaving){scheduleTownCloudSave(1200);return;}
+ if(!onlineClient||!onlineId||onlineGuestMode)return;if(onlineSaving){scheduleTownCloudSave(1200);return;}
  onlineSaving=true;
  try{
   const snapshot=JSON.parse(JSON.stringify(S));
@@ -1347,7 +1347,21 @@ async function connectOnline(isReconnect=false){
  if(onlineChannel){const old=onlineChannel;onlineChannel=null;try{await onlineClient.removeChannel(old)}catch(e){}}
  onlineReady=false;onlineRoom='public';onlineName=name;S.playerName=name;closeM();
  try{
-  await ensureTownIdentity(name);
+  try{
+   await ensureTownIdentity(name);
+   onlineGuestMode=false;
+  }catch(identityError){
+   console.warn('Cloud identity unavailable; restoring public guest access:',identityError);
+   onlineGuestMode=true;onlineCode='';
+   try{
+    onlineId=localStorage.getItem('townGuestOnlineId')||'guest-'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+    localStorage.setItem('townGuestOnlineId',onlineId);
+   }catch(storageError){
+    onlineId='guest-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+   }
+   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+   toast('ورود مهمان فعال شد؛ ذخیره ابری و شناسه دائمی موقتاً در دسترس نیست');
+  }
   const channel=onlineClient.channel('shahr-town-'+onlineRoom,{config:{private:false,broadcast:{self:false,ack:false},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
