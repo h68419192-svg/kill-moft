@@ -1514,6 +1514,102 @@ openCityLife=function(){
  '<button class="btn" onclick="closeM()">بستن</button>');
 };
 
+
+/* JOBS + CHAT UPGRADE 2026-12 */
+const GL_JOB_DEFS={
+ 'پزشک':{icon:'🩺',place:'بیمارستان',pay:22,task:'معاینه بیمار',steps:['به بخش درمان برو','ابزار معاینه را آماده کن','معاینه را ثبت کن']},
+ 'فروشنده':{icon:'🛍️',place:'مرکز خرید',pay:14,task:'خدمت به مشتری',steps:['قفسه کالا را بررسی کن','سفارش مشتری را آماده کن','فروش را ثبت کن']},
+ 'آشپز':{icon:'🍳',place:'رستوران',pay:16,task:'آماده‌سازی غذا',steps:['مواد اولیه را انتخاب کن','غذا را آماده کن','سفارش را تحویل بده']},
+ 'پلیس':{icon:'🚓',place:'کلانتری',pay:18,task:'گشت و بررسی',steps:['گشت شهری را شروع کن','گزارش را بررسی کن','گشت را ثبت کن']},
+ 'کارمند بانک':{icon:'🏦',place:'بانک',pay:15,task:'خدمت بانکی',steps:['درخواست مشتری را بررسی کن','اطلاعات را تطبیق بده','خدمت را ثبت کن']}
+};
+S.jobProgress=S.jobProgress||{};
+S.chatBlocked=S.chatBlocked||[];
+let glJobStep=0,glJobActive='',glJobStarted=0,glUnread=0,glChatLast=0;
+function openJobs(){
+ const jobs=Object.entries(GL_JOB_DEFS);
+ modal('<h2>💼 مشاغل شهر</h2><p>برای شروع، یکی از شغل‌ها را انتخاب کن. هر مأموریت سه مرحله دارد.</p>'+
+ jobs.map(([name,j])=>'<div class="row"><span>'+j.icon+' <b>'+name+'</b><br><small>'+j.place+' · '+j.task+'</small></span><button class="btn p" onclick="startGlJob(\''+name+'\')">انتخاب شغل</button></div>').join('')+
+ '<div class="row"><span>شغل فعلی</span><b>'+String(S.job||'بیکار')+'</b></div><button class="btn" onclick="closeM()">بستن</button>');
+}
+function startGlJob(name){
+ const j=GL_JOB_DEFS[name];if(!j)return;
+ S.job=name;glJobActive=name;glJobStep=0;glJobStarted=Date.now();hud();save();
+ showGlJobTask();
+}
+function showGlJobTask(){
+ const j=GL_JOB_DEFS[glJobActive];if(!j)return;
+ modal('<h2>'+j.icon+' مأموریت '+glJobActive+'</h2><p>'+j.task+' — محل کار: '+j.place+'</p>'+
+ '<div class="bar"><i style="width:'+(glJobStep/3*100)+'%"></i></div>'+
+ '<div class="row"><span>مرحله '+(glJobStep+1)+' از ۳</span><b>'+j.steps[glJobStep]+'</b></div>'+
+ '<p><small>برای جلوگیری از دریافت پاداش تکراری، پرداخت هر شغل توسط سرور با محدودیت زمانی کنترل می‌شود.</small></p>'+
+ (glJobStep<3?'<button class="btn p" onclick="glAdvanceJob()">انجام مرحله</button>':'<button class="btn p" onclick="glClaimJob()">ثبت مأموریت و دریافت پاداش</button>')+
+ '<button class="btn" onclick="closeM()">بستن</button>');
+}
+function glAdvanceJob(){
+ if(!glJobActive)return;
+ glJobStep++;
+ if(glJobStep>=3){showGlJobTask();return}
+ showGlJobTask();
+}
+async function glClaimJob(){
+ const j=GL_JOB_DEFS[glJobActive];if(!j||glJobStep<3)return;
+ if(!onlineClient||!onlineId||onlineGuestMode){toast('برای دریافت امن پاداش، ورود حساب آنلاین لازم است');return}
+ if(Date.now()-glJobStarted<20000){toast('مأموریت را کامل انجام بده و کمی صبر کن');return}
+ try{
+  const {data,error}=await onlineClient.rpc('claim_game_job_reward',{p_job:glJobActive,p_task:j.task});
+  if(error)throw error;
+  const r=Array.isArray(data)?data[0]:data;
+  if(!r)throw new Error('پاسخ سرور نامعتبر است');
+  S.coins=Number(r.wallet)||S.coins;S.jobProgress[glJobActive]=(S.jobProgress[glJobActive]||0)+1;
+  hud();save();toast('✅ مأموریت کامل شد؛ +'+Number(r.credited||j.pay)+' سکه');
+  glJobActive='';closeM();
+ }catch(e){const msg=String(e&&e.message||e);toast(msg.includes('JOB_COOLDOWN')?'برای این شغل باید کمی صبر کنی':'ثبت مأموریت ناموفق بود؛ اتصال آنلاین را بررسی کن');}
+}
+function glChatClean(v){return String(v||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/https?:\/\/\S+/gi,'[لینک حذف شد]').replace(/(.)\1{7,}/g,'$1$1$1$1').trim().slice(0,180)}
+function receiveTownChat(d){
+ if(!d||!d.text||!d.name||!d.id)return;
+ if(S.chatBlocked.includes(String(d.id)))return;
+ const clean=glChatClean(d.text);if(!clean)return;
+ if(d.id===onlineId){if(P)showPlayerBubble(P.g,clean)}else{const r=onlineRemote[d.id];if(r)showPlayerBubble(r.g,clean);else pendingPlayerBubbles[d.id]=clean.slice(0,96)}
+ onlineChatLog.push({id:String(d.id),name:String(d.name).slice(0,18),text:clean,mine:d.id===onlineId});
+ if(onlineChatLog.length>40)onlineChatLog.shift();
+ if($('chatLog'))renderTownChat();else if(d.id!==onlineId){glUnread++;const q=$('chatQuick');if(q)q.textContent='💬 '+glUnread}
+}
+function renderTownChat(){
+ const box=$('chatLog');if(!box)return;box.textContent='';
+ onlineChatLog.filter(m=>!S.chatBlocked.includes(String(m.id||''))).forEach(m=>{
+  const line=document.createElement('div');line.style.cssText='padding:7px 9px;margin:5px 0;border-radius:10px;background:var(--ln);direction:rtl;overflow-wrap:anywhere;display:flex;gap:6px;align-items:flex-start;justify-content:space-between';
+  const content=document.createElement('div');const name=document.createElement('b');name.textContent=(m.name||'بازیکن')+(m.mine?' (من)':'')+': ';
+  const msg=document.createElement('span');msg.textContent=m.text;content.append(name,msg);line.append(content);
+  if(m.id&&!m.mine){const block=document.createElement('button');block.className='btn';block.textContent='مسدود';block.style.cssText='font-size:11px;padding:4px 7px;flex-shrink:0';block.onclick=()=>glBlockChatUser(m.id,m.name);line.append(block)}
+  box.appendChild(line);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+function glBlockChatUser(id,name){
+ if(!id||id===onlineId)return;
+ if(!S.chatBlocked.includes(String(id)))S.chatBlocked.push(String(id));
+ save();renderTownChat();toast('پیام‌های '+String(name||'بازیکن')+' مخفی شد');
+}
+function openTownChat(){
+ if(!onlineReady||!onlineChannel)return toast('برای چت اول وارد شهر آنلاین شو');
+ glUnread=0;const q=$('chatQuick');if(q)q.textContent='💬';
+ modal('<h3>💬 گفت‌وگوی عمومی شهر</h3><div id="chatLog" style="height: min(42vh,300px);overflow:auto;border:1px solid var(--ln);border-radius:12px;padding:6px;margin:8px 0"></div><div style="font-size:11px;opacity:.7;margin:4px 0">برای مخفی‌کردن پیام‌های یک بازیکن، دکمه «مسدود» کنار پیامش را بزن.</div><input id="chatInput" maxlength="180" placeholder="پیامت را بنویس…" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma" onkeydown="if(event.key===\'Enter\')sendTownChat()"><button class="btn p" onclick="sendTownChat()">ارسال پیام</button> <button class="btn" onclick="closeM()">بستن</button>',1);
+ renderTownChat();
+}
+async function sendTownChat(){
+ const input=$('chatInput');if(!input||!onlineReady||!onlineChannel)return;
+ const value=glChatClean(input.value);if(!value)return;
+ const now=Date.now();if(now-glChatLast<900){toast('کمی صبر کن');return}glChatLast=now;
+ input.value='';
+ const msg={id:onlineId,name:onlineName,text:value};
+ onlineChatLog.push({id:onlineId,name:onlineName,text:value,mine:true});if(onlineChatLog.length>40)onlineChatLog.shift();
+ renderTownChat();if(P)showPlayerBubble(P.g,value);
+ try{const result=await onlineChannel.send({type:'broadcast',event:'chat',payload:msg});if(result!=='ok')toast('ارسال پیام انجام نشد')}
+ catch(e){toast('خطا در ارسال پیام')}
+}
+
 requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000,.05);last=ts;t0+=dt;
 if(P){mv=false;if(DRV){driveStep(dt)}else if(!busy&&!P.sl&&!P.sw){let ix=jx+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),iz=jy+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const cs=Math.cos(camYaw),sn=Math.sin(camYaw);let dx=ix*cs+iz*sn,dz=-ix*sn+iz*cs;const m=Math.hypot(dx,dz);
 if(m>.1){mv=true;if(m>1){dx/=m;dz/=m}const sprint=!!(keys.Shift||keys.ShiftLeft||keys.ShiftRight),v=(P.swim?4.2:(sprint?12:8.6))*dt,p=P.pos;if(!blocked(p.x+dx*v,p.z))p.x+=dx*v;if(!blocked(p.x,p.z+dz*v))p.z+=dz*v;
