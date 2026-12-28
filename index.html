@@ -817,7 +817,7 @@ const WEATHER_PROFILES={
 let weatherCurrent='آفتابی',weatherAutoClock=0,weatherBlend=0;
 function weatherStep(dt){
  weatherAutoClock+=dt;
- if(weatherAutoClock>190){weatherAutoClock=0;const w=WD();const cur=WEATHER_NAMES.indexOf(w.weather);w.weather=WEATHER_NAMES[(Math.max(0,cur)+1)%WEATHER_NAMES.length];}
+ if(weatherAutoClock>190){weatherAutoClock=0;const w=WD();const cur=WEATHER_NAMES.indexOf(w.weather);w.weather=WEATHER_NAMES[(Math.max(0,cur)+1)%WEATHER_NAMES.length];Wsave();}
  const saved=(WD()&&WD().weather)||'آفتابی',mode=WEATHER_PROFILES[saved]?saved:'آفتابی',p=WEATHER_PROFILES[mode];
  if(mode!==weatherCurrent){weatherCurrent=mode;weatherBlend=0;if(mode==='بارانی')toast('🌧️ هوا بارانی شد');else if(mode==='مه‌آلود')toast('🌫️ مه در شهر نشست');else if(mode==='ابری')toast('☁️ هوا ابری شد');else toast('☀️ هوا آفتابی شد')}
  weatherBlend=Math.min(1,weatherBlend+dt*.22);
@@ -1139,7 +1139,7 @@ function openCityRanks(){
  modal('<h2>🏅 جدول افتخارات</h2><div class="row"><span>سطح تو</span><b>'+w.level+'</b></div><div class="row"><span>تجربه</span><b>'+w.xp+' XP</b></div><div class="row"><span>شهرت</span><b>'+w.rep+'</b></div><div class="row"><span>بهترین رکورد مسابقه</span><b>'+(w.pass?.raceBest||0)+'</b></div><div class="row"><span>بازیکنان آنلاین دیگر</span><b>'+online+'</b></div><small>این جدول فعلاً آمار همین بازیکن را نشان می‌دهد؛ رتبه‌بندی جهانی با ذخیره‌سازی امن سمت سرور در مرحله بعد اضافه می‌شود.</small><button class="btn" onclick="openCityPass()">بازگشت</button>');
 }
 function openCityWeather(){
- const opts=['آفتابی','بارانی','ابری','مه‌آلود'];
+ const opts=['آفتابی','ابری','بارانی','مه‌آلود'];
  modal('<h2>🌦️ آب‌وهوای شهر</h2><p>وضعیت فعلی: '+WD().weather+'</p>'+opts.map((v,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+v+'</button> ').join('')+'<button class="btn" onclick="openCityPass()">بازگشت</button>');
 }
 function setCityWeather(i){WD().weather=['آفتابی','ابری','بارانی','مه‌آلود'][i];Wsave();weatherAutoClock=0;toast('آب‌وهوای شهر به‌تدریج تغییر می‌کند');openCityWeather();}
