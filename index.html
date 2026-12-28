@@ -103,7 +103,7 @@ function modal(h,bt){$('mb').innerHTML=h;$('m').className=bt?'bt':'';$('m').styl
 function closeM(){$('m').style.display='none';busy=false}
 $('m').addEventListener('pointerdown',e=>{if(e.target.id=='m'&&S.char>=0)closeM()});
 /* three setup */
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',precision:'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,2.25));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
+const PERF_MEMORY=navigator.deviceMemory||4,PERF_CORES=navigator.hardwareConcurrency||4,PERF_LOW=PERF_MEMORY<=4||PERF_CORES<=4;const R=new THREE.WebGLRenderer({canvas:cv,antialias:!PERF_LOW,powerPreference:'high-performance',precision:PERF_LOW?'mediump':'highp'});R.setPixelRatio(Math.min(devicePixelRatio||1,PERF_LOW?1.35:1.7));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.physicallyCorrectLights=true;R.info.autoReset=true;
 const sc=new THREE.Scene(),SKY=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,'#443b69');gr.addColorStop(.28,'#a65f72');gr.addColorStop(.62,'#f2a06b');gr.addColorStop(1,'#f8d2a0');g.fillStyle=gr;g.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();sc.background=SKY;sc.fog=new THREE.Fog(0xe9a17c,260,760);
 const cam=new THREE.PerspectiveCamera(45,1,.5,800);
 sc.add(new THREE.HemisphereLight(0xffc18b,0x55405a,.92));
@@ -1490,7 +1490,7 @@ if(scene=='house'){tg.set(P.pos.x+Math.sin(camYaw)*Math.cos(camP)*20,Math.sin(ca
 }else{tg.set(-24,3.5,2);lk.set(-24,1.6,-4);pv.forEach((c,i)=>{c.g.rotation.y=Math.sin(t0*1.5+i)*.3})}
 try{worldClock(dt);nightStep(dt);realStep(dt);if(scene=='town')traffic(dt);else interiorStep(dt);drawMap()}catch(e){console.error(e)}if(P)P.g.visible=!FP&&!DRV;if(FP&&P){const hy=2.35+(deck?48:0)+(P.jy||0)-(DRV?.4:0),fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),ld=(camP-.3)*1.2;cam.position.set(P.pos.x+fx*.35,hy,P.pos.z+fz*.35);cam.lookAt(P.pos.x+fx*10*Math.cos(ld),hy-Math.sin(ld)*10,P.pos.z+fz*10*Math.cos(ld))}else{cam.position.lerp(tg,Math.min(1,dt*5));cam.lookAt(lk)}
 const n=!busy&&P?near():null,a=$('act');a.style.display='none';
-R.render(sc,cam)}
+updateTownLOD();R.render(sc,cam)}
 cam.position.set(-24,3.5,2);hud();showMainMenu();
 
 /* CITY REPLACEMENT V2 — new original social 3D town */
@@ -1513,9 +1513,9 @@ function replaceOldCityWithNew(){
  const cyl=(a,b,h,c,x,y,z)=>cy(a,b,h,c,x,y,z,city);
  const ball=(r,c,x,y,z)=>sp(r,c,x,y,z,city);
  const road=(x,z,w,d)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat('#a88a62',1));p.rotation.x=-Math.PI/2;p.position.set(x,.055,z);p.receiveShadow=true;city.add(p);
-  // Unpaved village road with subtle gravel and no lane markings.
-  const gravel=mat('#92764f',1);
-  for(let i=0;i<Math.floor(w*d/95);i++){const gx=x+(Math.random()-.5)*w*.94,gz=z+(Math.random()-.5)*d*.88,r=.035+Math.random()*.075;const peb=new THREE.Mesh(new THREE.CircleGeometry(r,5),gravel);peb.rotation.x=-Math.PI/2;peb.position.set(gx,.064,gz);city.add(peb)}
+  const count=Math.max(8,Math.min(180,Math.floor(w*d/95))),geo=new THREE.CircleGeometry(.075,5),gravel=mat('#92764f',1),batch=new THREE.InstancedMesh(geo,gravel,count),dummy=new THREE.Object3D();
+  for(let i=0;i<count;i++){const gx=x+(Math.random()-.5)*w*.94,gz=z+(Math.random()-.5)*d*.88,scale=.45+Math.random()*.9;dummy.position.set(gx,.064,gz);dummy.rotation.set(-Math.PI/2,0,Math.random()*6.28);dummy.scale.setScalar(scale);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix)}
+  batch.instanceMatrix.needsUpdate=true;batch.castShadow=false;batch.receiveShadow=false;city.add(batch)
  };
  const sidewalk=(x,z,w,d)=>{box(w,.18,d,'#d7d2c8',x,.13,z);box(w,.12,.16,'#aaa59a',x,.06,z-d/2);box(w,.12,.16,'#aaa59a',x,.06,z+d/2)};
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,420),mat('#8ebd79',1));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.025,18);ground.receiveShadow=true;city.add(ground);
@@ -1797,6 +1797,36 @@ const SWAY_TREES=[];
  rocks.instanceMatrix.needsUpdate=true;rocks.castShadow=false;rocks.receiveShadow=false;nature.add(rocks);
 })();
  
+/* MOBILE PERFORMANCE: distance LOD chunks and staged world visibility */
+const TOWN_LOD=[];
+(function setupTownLOD(){
+ const city=townG.getObjectByName('new-social-town');if(!city)return;
+ city.updateMatrixWorld(true);const cell=64,buckets=new Map(),ground=city.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters&&o.geometry.parameters.width>=500);
+ [...city.children].forEach(o=>{
+  if(o===ground)return;
+  const p=new THREE.Vector3();o.getWorldPosition(p);const gx=Math.floor(p.x/cell),gz=Math.floor(p.z/cell),key=gx+':'+gz;
+  if(!buckets.has(key))buckets.set(key,{gx,gz,items:[]});buckets.get(key).items.push(o);
+ });
+ buckets.forEach(b=>{
+  const chunk=new THREE.Group();chunk.name='town-lod-chunk-'+b.gx+'-'+b.gz;city.add(chunk);const details=[];
+  b.items.forEach(o=>{const small=o.isMesh&&o.geometry&&o.geometry.boundingSphere&&o.geometry.boundingSphere.radius<.48;chunk.attach(o);if(small)details.push(o)});
+  TOWN_LOD.push({group:chunk,x:(b.gx+.5)*cell,z:(b.gz+.5)*cell,details});
+ });
+})();
+let townLODFrame=0;
+function updateTownLOD(){
+ if(!P||scene!=='town'||(++townLODFrame%4)!==0)return;
+ const x=cam.position.x,z=cam.position.z;
+ for(const q of TOWN_LOD){const d=Math.hypot(q.x-x,q.z-z),visible=d<265;if(q.group.visible!==visible)q.group.visible=visible;const detail=d<105;q.details.forEach(o=>{if(o.visible!==detail)o.visible=detail})}
+ const far=townG.getObjectByName('distant-city-expansion');if(far)far.visible=Math.hypot(x,z)<330;
+}
+/* Final mid-range Android GPU profile. */
+(function tuneForMidRangeAndroid(){
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,PERF_LOW?1.25:1.55));
+ sun.shadow.mapSize.set(PERF_LOW?1024:1536,PERF_LOW?1024:1536);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=PERF_LOW?3:4;
+ let meshCount=0;sc.traverse(o=>{if(!o.isMesh)return;meshCount++;o.castShadow=false;o.receiveShadow=false;const g=o.geometry;if(g&&g.boundingSphere===null)g.computeBoundingSphere();const radius=g?.boundingSphere?.radius||0;if(radius>2.2&&!o.isInstancedMesh){o.castShadow=true;o.receiveShadow=true}if(o.isInstancedMesh){o.castShadow=false;o.receiveShadow=false}});
+ console.info('GAME LAND mobile profile',PERF_LOW?'balanced':'quality','meshes',meshCount,'LOD chunks',TOWN_LOD.length);
+})();
 requestAnimationFrame(loop);
 
 </script>
