@@ -1824,7 +1824,7 @@ function updateTownLOD(){
 (function tuneForMidRangeAndroid(){
  R.setPixelRatio(Math.min(window.devicePixelRatio||1,PERF_LOW?1.25:1.55));
  sun.shadow.mapSize.set(PERF_LOW?1024:1536,PERF_LOW?1024:1536);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.camera.updateProjectionMatrix();sun.shadow.radius=PERF_LOW?3:4;
- let meshCount=0;sc.traverse(o=>{if(!o.isMesh)return;meshCount++;o.castShadow=false;o.receiveShadow=false;const g=o.geometry;if(g&&g.boundingSphere===null)g.computeBoundingSphere();const radius=g?.boundingSphere?.radius||0;if(radius>2.2&&!o.isInstancedMesh){o.castShadow=true;o.receiveShadow=true}if(o.isInstancedMesh){o.castShadow=false;o.receiveShadow=false}});
+ let meshCount=0;sc.traverse(o=>{if(!o.isMesh)return;meshCount++;o.castShadow=false;o.receiveShadow=false;const g=o.geometry;if(g&&g.boundingSphere===null)g.computeBoundingSphere();const radius=g?.boundingSphere?.radius||0;if(radius>2.2&&!o.isInstancedMesh){o.castShadow=g.type!=='PlaneGeometry';o.receiveShadow=true}if(o.isInstancedMesh){o.castShadow=false;o.receiveShadow=false}});
  console.info('GAME LAND mobile profile',PERF_LOW?'balanced':'quality','meshes',meshCount,'LOD chunks',TOWN_LOD.length);
 })();
 requestAnimationFrame(loop);
