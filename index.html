@@ -1813,32 +1813,50 @@ replaceOldCityWithNew();
 })();
  
 
-/* HIGH VISUAL QUALITY PASS — tuned for mobile WebGL */
+/* HIGH VISUAL QUALITY PASS — balanced textures, lighting and Android GPU budget */
 (function applyHighVisualQuality(){
- R.setPixelRatio(Math.min(window.devicePixelRatio||1,2.25));
+ const low=!!PERF_LOW;
+ // Keep resolution proportional to device capability; avoid the former 2.25x GPU cost.
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1.25:1.55));
  R.outputEncoding=THREE.sRGBEncoding;
  R.toneMapping=THREE.ACESFilmicToneMapping;
- R.toneMappingExposure=1.12;
+ R.toneMappingExposure=1.08;
  R.shadowMap.enabled=true;
  R.shadowMap.type=THREE.PCFSoftShadowMap;
  R.info.autoReset=true;
- // Improve texture filtering on all currently-created town materials.
- const maxAniso=Math.min(R.capabilities.getMaxAnisotropy(),16);
- sc.traverse(o=>{
+ const maxAniso=Math.min(R.capabilities.getMaxAnisotropy(),low?4:8);
+ // Small seamless material grain: adds surface detail without extra meshes or draw calls.
+ const grainCanvas=document.createElement('canvas');grainCanvas.width=grainCanvas.height=128;
+ const gg=grainCanvas.getContext('2d');gg.fillStyle='#eeeeee';gg.fillRect(0,0,128,128);
+ for(let i=0;i<2300;i++){const v=218+Math.random()*37|0;gg.fillStyle='rgb('+v+','+v+','+v+')';gg.fillRect(Math.random()*128,Math.random()*128,1+Math.random()*2,1+Math.random()*2)}
+ const grain=new THREE.CanvasTexture(grainCanvas);grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(2,2);grain.encoding=THREE.sRGBEncoding;grain.anisotropy=maxAniso;
+ // Warm, fine asphalt aggregate texture, reused by every road surface.
+ const roadCanvas=document.createElement('canvas');roadCanvas.width=roadCanvas.height=256;
+ const rg=roadCanvas.getContext('2d');rg.fillStyle='#b9b4aa';rg.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){const v=105+Math.random()*95|0;rg.fillStyle='rgba('+v+','+v+','+v+',.22)';rg.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
+ const roadTex=new THREE.CanvasTexture(roadCanvas);roadTex.wrapS=roadTex.wrapT=THREE.RepeatWrapping;roadTex.repeat.set(5,2);roadTex.encoding=THREE.sRGBEncoding;roadTex.anisotropy=maxAniso;
+ const town=townG.getObjectByName('new-social-town');
+ if(town)town.traverse(o=>{
   if(!o.isMesh||!o.material)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   mats.forEach(m=>{
-   if(m.map){m.map.anisotropy=maxAniso;m.map.needsUpdate=true;}
+   if(m.map){m.map.anisotropy=Math.min(m.map.anisotropy||1,maxAniso);m.map.needsUpdate=true;}
    if(m.normalMap){m.normalMap.anisotropy=maxAniso;m.normalMap.needsUpdate=true;}
    if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){
-    m.roughness=Math.min(1,Math.max(.38,m.roughness||.7));
+    m.roughness=Math.min(1,Math.max(.48,m.roughness||.7));
+    const hex=m.color?m.color.getHexString():'';
+    if(!m.map&&hex==='a88a62'){m.map=roadTex;m.color.set('#ffffff');m.roughness=.94;}
+    else if(!m.map&&o.geometry&&o.geometry.boundingSphere&&o.geometry.boundingSphere.radius>2.8&&o.geometry.type!=='PlaneGeometry'){
+     m.map=grain;m.map=grain;m.needsUpdate=true;
+    }
     m.needsUpdate=true;
    }
   });
  });
- // A little more ambient fill keeps shaded building faces readable.
- sc.children.filter(o=>o.isHemisphereLight).forEach(l=>{l.intensity=Math.max(l.intensity,1.28)});
- sun.shadow.radius=6;
+ sc.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map){m.map.anisotropy=Math.min(m.map.anisotropy||1,maxAniso);m.map.needsUpdate=true}})}});
+ sc.children.filter(o=>o.isHemisphereLight).forEach(l=>{l.intensity=Math.max(l.intensity,1.12)});
+ sun.shadow.mapSize.set(low?1024:1536,low?1024:1536);
+ sun.shadow.radius=low?3:4;
  sun.shadow.bias=-0.00012;
  sun.shadow.normalBias=0.025;
  sun.shadow.camera.updateProjectionMatrix();
