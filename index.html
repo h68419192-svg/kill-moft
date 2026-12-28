@@ -1361,6 +1361,7 @@ async function connectOnline(isReconnect=false){
  }
 }
 async function closeOnline(){
+ if(onlineClient&&onlineId)await persistTownState();
  onlineReady=false;
  if(onlineChannel){try{await onlineChannel.untrack();await onlineClient.removeChannel(onlineChannel)}catch(e){}}
  onlineChannel=null;onlineRoom='';onlineStatus('آفلاین');
