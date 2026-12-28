@@ -807,11 +807,38 @@ if(townG.traverse)townG.traverse(o=>{const m=o.material;if(m&&m.emissive&&m.emis
 let RN=0,FLASH=0;const RW={on:false,t:420+Math.random()*300,lt:12};
 const RAIN=(()=>{const n=240,arr=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(Math.random()-.5)*50,y=Math.random()*26,z=(Math.random()-.5)*50,j=i*6;arr[j]=x;arr[j+1]=y;arr[j+2]=z;arr[j+3]=x;arr[j+4]=y-1.2;arr[j+5]=z}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const mat=new THREE.LineBasicMaterial({color:0xb8cde8,transparent:true,opacity:0});const m=new THREE.LineSegments(geo,mat);m.frustumCulled=false;m.visible=false;sc.add(m);return{m,geo,arr,mat,n}})();
-function weatherStep(dt){RW.t-=dt;if(RW.t<=0){if(!RW.on){RW.on=true;RW.t=80+Math.random()*60;toast('🌧️ باران شروع شد')}else{RW.on=false;RW.t=480+Math.random()*480;toast('🌤️ باران تمام شد')}}
-RN+=((RW.on?1:0)-RN)*Math.min(1,dt*.35);
-if(RW.on&&RN>.5){RW.lt-=dt;if(RW.lt<=0){RW.lt=10+Math.random()*25;FLASH=1;SA.thun=1}}FLASH=Math.max(0,FLASH-dt*4);
-const r=RAIN,show=RN>.03&&scene=='town'&&P;r.m.visible=!!show;
-if(show){r.mat.opacity=.5*RN;r.m.position.set(P.pos.x,0,P.pos.z);const a=r.arr,v=38*dt;for(let i=0;i<r.n;i++){const j=i*6;a[j+1]-=v;if(a[j+1]<0){a[j+1]=26;a[j]=(Math.random()-.5)*50;a[j+2]=(Math.random()-.5)*50}a[j+3]=a[j];a[j+5]=a[j+2];a[j+4]=a[j+1]-1.2}const at=r.geo.attributes&&r.geo.attributes.position;if(at)at.needsUpdate=true}}
+const WEATHER_NAMES=['آفتابی','ابری','بارانی','مه‌آلود'];
+const WEATHER_PROFILES={
+ 'آفتابی':{rain:0,cloud:.24,fog:0,sun:1,hemi:1,near:260,far:760,sky:0x9bcdf0},
+ 'ابری':{rain:0,cloud:.88,fog:.12,sun:.72,hemi:.88,near:205,far:610,sky:0x9aa9b8},
+ 'بارانی':{rain:1,cloud:1,fog:.2,sun:.48,hemi:.72,near:155,far:480,sky:0x788b9d},
+ 'مه‌آلود':{rain:0,cloud:.58,fog:1,sun:.62,hemi:.8,near:42,far:205,sky:0xb8c2c7}
+};
+let weatherCurrent='آفتابی',weatherAutoClock=0,weatherBlend=0;
+function weatherStep(dt){
+ weatherAutoClock+=dt;
+ if(weatherAutoClock>190){weatherAutoClock=0;const w=WD();const cur=WEATHER_NAMES.indexOf(w.weather);w.weather=WEATHER_NAMES[(Math.max(0,cur)+1)%WEATHER_NAMES.length];Wsave();}
+ const saved=(WD()&&WD().weather)||'آفتابی',mode=WEATHER_PROFILES[saved]?saved:'آفتابی',p=WEATHER_PROFILES[mode];
+ if(mode!==weatherCurrent){weatherCurrent=mode;weatherBlend=0;if(mode==='بارانی')toast('🌧️ هوا بارانی شد');else if(mode==='مه‌آلود')toast('🌫️ مه در شهر نشست');else if(mode==='ابری')toast('☁️ هوا ابری شد');else toast('☀️ هوا آفتابی شد')}
+ weatherBlend=Math.min(1,weatherBlend+dt*.22);
+ const smooth=Math.min(1,dt*1.35);
+ RN+=(p.rain-RN)*smooth;
+ FLASH=Math.max(0,FLASH-dt*4);
+ if(RN>.55&&mode==='بارانی'){RW.lt-=dt;if(RW.lt<=0){RW.lt=18+Math.random()*32;FLASH=.55;SA.thun=1}}
+ const show=RN>.025&&scene==='town'&&P;RAIN.m.visible=!!show;
+ if(show){RAIN.mat.opacity=.48*RN;RAIN.m.position.set(P.pos.x,0,P.pos.z);const a=RAIN.arr,v=35*dt;for(let i=0;i<RAIN.n;i++){const j=i*6;a[j+1]-=v;if(a[j+1]<0){a[j+1]=26;a[j]=(Math.random()-.5)*50;a[j+2]=(Math.random()-.5)*50}a[j+3]=a[j];a[j+5]=a[j+2];a[j+4]=a[j+1]-1.2}RAIN.geo.attributes.position.needsUpdate=true}
+ if(scene==='town'){
+  const night=NT||0,sky=new THREE.Color(p.sky).lerp(new THREE.Color(0x080d20),night);
+  if(sc.background&&sc.background.isColor)sc.background.lerp(sky,smooth);
+  const fogColor=new THREE.Color(p.sky).lerp(new THREE.Color(0x111827),night);
+  if(sc.fog){sc.fog.color.lerp(fogColor,smooth);sc.fog.near+=(p.near+(220-180*night)-sc.fog.near)*smooth;sc.fog.far+=(p.far+(560-300*night)-sc.fog.far)*smooth}
+  sun.intensity+=(p.sun*(1-.88*night)+FLASH*1.4-sun.intensity)*smooth;
+  if(HEMI)HEMI.intensity+=(p.hemi*(1-.78*night)-HEMI.intensity)*smooth;
+  CLOUDS.forEach(g=>g.children.forEach(m=>{m.material.opacity+=(p.cloud*.9-m.material.opacity)*smooth}));
+ }
+ RW.on=mode==='بارانی';
+ ambStep(dt);
+}
 const AM={on:false,hum:null,rain:null,cri:null,cl:null,bt:3};
 function ambInit(){if(AM.on||!SA.c)return;try{const c=SA.c,buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 const mk=(type,f)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(c.destination);s.start();return g};
@@ -824,11 +851,7 @@ AM.hum.gain.setTargetAtTime(town?.035:.012,t,.5);AM.rain.gain.setTargetAtTime(RN
 const ca=(town&&n>.6&&RN<.4)?.012:0;AM.cri.gain.setTargetAtTime(ca/2,t,.5);AM.cl.gain.setTargetAtTime(ca/2,t,.5);
 AM.bt-=dt;if(AM.bt<=0){AM.bt=2.5+Math.random()*5;if(town&&n<.3&&RN<.3)chirp()}
 if(SA.thun){SA.thun=0;thunder()}}catch(e){}}
-function realStep(dt){weatherStep(dt);const n=NT;
-WINM.forEach(w=>{const lit=w.k?n>.15:(w.on&&n>w.th);w.m.emissiveIntensity=w.k?(lit?1.2:.12):(lit?1.1:.06)});
-if(scene=='town'){const k=RN*(1-n)*.7;if(sc.fog&&sc.fog.color&&sc.fog.color.lerp)sc.fog.color.lerp(GRAY,k);if(sc.background&&sc.background.isColor)sc.background.lerp(GRAY,k);
-sun.intensity=sun.intensity*(1-.55*RN)+FLASH*1.6;if(HEMI)HEMI.intensity=HEMI.intensity*(1-.3*RN)+FLASH*1.2;if(sc.fog){sc.fog.near*=1-.5*RN;sc.fog.far*=1-.35*RN}}
-ambStep(dt)}
+function realStep(dt){WINM.forEach(w=>{const lit=w.k?NT>.15:(w.on&&NT>w.th);w.m.emissiveIntensity=w.k?(lit?1.2:.12):(lit?1.1:.06)});}
 /* clouds */
 
 
@@ -1116,10 +1139,10 @@ function openCityRanks(){
  modal('<h2>🏅 جدول افتخارات</h2><div class="row"><span>سطح تو</span><b>'+w.level+'</b></div><div class="row"><span>تجربه</span><b>'+w.xp+' XP</b></div><div class="row"><span>شهرت</span><b>'+w.rep+'</b></div><div class="row"><span>بهترین رکورد مسابقه</span><b>'+(w.pass?.raceBest||0)+'</b></div><div class="row"><span>بازیکنان آنلاین دیگر</span><b>'+online+'</b></div><small>این جدول فعلاً آمار همین بازیکن را نشان می‌دهد؛ رتبه‌بندی جهانی با ذخیره‌سازی امن سمت سرور در مرحله بعد اضافه می‌شود.</small><button class="btn" onclick="openCityPass()">بازگشت</button>');
 }
 function openCityWeather(){
- const opts=['آفتابی','بارانی','ابری','مه‌آلود'];
+ const opts=['آفتابی','ابری','بارانی','مه‌آلود'];
  modal('<h2>🌦️ آب‌وهوای شهر</h2><p>وضعیت فعلی: '+WD().weather+'</p>'+opts.map((v,i)=>'<button class="btn" onclick="setCityWeather('+i+')">'+v+'</button> ').join('')+'<button class="btn" onclick="openCityPass()">بازگشت</button>');
 }
-function setCityWeather(i){WD().weather=['آفتابی','بارانی','ابری','مه‌آلود'][i];Wsave();toast('آب‌وهوای شهر تغییر کرد');openCityWeather();}
+function setCityWeather(i){WD().weather=['آفتابی','ابری','بارانی','مه‌آلود'][i];Wsave();weatherAutoClock=0;toast('آب‌وهوای شهر به‌تدریج تغییر می‌کند');openCityWeather();}
 function openWeeklyEvent(){
  const w=WD(),week=new Date(),key=week.getFullYear()+'-W'+Math.ceil((((week-new Date(week.getFullYear(),0,1))/86400000)+new Date(week.getFullYear(),0,1).getDay()+1)/7);
  w.pass=w.pass||{};const done=w.pass.week===key;
@@ -1153,7 +1176,7 @@ function worldClock(dt){const w=WD();w._t=(w._t||0)+dt;if(w._t>75){w._t=0;w.hour
 /* SHahrOnlineV1: shared multiplayer room */
 const ONLINE_URL='https://kmtzkgvlyncxfzmkjwxz.supabase.co';
 const ONLINE_KEY='sb_publishable_vdEpWcCMp6JKYfCIpz4vHg_h74NKkq-';
-let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='',onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),onlineReconnectTimer=null,onlineReconnectAttempts=0,onlineSaveTimer=null,onlineSaving=false,onlineSeq=0;
+let onlineClient=null,onlineChannel=null,onlineRoom='',onlineName='',onlineId='',onlineCode='',onlineLast=0,onlineRemote={},onlineReady=false,onlineChatLog=[],receivedTransferIds=new Set(),onlineReconnectTimer=null,onlineReconnectAttempts=0,onlineSaveTimer=null,onlineSaving=false,onlineSeq=0,onlineGuestMode=false;
 function openOnline(){
  if(onlineChannel){modal('<h3>🌐 سرور عمومی شهر</h3><p>وضعیت: '+(onlineReady?'متصل':'در حال اتصال')+'</p><p>بازیکنان دیگر آنلاین: '+Object.keys(onlineRemote).length+'</p><p>همه بازیکنان وارد همین شهر عمومی می‌شوند.</p><button class="btn p" onclick="closeOnline()">خروج از سرور</button><button class="btn" onclick="closeM()">بستن</button>',1);return}
  modal('<h3>🌐 ورود به سرور عمومی</h3><p>این سرور برای همه بازیکنان مشترک است؛ نیازی به کد اتاق یا دعوت‌نامه نیست.</p><label>نام بازیکن</label><input id="onlineNameInput" maxlength="18" value="'+(CH[S.char>=0?S.char:0].n)+'" style="box-sizing:border-box;width:100%;padding:12px;border:2px solid var(--ln);border-radius:12px;font:16px Tahoma;margin:6px 0 12px"><button class="btn p" onclick="connectOnline()">ورود به سرور عمومی</button><button class="btn" onclick="closeM()">انصراف</button>',1)
@@ -1185,12 +1208,12 @@ async function ensureTownIdentity(name){
  return {id:onlineId,code:onlineCode};
 }
 function scheduleTownCloudSave(delay=1600){
- if(!onlineClient||!onlineId)return;
+ if(!onlineClient||!onlineId||onlineGuestMode)return;
  clearTimeout(onlineSaveTimer);
  onlineSaveTimer=setTimeout(()=>persistTownState(),delay);
 }
 async function persistTownState(){
- if(!onlineClient||!onlineId)return;if(onlineSaving){scheduleTownCloudSave(1200);return;}
+ if(!onlineClient||!onlineId||onlineGuestMode)return;if(onlineSaving){scheduleTownCloudSave(1200);return;}
  onlineSaving=true;
  try{
   const snapshot=JSON.parse(JSON.stringify(S));
@@ -1324,7 +1347,21 @@ async function connectOnline(isReconnect=false){
  if(onlineChannel){const old=onlineChannel;onlineChannel=null;try{await onlineClient.removeChannel(old)}catch(e){}}
  onlineReady=false;onlineRoom='public';onlineName=name;S.playerName=name;closeM();
  try{
-  await ensureTownIdentity(name);
+  try{
+   await ensureTownIdentity(name);
+   onlineGuestMode=false;
+  }catch(identityError){
+   console.warn('Cloud identity unavailable; restoring public guest access:',identityError);
+   onlineGuestMode=true;onlineCode='';
+   try{
+    onlineId=localStorage.getItem('townGuestOnlineId')||'guest-'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+    localStorage.setItem('townGuestOnlineId',onlineId);
+   }catch(storageError){
+    onlineId='guest-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+   }
+   if(!onlineClient)onlineClient=window.supabase.createClient(ONLINE_URL,ONLINE_KEY);
+   toast('ورود مهمان فعال شد؛ ذخیره ابری و شناسه دائمی موقتاً در دسترس نیست');
+  }
   const channel=onlineClient.channel('shahr-town-'+onlineRoom,{config:{private:false,broadcast:{self:false,ack:false},presence:{key:onlineId}}});
   onlineChannel=channel;
   channel.on('presence',{event:'sync'},remoteSync);
