@@ -820,7 +820,7 @@ const mk=(a,b,v)=>{const gl=rd()<.5?1:0,o=makeChar({girl:gl,hair:pk(hs),shirt:pk
 for(let i=0;i<3;i++)mk([-34+rd()*30,-5.3],[4+rd()*30,-5.3],1.5+rd());
 for(let i=0;i<3;i++)mk([34-rd()*30,5.3],[-4-rd()*30,5.3],1.5+rd());
 [-14,14,14].forEach(x=>mk([x+(rd()-.5),-5],[x+(rd()-.5),5],1.7+rd()*.5))})();
-function traffic(dt){kashStep(dt);poolStep(dt);parkStep(dt);playStep(dt);footballStep(dt);yardStep(dt);driveCars(dt);animalStep(dt);CLOUDS.forEach(c=>{c.position.x+=dt*1.2;if(c.position.x>130)c.position.x=-130});chaseStep(dt);BIRDS.forEach(b=>{b.a+=b.v*dt;b.g.position.set(b.cx+Math.cos(b.a)*b.r,b.y+Math.sin(b.a*3)*.8,b.cz+Math.sin(b.a)*b.r);b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));const f=Math.sin(t0*10+b.ph)*.7;b.wl[0].rotation.z=-f;b.wl[1].rotation.z=f});ROBS.forEach(r=>{if(P)r.g.rotation.y=Math.atan2(P.pos.x-r.x,P.pos.z-r.z);r.g.position.y=Math.sin(t0*2+r.x)*.05});const bl=PEDS.slice();if(P&&scene=='town')bl.push({x:P.pos.x,z:P.pos.z});
+function traffic(dt){kashStep(dt);poolStep(dt);parkStep(dt);playStep(dt);footballStep(dt);yardStep(dt);driveCars(dt);animalStep(dt);SWAY_TREES.forEach(g=>{g.rotation.z=Math.sin(t0*.72+g.userData.windPhase)*.018;g.rotation.x=Math.cos(t0*.53+g.userData.windPhase)*.012});CLOUDS.forEach(c=>{c.position.x+=dt*1.2;if(c.position.x>130)c.position.x=-130});chaseStep(dt);BIRDS.forEach(b=>{b.a+=b.v*dt;b.g.position.set(b.cx+Math.cos(b.a)*b.r,b.y+Math.sin(b.a*3)*.8,b.cz+Math.sin(b.a)*b.r);b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));const f=Math.sin(t0*10+b.ph)*.7;b.wl[0].rotation.z=-f;b.wl[1].rotation.z=f});ROBS.forEach(r=>{if(P)r.g.rotation.y=Math.atan2(P.pos.x-r.x,P.pos.z-r.z);r.g.position.y=Math.sin(t0*2+r.x)*.05});const bl=PEDS.slice();if(P&&scene=='town')bl.push({x:P.pos.x,z:P.pos.z});
 CARS.forEach(c=>{if(c.v2)return;let go=1;for(const q of bl){const dx=(q.x-c[0])*c.d;if(dx>0&&dx<7&&Math.abs(q.z-c[1])<1.8)go=0}
 for(const e of CARS)if(e!==c&&e.d==c.d&&Math.abs(e[1]-c[1])<.6){const dx=(e[0]-c[0])*c.d;if(dx>0&&dx<8)go=0}
 c.s+=(go*c.sp-c.s)*Math.min(1,dt*3);c[0]+=c.d*c.s*dt;if(c[0]*c.d>130){const nx=-130*c.d;if(!CARS.some(e=>e!==c&&Math.abs(e[1]-c[1])<.6&&Math.abs(e[0]-nx)<9))c[0]=nx;else{c[0]=130.5*c.d;c.s=0}}c.g.position.x=c[0];c.wh.forEach(w=>w.rotation.y-=c.s*dt/.42);c.tl.forEach(m=>m.emissiveIntensity=c.s<c.sp*.6?1.6:.25)});
@@ -1674,7 +1674,44 @@ function addOuterDistricts(){
 }
 addOuterDistricts();
 
-
+/* NATURAL LIFE PASS — lightweight wind, grass, flowers and stones */
+const SWAY_TREES=[];
+(function addNaturalDetails(){
+ const nature=new THREE.Group();nature.name='lightweight-natural-details';townG.add(nature);
+ const treeMat=M('#765039',{roughness:1}),leafMats=['#4f914d','#5c9e55','#6aaa60'].map(c=>M(c,{roughness:1}));
+ // A small number of grouped trees: one draw-friendly silhouette per tree.
+ const spots=[[-8,57],[-2,62],[7,57],[12,76],[35,78],[42,72],[-36,78],[-44,72],[-105,-52],[-78,54],[78,-52],[108,52],[-132,92],[132,-92]];
+ spots.forEach((p,i)=>{
+  const g=new THREE.Group();g.position.set(p[0],0,p[1]);g.userData.windPhase=i*.73;nature.add(g);SWAY_TREES.push(g);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,2.4,7),treeMat);trunk.position.y=1.2;g.add(trunk);
+  for(let j=0;j<3;j++){
+   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35-j*.12,1),leafMats[(i+j)%3]);
+   crown.position.set((j-1)*.52,2.7+(j%2)*.48,(j%2)*.28);crown.scale.set(1.05,.9,1);g.add(crown);
+  }
+ });
+ // Low-poly grass blades are instanced and do not cast shadows.
+ const grassGeo=new THREE.ConeGeometry(.075,.48,3);
+ const grassMat=new THREE.MeshStandardMaterial({color:'#6eaa58',roughness:1});
+ const grass=new THREE.InstancedMesh(grassGeo,grassMat,220);
+ const dummy=new THREE.Object3D();let seed=918273;
+ const rand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+ for(let i=0;i<220;i++){
+  const zones=[[-13,14,55,82],[-128,-82,76,108],[82,128,-108,-76]];
+  const z=zones[i%zones.length],x=z[0]+rand()*(z[1]-z[0]),zz=z[2]+rand()*(z[3]-z[2]);
+  dummy.position.set(x,.22,zz);dummy.rotation.set(0,rand()*Math.PI,0);const sca=.65+rand()*.65;dummy.scale.set(sca,sca,sca);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
+ }
+ grass.instanceMatrix.needsUpdate=true;grass.castShadow=false;grass.receiveShadow=false;nature.add(grass);
+ // Tiny flowers and pebbles add detail without heavy textures or physics.
+ const flowerGeo=new THREE.SphereGeometry(.13,6,5),flowerMat=new THREE.MeshStandardMaterial({color:'#f4c96b',roughness:1});
+ const flowers=new THREE.InstancedMesh(flowerGeo,flowerMat,28);
+ for(let i=0;i<28;i++){const x=-10+rand()*22,z=57+rand()*24;dummy.position.set(x,.52,z);dummy.scale.setScalar(.8+rand()*.5);dummy.rotation.set(0,rand()*6.28,0);dummy.updateMatrix();flowers.setMatrixAt(i,dummy.matrix)}
+ flowers.instanceMatrix.needsUpdate=true;flowers.castShadow=false;nature.add(flowers);
+ const rockGeo=new THREE.DodecahedronGeometry(.22,0),rockMat=new THREE.MeshStandardMaterial({color:'#938b7c',roughness:1});
+ const rocks=new THREE.InstancedMesh(rockGeo,rockMat,34);
+ for(let i=0;i<34;i++){const x=-125+rand()*250,z=-145+rand()*290;dummy.position.set(x,.13,z);dummy.rotation.set(rand(),rand()*6,rand());const q=.55+rand()*.9;dummy.scale.set(q*.9,q*.55,q);dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix)}
+ rocks.instanceMatrix.needsUpdate=true;rocks.castShadow=false;rocks.receiveShadow=false;nature.add(rocks);
+})();
+ 
 requestAnimationFrame(loop);
 
 </script>
