@@ -1190,7 +1190,7 @@ function scheduleTownCloudSave(delay=1600){
  onlineSaveTimer=setTimeout(()=>persistTownState(),delay);
 }
 async function persistTownState(){
- if(!onlineClient||!onlineId||onlineSaving)return;
+ if(!onlineClient||!onlineId)return;if(onlineSaving){scheduleTownCloudSave(1200);return;}
  onlineSaving=true;
  try{
   const snapshot=JSON.parse(JSON.stringify(S));
@@ -1304,7 +1304,7 @@ async function sendTownChat(){
 function remoteUpsert(d){
  if(!d||!d.id||d.id===onlineId||!Number.isFinite(Number(d.x))||!Number.isFinite(Number(d.z)))return;
  let r=onlineRemote[d.id];
- if(r&&Number.isFinite(Number(d.seq))&&Number(d.seq)<=Number(r.seq||0))return;
+ if(r&&Number.isFinite(Number(d.seq))&&Number(d.seq)<=Number(r.seq||0))return;if(r&&!Number.isFinite(Number(d.seq))&&Number(r.seq||0)>0)return;
  if(!r){const ci=Math.max(0,Math.min(CH.length-1,Number(d.char)||0));const o=makeChar(styled(CH[ci]));o.g.position.set(Number(d.x),0,Number(d.z));o.g.rotation.y=Number(d.ry)||0;const tag=lbl(String(d.name||'بازیکن').slice(0,18),5);tag.position.set(0,3.8,0);o.g.add(tag);townG.add(o.g);r=onlineRemote[d.id]={g:o.g,o,nameTag:tag,target:{x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv,run:!!d.run},last:Date.now(),phase:Math.random()*6.28,seq:Number(d.seq)||0};}
  if(pendingPlayerBubbles[d.id]){showPlayerBubble(r.g,pendingPlayerBubbles[d.id]);delete pendingPlayerBubbles[d.id]}
  r.code=String(d.code||r.code||'');const nextName=String(d.name||r.name||'بازیکن').slice(0,18);if(r.name!==nextName&&r.nameTag){r.g.remove(r.nameTag);r.nameTag=lbl(nextName,5);r.nameTag.position.set(0,3.8,0);r.g.add(r.nameTag)}r.name=nextName;r.target={x:Number(d.x),z:Number(d.z),ry:Number(d.ry)||0,mv:!!d.mv,run:!!d.run};r.seq=Number(d.seq)||r.seq||0;r.last=Date.now();
@@ -1346,7 +1346,7 @@ async function connectOnline(isReconnect=false){
      onlineReady=true;onlineReconnectAttempts=0;clearTimeout(timeout);
      if(onlineReconnectTimer){clearTimeout(onlineReconnectTimer);onlineReconnectTimer=null}
      onlineStatus('سرور عمومی: آنلاین');document.body.classList.add('playing');$('mainMenu').style.display='none';hud();
-     const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false,run:false,seq:++onlineSeq}});
+     const sent=await channel.send({type:'broadcast',event:'move',payload:{id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:false,run:false,seq:Date.now()*1000+(++onlineSeq%1000)}});
      if(sent!=='ok')console.warn('Initial player broadcast:',sent);
      remoteSync();scheduleTownCloudSave(100);toast(isReconnect?'اتصال دوباره برقرار شد':'به سرور عمومی شهر وصل شدی');
     }catch(e){onlineReady=false;onlineStatus('خطا در ورود به اتاق');toast('ثبت حضور بازیکن ناموفق بود');console.error(e);scheduleOnlineReconnect()}
@@ -1373,7 +1373,7 @@ function onlineStep(dt){
  const now=Date.now(),running=!!(keys.Shift||keys.ShiftLeft||keys.ShiftRight);
  if(onlineReady&&onlineChannel&&P&&scene==='town'&&now-onlineLast>(mv?100:650)){
   onlineLast=now;
-  const payload={id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv,run:running,seq:++onlineSeq};
+  const payload={id:onlineId,code:onlineCode,name:onlineName,char:S.char,x:P.pos.x,z:P.pos.z,ry:P.ry,mv:!!mv,run:running,seq:Date.now()*1000+(++onlineSeq%1000)};
   onlineChannel.send({type:'broadcast',event:'move',payload}).then(result=>{if(result!=='ok')console.warn('Movement broadcast:',result)}).catch(e=>console.warn('Movement send pending:',e));
  }
  Object.values(onlineRemote).forEach(r=>{
