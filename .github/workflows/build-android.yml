@@ -41,3 +41,5 @@ jobs:
           body: شامل حذف NPCها، اسکین اختصاصی ماشین‌ها با قیمت ۱۲۰۰ سکه، سیستم جان و جریمه ۵۰۰ سکه، و ارتباط خرید با روبیکا.
           files: android/app/build/outputs/apk/debug/shahr-khodet.apk
           make_latest: true
+
+# Rebuild after the Android rendering optimization pass.
