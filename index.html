@@ -109,6 +109,15 @@ const cam=new THREE.PerspectiveCamera(45,1,.5,800);
 sc.add(new THREE.HemisphereLight(0xffc18b,0x55405a,.92));
 const sun=new THREE.DirectionalLight(0xffad70,2.0);sun.position.set(-75,19,48);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.035;sun.shadow.radius=3;
 Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:.5,far:110});sun.shadow.camera.updateProjectionMatrix();sc.add(sun,sun.target);
+// Soft procedural sun glow: one transparent sprite, no extra lights or shadow casters.
+const sunCanvas=document.createElement('canvas');sunCanvas.width=sunCanvas.height=128;
+const sunCtx=sunCanvas.getContext('2d');
+const sunGrad=sunCtx.createRadialGradient(64,64,3,64,64,64);
+sunGrad.addColorStop(0,'rgba(255,244,218,.95)');sunGrad.addColorStop(.18,'rgba(255,190,126,.48)');sunGrad.addColorStop(1,'rgba(255,160,100,0)');
+sunCtx.fillStyle=sunGrad;sunCtx.fillRect(0,0,128,128);
+const sunGlowTex=new THREE.CanvasTexture(sunCanvas);sunGlowTex.encoding=THREE.sRGBEncoding;
+const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:sunGlowTex,transparent:true,opacity:.58,depthWrite:false,blending:THREE.AdditiveBlending}));
+sunGlow.position.copy(sun.position).multiplyScalar(3.2);sunGlow.scale.set(78,78,1);sc.add(sunGlow);
 const ENV=(()=>{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:SKY,side:THREE.BackSide})));const fl=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({color:'#8a7a5a',side:THREE.DoubleSide}));fl.rotation.x=-Math.PI/2;fl.position.y=-8;es.add(fl);return new THREE.PMREMGenerator(R).fromScene(es).texture})();
 const hl=new THREE.PointLight(0xffd9a0,1.1,60);hl.position.set(0,8,2);hl.visible=false;sc.add(hl);
 function rs(){W=innerWidth;H=innerHeight;R.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
@@ -879,7 +888,7 @@ const mk=(a,b,v)=>{const gl=rd()<.5?1:0,o=makeChar({girl:gl,hair:pk(hs),shirt:pk
 for(let i=0;i<3;i++)mk([-34+rd()*30,-5.3],[4+rd()*30,-5.3],1.5+rd());
 for(let i=0;i<3;i++)mk([34-rd()*30,5.3],[-4-rd()*30,5.3],1.5+rd());
 [-14,14,14].forEach(x=>mk([x+(rd()-.5),-5],[x+(rd()-.5),5],1.7+rd()*.5))})();
-function traffic(dt){kashStep(dt);poolStep(dt);parkStep(dt);playStep(dt);footballStep(dt);yardStep(dt);driveCars(dt);animalStep(dt);SWAY_TREES.forEach(g=>{g.rotation.z=Math.sin(t0*.72+g.userData.windPhase)*.018;g.rotation.x=Math.cos(t0*.53+g.userData.windPhase)*.012});CLOUDS.forEach(c=>{c.position.x+=dt*1.2;if(c.position.x>130)c.position.x=-130});chaseStep(dt);BIRDS.forEach(b=>{b.a+=b.v*dt;b.g.position.set(b.cx+Math.cos(b.a)*b.r,b.y+Math.sin(b.a*3)*.8,b.cz+Math.sin(b.a)*b.r);b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));const f=Math.sin(t0*10+b.ph)*.7;b.wl[0].rotation.z=-f;b.wl[1].rotation.z=f});ROBS.forEach(r=>{if(P)r.g.rotation.y=Math.atan2(P.pos.x-r.x,P.pos.z-r.z);r.g.position.y=Math.sin(t0*2+r.x)*.05});const bl=PEDS.slice();if(P&&scene=='town')bl.push({x:P.pos.x,z:P.pos.z});
+function traffic(dt){kashStep(dt);poolStep(dt);parkStep(dt);playStep(dt);footballStep(dt);yardStep(dt);driveCars(dt);animalStep(dt);SWAY_TREES.forEach(g=>{g.rotation.z=Math.sin(t0*.72+g.userData.windPhase)*.018;g.rotation.x=Math.cos(t0*.53+g.userData.windPhase)*.012});CLOUDS.forEach((c,i)=>{if(c.userData.baseY===undefined)c.userData.baseY=c.position.y;c.position.x+=dt*1.2;c.position.y=c.userData.baseY+Math.sin(t0*.22+i*.8)*.38;c.rotation.z=Math.sin(t0*.13+i)*.012;if(c.position.x>130)c.position.x=-130});chaseStep(dt);BIRDS.forEach(b=>{b.a+=b.v*dt;b.g.position.set(b.cx+Math.cos(b.a)*b.r,b.y+Math.sin(b.a*3)*.8,b.cz+Math.sin(b.a)*b.r);b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a));const f=Math.sin(t0*10+b.ph)*.7;b.wl[0].rotation.z=-f;b.wl[1].rotation.z=f});ROBS.forEach(r=>{if(P)r.g.rotation.y=Math.atan2(P.pos.x-r.x,P.pos.z-r.z);r.g.position.y=Math.sin(t0*2+r.x)*.05});const bl=PEDS.slice();if(P&&scene=='town')bl.push({x:P.pos.x,z:P.pos.z});
 CARS.forEach(c=>{if(c.v2)return;let go=1;for(const q of bl){const dx=(q.x-c[0])*c.d;if(dx>0&&dx<7&&Math.abs(q.z-c[1])<1.8)go=0}
 for(const e of CARS)if(e!==c&&e.d==c.d&&Math.abs(e[1]-c[1])<.6){const dx=(e[0]-c[0])*c.d;if(dx>0&&dx<8)go=0}
 c.s+=(go*c.sp-c.s)*Math.min(1,dt*3);c[0]+=c.d*c.s*dt;if(c[0]*c.d>130){const nx=-130*c.d;if(!CARS.some(e=>e!==c&&Math.abs(e[1]-c[1])<.6&&Math.abs(e[0]-nx)<9))c[0]=nx;else{c[0]=130.5*c.d;c.s=0}}c.g.position.x=c[0];c.wh.forEach(w=>w.rotation.y-=c.s*dt/.42);c.tl.forEach(m=>m.emissiveIntensity=c.s<c.sp*.6?1.6:.25)});
