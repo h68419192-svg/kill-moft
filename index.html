@@ -2000,4 +2000,115 @@ window.addEventListener('error',function(e){if(!started)return;var d=document.cr
 function go(){if(started)return;started=true;try{var s=document.createElement('script');s.textContent=document.getElementById('gs').textContent;document.body.appendChild(s);requestAnimationFrame(function(){requestAnimationFrame(function(){var l=document.getElementById('ldr');if(l)l.remove()})})}catch(e){msg('خطا: '+e.message,1)}}
 function next(){if(window.THREE)return go();if(i>=urls.length){msg('کتابخانهٔ سه‌بعدی بارگیری نشد. اینترنت یا فیلترشکن را بررسی کن.',1);return}var u=urls[i++],s=document.createElement('script'),done=false;function fin(){if(done)return;done=true;if(window.THREE)go();else next()}s.src=u;s.onload=fin;s.onerror=fin;document.head.appendChild(s);setTimeout(fin,9000)}
 next()})();
+
+/* CAREER_JOBS_V1 — server-backed, playable city careers */
+const CAREER_JOBS=[
+ {key:'taxi',title:'راننده تاکسی',icon:'🚕',place:'شرکت تاکسیرانی',x:-8,z:14,desc:'مسافر را با ماشین به سه ایستگاه برسان.',kind:'route'},
+ {key:'courier',title:'پیک شهری',icon:'📦',place:'مرکز پیک',x:8,z:14,desc:'بسته را بردار و به سه مقصد تحویل بده.',kind:'route'},
+ {key:'chef',title:'آشپز',icon:'👨‍🍳',place:'رستوران شهر',x:24,z:-14,desc:'سفارش مشتری را با انتخاب مواد درست آماده کن.',kind:'chef'},
+ {key:'fisher',title:'ماهیگیر',icon:'🎣',place:'اسکله کنار برکه',x:18,z:76,desc:'در زمان مناسب قلاب را بکش و ماهی صید کن.',kind:'fisher'},
+ {key:'police',title:'پلیس راهنمای شهر',icon:'🚓',place:'کلانتری شهر',x:-8,z:-14,desc:'در سه نقطه شهر گشت بزن و گزارش ایمنی ثبت کن.',kind:'route'}
+];
+let careerStatus=null,careerMission=null,careerTicker=null,careerFishPos=0,careerFishDir=1,careerFishHits=0;
+function careerJob(key){return CAREER_JOBS.find(j=>j.key===key)}
+function careerRecord(key){return (careerStatus?.careers||[]).find(c=>c.job_key===key)||{level:1,xp:0,missions_completed:0,total_earned:0,is_active:false}}
+function careerAtLocation(job){return !!(P&&scene==='town'&&!deck&&Math.hypot(P.pos.x-job.x,P.pos.z-job.z)<9)}
+function careerError(e){const m=String(e?.message||e||'خطای نامشخص');if(m.includes('JOB_COOLDOWN'))return 'برای شیفت بعدی کمی صبر کن.';if(m.includes('MISSION_TOO_FAST'))return 'برای ثبت حقوق باید زمان مأموریت کامل شود.';if(m.includes('MISSION_INCOMPLETE'))return 'همه بخش‌های مأموریت هنوز کامل نشده است.';if(m.includes('JOB_NOT_ACTIVE'))return 'اول این شغل را قبول کن.';if(m.includes('OTHER_MISSION_ACTIVE'))return 'اول مأموریت فعال قبلی را تمام کن.';if(m.includes('MISSION_EXPIRED'))return 'زمان مأموریت تمام شد؛ دوباره شروع کن.';return m.slice(0,150)}
+async function careerRpc(name,args){if(!onlineReady||!onlineClient)throw new Error('برای شغل‌های آنلاین ابتدا وارد سرور عمومی شو.');const r=await onlineClient.rpc(name,args||{});if(r.error)throw r.error;return r.data}
+async function careerRefresh(silent){try{careerStatus=await careerRpc('get_game_job_status',{});careerUpdateHud();return careerStatus}catch(e){if(!silent)toast(careerError(e));return null}}
+function careerUpdateHud(){const el=$('jb');if(!el)return;const key=careerStatus?.active_job,j=careerJob(key);if(!j){el.textContent='شغل: بیکار';return}const c=careerRecord(key),need=Math.max(100,(Number(c.level)||1)*100);el.textContent=j.icon+' '+j.title+' · سطح '+c.level+' · XP '+c.xp+'/'+need;el.title='ماموریت‌های کامل‌شده: '+c.missions_completed+' | درآمد شغلی: '+c.total_earned+' سکه'}
+function careerRenderCenter(selected){
+ const active=careerStatus?.active_job||null;
+ let h='<h2>💼 مرکز مشاغل شهر</h2><p>برای استخدام، کنار محل همان شغل بایست. هر شغل مأموریت قابل‌بازی، تجربه و حقوق جداگانه دارد.</p>';
+ if(active){const j=careerJob(active),c=careerRecord(active),need=c.level*100;h+='<div class="row"><b>شغل فعلی: '+j.icon+' '+j.title+'</b><span>سطح '+c.level+' · '+c.xp+'/'+need+' XP</span></div><div class="row"><span>ماموریت کامل‌شده</span><b>'+c.missions_completed+'</b></div><div class="row"><span>درآمد این شغل</span><b>🪙 '+c.total_earned+'</b></div><button class="btn p" onclick="careerStartMission(\''+active+'\')">شروع مأموریت شغلی</button> <button class="btn" onclick="careerLeaveJob()">ترک شغل</button><hr style="border-color:var(--ln);margin:12px 0">'}
+ CAREER_JOBS.forEach(j=>{
+  const c=careerRecord(j.key),isActive=active===j.key,near=careerAtLocation(j),need=c.level*100;
+  h+='<div style="border:1px solid var(--ln);border-radius:13px;padding:10px;margin:9px 0;background:var(--ui)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+j.icon+' '+j.title+'</b><small>سطح '+c.level+' · '+c.xp+'/'+need+' XP</small></div><div style="font-size:12px;opacity:.8;margin:5px 0">📍 '+j.place+' · '+j.desc+'</div><div style="font-size:12px;opacity:.8">ماموریت‌ها: '+c.missions_completed+' · درآمد: 🪙 '+c.total_earned+'</div>';
+  if(isActive)h+='<button class="btn p" onclick="careerStartMission(\''+j.key+'\')">شروع مأموریت</button>';
+  else h+='<button class="btn '+(near?'p':'')+'" onclick="careerAcceptJob(\''+j.key+'\')">'+(near?'قبول این شغل':'رفتن به محل استخدام')+'</button>';
+  h+='</div>';
+ });
+ h+='<small>حقوق و ارتقای سطح در سرور ثبت می‌شود. مأموریت‌ها محدودیت زمانی و زمان انتظار دارند.</small><button class="btn" onclick="closeM()">بستن</button>';
+ modal(h);
+}
+async function openCareerCenter(selected){if(!onlineReady||!onlineClient){modal('<h2>💼 مشاغل آنلاین</h2><p>برای ذخیره شدن حقوق و سطح شغل، ابتدا وارد سرور عمومی شو.</p><button class="btn p" onclick="closeM();openOnline()">ورود به سرور عمومی</button> <button class="btn" onclick="closeM()">بستن</button>');return}modal('<h2>💼 مرکز مشاغل</h2><p>در حال دریافت اطلاعات شغل‌ها…</p>');const r=await careerRefresh(false);if(r)careerRenderCenter(selected)}
+async function careerAcceptJob(key){const j=careerJob(key);if(!j)return;if(!careerAtLocation(j)){toast('برای استخدام باید کنار '+j.place+' بایستی.');return}try{await careerRpc('accept_game_job',{p_job_key:key});await careerRefresh(true);toast('استخدام شدی: '+j.title);careerRenderCenter(key)}catch(e){toast(careerError(e))}}
+async function careerLeaveJob(){try{await careerRpc('leave_game_job',{});await careerRefresh(true);toast('شغلت را ترک کردی.');careerRenderCenter()}catch(e){toast(careerError(e))}}
+function careerPanel(){let p=document.getElementById('careerMissionPanel');if(!p){p=document.createElement('div');p.id='careerMissionPanel';p.style.cssText='position:fixed;top:74px;left:8px;right:8px;max-width:560px;margin:auto;z-index:35;pointer-events:auto;background:rgba(15,22,42,.96);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);font:14px Tahoma;direction:rtl';document.body.appendChild(p)}return p}
+function careerMissionClose(){if(careerTicker){clearInterval(careerTicker);careerTicker=null}careerMission=null;const p=document.getElementById('careerMissionPanel');if(p)p.remove()}
+function careerStartTicker(){if(careerTicker)clearInterval(careerTicker);careerTicker=setInterval(careerMissionTick,250);careerMissionTick()}
+async function careerStartMission(key){
+ const j=careerJob(key);if(!j)return;
+ if(!careerAtLocation(j)){toast('برای شروع شیفت به '+j.place+' برو.');return}
+ if(key==='taxi'&&!DRV){toast('برای مأموریت تاکسی، اول کنار شرکت سوار ماشین شو.');return}
+ try{
+  const m=await careerRpc('start_game_job_mission',{p_job_key:key});
+  closeM();
+  careerMission={id:m.mission_id,key,job:j,required:Number(m.required_tasks),minSeconds:Number(m.min_seconds),startedAt:Date.parse(m.started_at),expiresAt:Date.parse(m.expires_at),tasks:0,scoreTotal:0,routeIndex:0,chefSequence:[],fishHits:0,fishAttempt:0,seed:Number(m.seed)||7,finishing:false};
+  if(j.kind==='chef')careerChefInit();if(j.kind==='fisher')careerFishInit();
+  careerBuildMissionPanel();careerStartTicker();
+ }catch(e){toast(careerError(e))}
+}
+function careerChefInit(){const m=careerMission,foods=['گوجه','پنیر','قارچ','خمیر','ریحان','ذرت','زیتون','فلفل'];let seed=(m.seed%2147483647)||7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};m.chefSequence=Array.from({length:m.required},()=>foods[Math.floor(rnd()*foods.length)]);m.chefRound=0;m.chefGood=0;careerChefRound()}
+function careerChefRound(){const m=careerMission;if(!m||m.chefRound>=m.required)return;const correct=m.chefSequence[m.chefRound],foods=['گوجه','پنیر','قارچ','خمیر','ریحان','ذرت','زیتون','فلفل'],others=foods.filter(x=>x!==correct).sort(()=>Math.random()-.5).slice(0,2),opts=[correct,...others].sort(()=>Math.random()-.5);const box=document.getElementById('careerMissionGame');if(!box)return;box.innerHTML='<div style="margin:8px 0">سفارش '+(m.chefRound+1)+' از '+m.required+': ماده درست را انتخاب کن.</div>'+opts.map(x=>'<button class="btn" style="margin:4px" onclick="careerChefPick(\''+x+'\')">'+x+'</button>').join('')}
+function careerChefPick(value){const m=careerMission;if(!m||m.chefRound>=m.required)return;if(value===m.chefSequence[m.chefRound])m.chefGood++;m.chefRound++;m.tasks=m.chefRound;m.scoreTotal=Math.round(m.chefGood/m.required*100);if(m.chefRound<m.required)careerChefRound();else{const b=document.getElementById('careerMissionGame');if(b)b.textContent='سفارش‌ها آماده شد؛ کیفیت آشپزی '+m.scoreTotal+'٪';careerMissionTick()}}
+function careerFishInit(){careerMission.fishAttempt=0;careerMission.fishHits=0;careerFishPos=0;careerFishDir=1}
+function careerFishCast(){const m=careerMission;if(!m||m.fishAttempt>=m.required)return;const hit=careerFishPos>=39&&careerFishPos<=61;if(hit)m.fishHits++;m.fishAttempt++;m.tasks=m.fishAttempt;m.scoreTotal=Math.round(m.fishHits/m.required*100);const b=document.getElementById('careerFishResult');if(b)b.textContent=hit?'🐟 صید موفق!':'این بار از دست رفت؛ دوباره تلاش کن.';const n=document.getElementById('careerFishCount');if(n)n.textContent=m.fishAttempt+' / '+m.required;if(m.fishAttempt>=m.required){const g=document.getElementById('careerMissionGame');if(g)g.innerHTML='<b>صید تمام شد؛ '+m.fishHits+' ماهی گرفتی.</b>';careerMissionTick()}}
+function careerBuildMissionPanel(){
+ const m=careerMission;if(!m)return;const p=careerPanel(),j=m.job;
+ let body='';
+ if(j.kind==='route')body='<div id="careerRouteHint" style="margin:7px 0">به نقطه بعدی برو.</div><button id="careerRouteAction" class="btn p" style="display:none" onclick="careerRouteReached()">ثبت توقف / گزارش</button>';
+ else if(j.kind==='chef')body='<div id="careerMissionGame"></div>';
+ else body='<div style="margin:8px 0">نشانگر را وقتی وارد محدوده سبز شد متوقف کن.</div><div style="height:18px;background:#29334b;border-radius:20px;position:relative;overflow:hidden"><div style="position:absolute;left:39%;width:22%;height:100%;background:#20b879"></div><div id="careerFishMarker" style="position:absolute;top:-3px;left:0;width:5px;height:24px;border-radius:5px;background:#fff"></div></div><div id="careerFishResult" style="margin:7px 0">آماده‌ای؟</div><div id="careerFishCount">0 / '+m.required+'</div><button class="btn p" onclick="careerFishCast()">🎣 کشیدن قلاب</button>';
+ p.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><b>'+j.icon+' مأموریت: '+j.title+'</b><button class="btn" style="padding:4px 9px" onclick="careerMissionClose()">×</button></div><div id="careerMissionProgress" style="margin:7px 0">پیشرفت: 0 / '+m.required+'</div><div id="careerMissionTime" style="font-size:12px;opacity:.85">زمان: ۰ ثانیه</div>'+body+'<button id="careerFinishBtn" class="btn p" style="display:none;margin-top:8px" onclick="careerFinishMission()">تحویل کار و دریافت حقوق</button><div style="font-size:11px;opacity:.7;margin-top:5px">برای ثبت حقوق، مأموریت باید کامل و زمان آن سپری شده باشد.</div>';
+ if(j.kind==='chef')careerChefRound();
+}
+const CAREER_ROUTES={
+ taxi:[[0,-35],[60,-35],[60,0]],
+ courier:[[8,14],[0,0],[60,0]],
+ police:[[-8,-14],[0,0],[8,14]]
+};
+function careerRouteReached(){const m=careerMission;if(!m||m.job.kind!=='route')return;const target=CAREER_ROUTES[m.key][m.routeIndex];if(m.key==='taxi'&&!DRV){toast('برای ادامه مسیر باید داخل ماشین باشی.');return}if(m.key!=='taxi'&&DRV){toast('برای این مأموریت پیاده شو.');return}const pos=P&&P.pos;if(!pos)return;const d=Math.hypot(pos.x-target[0],pos.z-target[1]);if(d>8)return toast('هنوز به نقطه مأموریت نرسیدی.');m.scoreTotal+=Math.max(0,100-d*10);m.routeIndex++;m.tasks=m.routeIndex;if(m.routeIndex>=m.required){m.scoreTotal=Math.round(m.scoreTotal/m.required);const hint=document.getElementById('careerRouteHint');if(hint)hint.textContent='همه توقف‌ها ثبت شد.'}careerMissionTick()}
+function careerMissionTick(){
+ const m=careerMission;if(!m)return;const now=Date.now(),elapsed=Math.max(0,(now-m.startedAt)/1000),left=Math.max(0,Math.ceil((m.expiresAt-now)/1000));
+ if(now>m.expiresAt){toast('زمان مأموریت تمام شد.');careerMissionClose();return}
+ const t=document.getElementById('careerMissionTime');if(t)t.textContent='زمان سپری‌شده: '+Math.floor(elapsed)+' ثانیه · فرصت باقی‌مانده: '+left+' ثانیه';
+ const prog=document.getElementById('careerMissionProgress');if(prog)prog.textContent='پیشرفت: '+m.tasks+' / '+m.required;
+ if(m.job.kind==='route'){
+  const target=CAREER_ROUTES[m.key][m.routeIndex],hint=document.getElementById('careerRouteHint'),btn=document.getElementById('careerRouteAction');
+  if(m.routeIndex<m.required&&P&&scene==='town'){
+   const inVehicle=!!DRV,validVehicle=m.key==='taxi'?inVehicle:!inVehicle;
+   const d=Math.hypot(P.pos.x-target[0],P.pos.z-target[1]);
+   if(hint)hint.textContent=(m.key==='taxi'?'با ماشین به ایستگاه بعدی برو. ':'به نقطه بعدی برو. ')+(m.routeIndex+1)+' از '+m.required+' · فاصله '+Math.round(d)+' متر'+(!validVehicle?' · وسیله مناسب نیست':'');
+   if(btn)btn.style.display=validVehicle&&d<=8?'inline-block':'none';
+  }else if(btn)btn.style.display='none';
+ }
+ if(m.job.kind==='fisher'){careerFishPos+=careerFishDir*1.9;if(careerFishPos>=100){careerFishPos=100;careerFishDir=-1}else if(careerFishPos<=0){careerFishPos=0;careerFishDir=1}const marker=document.getElementById('careerFishMarker');if(marker)marker.style.left='calc('+careerFishPos+'% - 2px)'}
+ const finish=document.getElementById('careerFinishBtn');if(finish)finish.style.display=m.tasks>=m.required&&elapsed>=m.minSeconds?'inline-block':'none';
+}
+async function careerFinishMission(){
+ const m=careerMission;if(!m||m.finishing||m.tasks<m.required)return;
+ if((Date.now()-m.startedAt)/1000<m.minSeconds)return toast('چند لحظه دیگر صبر کن تا زمان شیفت کامل شود.');
+ m.finishing=true;const b=document.getElementById('careerFinishBtn');if(b){b.disabled=true;b.textContent='در حال ثبت نتیجه…'}
+ try{
+  const score=Math.max(0,Math.min(100,Math.round(m.scoreTotal)));
+  const result=await careerRpc('complete_game_job_mission',{p_mission_id:m.id,p_score:score,p_task_count:m.tasks});
+  S.coins=Number(result.wallet)||S.coins;save();await careerRefresh(true);hud();
+  careerMissionClose();toast('حقوق '+result.credited+' سکه ثبت شد! · '+result.xp_gained+' XP'+(result.level>1?' · سطح '+result.level:''));
+  modal('<h2>✅ مأموریت کامل شد</h2><div class="row"><span>حقوق این شیفت</span><b>🪙 '+result.credited+' سکه</b></div><div class="row"><span>تجربه کسب‌شده</span><b>+'+result.xp_gained+' XP</b></div><div class="row"><span>سطح شغلی</span><b>'+result.level+'</b></div><div class="row"><span>موجودی جدید</span><b>🪙 '+result.wallet+'</b></div><p>برای مأموریت بعدی باید زمان انتظار تمام شود.</p><button class="btn p" onclick="closeM();openCareerCenter()">ادامه</button>');
+ }catch(e){m.finishing=false;if(b){b.disabled=false;b.textContent='تحویل کار و دریافت حقوق'}toast(careerError(e))}
+}
+function careerInstallMarkers(){
+ CAREER_JOBS.forEach(j=>{const marker=lbl(j.icon+' محل استخدام',4);marker.position.set(j.x,6.2,j.z);townG.add(marker)});
+}
+try{careerInstallMarkers()}catch(e){console.warn('Career markers:',e)}
+const careerNearOriginal=near;
+near=function(){const old=careerNearOriginal();if(old)return old;if(P&&scene==='town'){for(const j of CAREER_JOBS){if(Math.hypot(P.pos.x-j.x,P.pos.z-j.z)<7.5)return{l:j.icon+' محل استخدام '+j.title,f:()=>openCareerCenter(j.key)}}}return null};
+const careerOpenCityLifeOriginal=openCityLife;
+openCityLife=function(){careerOpenCityLifeOriginal();const b=document.createElement('button');b.className='btn p';b.textContent='💼 مشاغل و استخدام';b.style.margin='6px 0';b.onclick=()=>openCareerCenter();$('mb').appendChild(b)};
+const careerHudOriginal=hud;
+hud=function(){careerHudOriginal();careerUpdateHud()};
+const careerConnectOriginal=connectOnline;
+connectOnline=async function(){const out=await careerConnectOriginal.apply(this,arguments);if(onlineReady)await careerRefresh(true);return out};
+
 </script></body></html>
