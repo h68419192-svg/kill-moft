@@ -26,6 +26,18 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
+      - name: Validate game JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('index.html').read_text(encoding='utf-8')
+          match = re.search(r'<script id="gs" type="text/plain">(.*?)</script>', html, re.S)
+          if not match:
+              raise SystemExit('Game script block not found')
+          Path('/tmp/shahr-khodet-game.js').write_text(match.group(1), encoding='utf-8')
+          PY
+          node --check /tmp/shahr-khodet-game.js
       - name: Build debug APK
         uses: gradle/gradle-build-action@v3
         with:
@@ -38,7 +50,7 @@ jobs:
         with:
           tag_name: shahr-khodet-update-${{ github.run_number }}
           name: شهر خودت - نسخه به‌روزشده
-          body: شامل حذف NPCها، اسکین اختصاصی ماشین‌ها با قیمت ۱۲۰۰ سکه، سیستم جان و جریمه ۵۰۰ سکه، و ارتباط خرید با روبیکا.
+          body: نسخه جدید شامل سیستم مشاغل قابل‌بازی، استخدام و ترک شغل، مأموریت‌های مرحله‌ای، حقوق و تجربه محاسبه‌شده در سرور، ارتقای سطح و زمان انتظار است.
           files: android/app/build/outputs/apk/debug/shahr-khodet.apk
           make_latest: true
 
